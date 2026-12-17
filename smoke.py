@@ -1,0 +1,20 @@
+from playwright.sync_api import sync_playwright
+with sync_playwright() as pw:
+    b=pw.chromium.launch()
+    p=b.new_page()
+    assert p.goto('http://127.0.0.1:5192/').ok
+    for width in (1440,375):
+        p.set_viewport_size(dict(width=width,height=850))
+        for key,word in zip(['denied','unclear','unknown','active','herb','drug','none'],
+                            ['未命中','停用时间','成分未知','SN-38','缺少','缺少','SN-38']):
+            with p.expect_response('**/api/check*') as response:
+                p.click('[data-key='+key+']')
+            assert response.value.ok
+            p.wait_for_selector('#view:visible')
+            assert word in p.inner_text('#result')
+            assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        p.click('summary')
+        assert '27B' in p.inner_text('#audit')
+        p.click('summary')
+    b.close()
+    print('5192 desktop and mobile OK')

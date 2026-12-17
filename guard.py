@@ -1,0 +1,79 @@
+import json
+import re
+from pathlib import Path
+from flask import Flask, jsonify, abort, send_file, request
+from cases import NOTES, fingerprint
+
+app=Flask(__name__,static_folder=None)
+ROOT=Path(__file__).parent
+RULE='HDI-001@0.1'
+ALIASES=[r'camptosar|irinotecan|伊立替康',r"st\. john['’]s wort|圣约翰草|贯叶连翘"]
+LABELS=['伊立替康','圣约翰草']
+STATUS=dict(A='当前使用',B='明确否认',C='既往使用',D='信息不足',X='证据冲突')
+CASES=['active','denied','unclear','unknown']
+
+
+def extract(key,index,replay):
+    note=NOTES[key]
+    matches=list(re.finditer(ALIASES[index],note,re.I))
+    state=('D' if not matches else 'B' if '否认' in note else 'C' if '曾服' in note
+           else 'A' if re.search('当前方案|仍在服用',note) else 'D')
+    item=replay.get('items',{}).get(key,{})
+    v=item.get('vote')
+    if item.get('hash')!=fingerprint(key) or v not in ['A','B','C','D']:
+        v=None
+    return dict(id=key,label=LABELS[index] if matches else '成分未知',text=note,
+                spans=[[m.start(),m.end()] for m in matches],lookup=STATUS[state],
+                model=STATUS.get(v,'无有效回放'),code=state if not v or v==state else 'X',
+                verified=v==state)
+
+
+def check(case,omit,replay):
+    if case not in CASES or omit not in ['none','drug','herb']:
+        raise ValueError()
+    rows=[extract(k,i,replay) for i,k in enumerate(['therapy',case])]
+    for r,name in zip(rows,['drug','herb']):
+        r['included']=name!=omit
+    a,b=[r['code'] if r['included'] else 'D' for r in rows]
+    degraded=any(not r['verified'] for r in rows if r['included'])
+    if omit!='none':
+        title='缺少用药证据'
+        action='模拟移除后无法核对组合。请核实原始用药记录。'
+    elif 'X' in [a,b]:
+        title='证据冲突 · 优先复核'
+        action='两路提取结果不一致，保留潜在交互提示。请核实原句和用药状态。'
+    elif a==b=='A':
+        title='潜在相互作用 · 优先复核'
+        action='圣约翰草可能降低伊立替康活性代谢物 SN-38 的暴露量。请由肿瘤科或临床药师复核。'
+    elif b=='B':
+        title='本条规则未命中'
+        action='记录中明确否认使用圣约翰草。仅核对这一组合，不能据此认定其他用药安全。'
+    elif b=='C':
+        title='停用时间待核实'
+        action='既往使用不能排除近期影响。请核对末次使用日期与治疗时间。'
+    else:
+        title='成分未知 · 无法判定'
+        action='请补充产品名称和成分表。未知不等于安全。'
+    return dict(rule=RULE,rows=rows,title=title,action=action,degraded=degraded,
+                source='PMID 12189228',model=replay.get('model','离线不可用'))
+
+
+@app.get('/')
+def home():
+    return send_file(ROOT/'index.html')
+
+
+@app.get('/api/check')
+def api():
+    if set(request.args)-{'case','omit'}:
+        abort(400)
+    try:
+        replay=json.loads((ROOT/'replay.json').read_text())
+        if not isinstance(replay.get('items'),dict):
+            replay={}
+    except (OSError,ValueError,AttributeError):
+        replay={}
+    try:
+        return jsonify(check(request.args.get('case','active'),request.args.get('omit','none'),replay))
+    except ValueError:
+        abort(400)

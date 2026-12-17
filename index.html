@@ -1,0 +1,53 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>明证 Guard · 用药核查</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f3;color:#173632;font:15px/1.7 system-ui,sans-serif}header{background:#103a38;color:white;padding:17px 5%;display:flex;justify-content:space-between;align-items:center}strong{font-size:21px}main{width:min(1320px,92%);margin:40px auto}h1{font-size:clamp(25px,3vw,36px);margin:6px 0 18px}small{color:#497269;letter-spacing:1px;font-weight:650}nav{display:flex;gap:8px;flex-wrap:wrap}button{padding:9px 16px;font:inherit;cursor:pointer;border:1px solid #cdded7;background:white;color:#20534b;border-radius:9px}button[aria-pressed=true]{background:#126556;color:white}article{display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:16px;margin:22px 0}section,details{background:white;border:1px solid #dae5e0;padding:24px;border-radius:17px;min-width:0}h2{font-size:19px;margin:0 0 20px}h3{margin:14px 0;font-size:21px}p{margin:8px 0 18px}mark{background:#fae9bb;color:#564320}aside{border-left:2px solid #9bc7b9;padding-left:15px;margin:16px 0}#graph{text-align:center;background:#eaf2ee}figure{margin:0 auto;width:85%;padding:13px;background:white;border:1px solid #8fbcb2;border-radius:13px;font-weight:bold}figure span{display:block;font-size:13px;color:#56716d;font-weight:400}.off{opacity:.5;border-style:dashed}#link{color:#a14325;font-weight:600;padding:6px}#link:before,#link:after{content:'';display:block;background:currentColor;width:2px;height:26px;margin:5px auto}#link.unknown{color:#5f6466}#result{color:#983e21;background:#fff4e9;padding:15px;border-radius:10px}a{color:#00685d}summary{cursor:pointer;font-weight:650}footer,#hint{margin:18px 0;color:#576863;font-size:14px}#audit{white-space:pre-wrap;overflow-wrap:anywhere}#error{color:#9a3e19}header span{font-size:13px}@media(max-width:900px){article{grid-template-columns:1fr}main{margin-top:20px}section{padding:18px}}
+</style>
+<header><strong>明证 Guard</strong><span>合成病例演示　/　v0.1</span></header>
+<main><small>肿瘤门诊　 /　 中西药联合使用</small><h1>处方前，核对一组用药证据</h1>
+<nav id="cases"></nav><p id="error" role="alert"></p>
+<div id="view" hidden><article>
+<section><h2>01　两次就诊记录</h2><div id="notes"></div><small>高亮为词典命中原文</small></section>
+<section id="graph"><h2>02　患者用药关系</h2><figure id="drug"></figure><div id="link"></div><figure id="herb"></figure>
+<p id="hint">模拟移除一条证据，原始记录保持不变。</p><nav id="omit" style="justify-content:center"></nav></section>
+<section><h2>03　核查结果</h2><div id="result" aria-live="polite"></div>
+<p id="rule"></p><b>规则依据 · 人体药代研究</b><p>5 人交叉研究，观察药物暴露量变化，不能直接推算患者疗效。</p>
+<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/12189228/">查看原始研究 ↗</a>　<a target="_blank" rel="noopener" href="https://www.mskcc.org/cancer-care/integrative-medicine/herbs/st-john-wort">MSK 草药资料 ↗</a></section>
+</article><details><summary>证据审计　·　查看模型与程序的独立判断</summary><div id="audit"></div></details></div>
+<footer>仅限合成病例研究演示。规则待专业审核，仅覆盖这一组交互。不能用于临床诊断、处方或自行调整用药。</footer></main>
+<script>
+const el=id=>document.getElementById(id)
+let c='active',o='none',seq=0
+function buttons(id,map){
+ for(const [k,v] of Object.entries(map)){
+ const b=document.createElement('button');b.textContent=v;b.dataset.key=k
+ b.onclick=()=>{if(id==='cases'){c=k;o='none'}else o=k;render()}
+ el(id).append(b)}
+}
+buttons('cases',{active:'同时使用',denied:'明确否认',unclear:'停用时间不明',unknown:'未知草本产品'})
+buttons('omit',{drug:'移除西药',herb:'移除草药',none:'还原'})
+async function render(){
+ const n=++seq
+ for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.key===(b.parentNode.id==='cases'?c:o))
+ el('view').hidden=true;el('error').textContent='正在核对…'
+ try{
+ const d=await (await fetch('/api/check?case='+c+'&omit='+o)).json()
+ if(n!==seq)return
+ el('notes').replaceChildren()
+ d.rows.forEach((r,i)=>{
+ const x=document.createElement('aside');let p=0
+ for(const [a,b] of r.spans){x.append(r.text.slice(p,a));const m=document.createElement('mark');m.textContent=r.text.slice(a,b);x.append(m);p=b}
+ x.append(r.text.slice(p));el('notes').append(x)
+ const f=el(i?'herb':'drug');f.className=r.included?'':'off';f.textContent=r.label
+ const s=document.createElement('span');s.textContent=r.included?(r.code==='X'?'需核实':r.lookup):'模拟移除';f.append(s)
+ })
+ const hit=o==='none'&&d.rows.every(r=>r.code==='A')
+ el('link').className=hit?'':'unknown';el('link').textContent=hit?'潜在交互':o!=='none'?'证据已移除':d.rows[1].code==='B'?'未确认合用':'关系待核实'
+ const h=document.createElement('h3');h.textContent=d.title;el('result').replaceChildren(h,d.action)
+ el('rule').textContent=d.rule+' · '+(d.degraded?'双路核对未完成，转人工':'双路一致')+(o==='none'?'':' · 模拟结果')
+ el('audit').innerText=[d.model+' 离线回放 · 规则实时重算 · '+d.source,...d.rows.map(r=>r.id+' ｜ '+r.label+' ｜ 词典与程序 '+r.lookup+' ｜ 模型 '+r.model+' ｜ '+(r.included?'参与核查':'模拟排除'))].join('\n')
+ el('error').textContent='';el('view').hidden=false
+ }catch{if(n===seq)el('error').textContent='核查失败，请人工核对。'}
+}
+render()
+</script></html>
