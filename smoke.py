@@ -16,5 +16,15 @@ with sync_playwright() as pw:
         p.click('summary')
         assert '27B' in p.inner_text('#audit')
         p.click('summary')
+        for key,word in [('early','影像'),('stable','未命中'),('missing','证据不足'),('urgent','急诊'),('yellow','急诊'),('herb','证据不足'),('none','急诊'),('negative','未命中'),('pending','证据不足'),('med','SN-38')]:
+            p.click('[data-key='+key+']')
+            p.wait_for_selector('#view:visible')
+            assert word in p.inner_text('#result'),key
+            assert p.is_visible('#urgent') == (word=='急诊')
+            assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    p.click('[data-key=urgent]')
+    p.click('#run')
+    p.wait_for_selector('#pair:has-text("本次实时推理")',timeout=200000)
+    print(p.inner_text('#pair'))
     b.close()
     print('5192 desktop and mobile OK')

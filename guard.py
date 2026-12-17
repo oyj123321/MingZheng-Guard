@@ -77,3 +77,6 @@ def api():
         return jsonify(check(request.args.get('case','active'),request.args.get('omit','none'),replay))
     except ValueError:
         abort(400)
+
+from routes import register
+register(app)

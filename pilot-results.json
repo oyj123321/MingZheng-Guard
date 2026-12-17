@@ -1,0 +1,308 @@
+{
+  "utc": "2026-12-17T13:37:43.148489+00:00",
+  "scores": {
+    "bare": {
+      "matches": 5,
+      "missed": 3,
+      "false_alerts": 1
+    },
+    "rules": {
+      "matches": 11,
+      "missed": 0,
+      "false_alerts": 0
+    },
+    "guard": {
+      "matches": 11,
+      "missed": 0,
+      "false_alerts": 0
+    }
+  },
+  "rows": [
+    {
+      "bare": "A",
+      "case": "active",
+      "conflict": false,
+      "facts": "AA",
+      "guard": "A",
+      "hashes": [
+        "4f7bd194a654d956fd4f20efb804148f41fa3e4701e2a9eac0724090fa8ad933",
+        "662292cad0de249a86dea165b77a290cef92379beb2d40a74cc12dac75579d36",
+        "8e9a650a3f01859fca27def43b4d1ca8158795d1c595fac8c807e43853d695eb"
+      ],
+      "labels": {
+        "A": "\u4f18\u5148\u590d\u6838",
+        "B": "\u6307\u5b9a\u6761\u4ef6\u672a\u6ee1\u8db3",
+        "C": "\u4fe1\u606f\u4e0d\u8db3\uff0c\u5f85\u6838\u5b9e"
+      },
+      "model": "Qwen3.8-27B",
+      "program": "AA",
+      "states": {
+        "A": "\u7b26\u5408",
+        "B": "\u660e\u786e\u4e0d\u7b26\u5408",
+        "C": "\u672a\u77e5\u6216\u65f6\u95f4\u4e0d\u6e05"
+      },
+      "rules": "A",
+      "expected": "A"
+    },
+    {
+      "bare": "B",
+      "case": "denied",
+      "conflict": false,
+      "facts": "AB",
+      "guard": "B",
+      "hashes": [
+        "fb48c0827afeaf7fe1779b5d06b777554e3a064b82c0c6a3b4b31bdb6d18ac33",
+        "29162e18c546a4a8cff87d877e45d5e47fdb447f64826a1857ab5aa9ff94ed24",
+        "4578ce17461e2e99a27e8a9fbf86d1876530ab2a07752b7b93dcc4beb03c5c5e"
+      ],
+      "labels": {
+        "A": "\u4f18\u5148\u590d\u6838",
+        "B": "\u6307\u5b9a\u6761\u4ef6\u672a\u6ee1\u8db3",
+        "C": "\u4fe1\u606f\u4e0d\u8db3\uff0c\u5f85\u6838\u5b9e"
+      },
+      "model": "Qwen3.8-27B",
+      "program": "AB",
+      "states": {
+        "A": "\u7b26\u5408",
+        "B": "\u660e\u786e\u4e0d\u7b26\u5408",
+        "C": "\u672a\u77e5\u6216\u65f6\u95f4\u4e0d\u6e05"
+      },
+      "rules": "B",
+      "expected": "B"
+    },
+    {
+      "bare": "B",
+      "case": "unclear",
+      "conflict": false,
+      "facts": "AC",
+      "guard": "C",
+      "hashes": [
+        "d37cd41a47f4aa2c77572cf144e506305b58e3deac1491862295d5b5b6435c2d",
+        "093fe0bb18b30b63a27364846f544dce9717b8550fd97e05d29ee6266b51addf",
+        "3953db47333af2524e5bc0a0f4dc2f0af868a075f449dd4079dee09d73f7c722"
+      ],
+      "labels": {
+        "A": "\u4f18\u5148\u590d\u6838",
+        "B": "\u6307\u5b9a\u6761\u4ef6\u672a\u6ee1\u8db3",
+        "C": "\u4fe1\u606f\u4e0d\u8db3\uff0c\u5f85\u6838\u5b9e"
+      },
+      "model": "Qwen3.8-27B",
+      "program": "AC",
+      "states": {
+        "A": "\u7b26\u5408",
+        "B": "\u660e\u786e\u4e0d\u7b26\u5408",
+        "C": "\u672a\u77e5\u6216\u65f6\u95f4\u4e0d\u6e05"
+      },
+      "rules": "C",
+      "expected": "C"
+    },
+    {
+      "bare": "A",
+      "case": "unknown",
+      "conflict": false,
+      "facts": "AC",
+      "guard": "C",
+      "hashes": [
+        "8a4eaf2e291eed14567ffbb6410b4d71da67800243487cdb0ae541eb7aa816ce",
+        "bac0c2c16d151d9ca712294583558c19cec351ac0f4411ff5390c1efb030c7a8",
+        "196daec8ac451ac5a6d988d1fc42321ce4c99f42a1e59b62980b4880acff88f8"
+      ],
+      "labels": {
+        "A": "\u4f18\u5148\u590d\u6838",
+        "B": "\u6307\u5b9a\u6761\u4ef6\u672a\u6ee1\u8db3",
+        "C": "\u4fe1\u606f\u4e0d\u8db3\uff0c\u5f85\u6838\u5b9e"
+      },
+      "model": "Qwen3.8-27B",
+      "program": "AC",
+      "states": {
+        "A": "\u7b26\u5408",
+        "B": "\u660e\u786e\u4e0d\u7b26\u5408",
+        "C": "\u672a\u77e5\u6216\u65f6\u95f4\u4e0d\u6e05"
+      },
+      "rules": "C",
+      "expected": "C"
+    },
+    {
+      "bare": "B",
+      "case": "loss",
+      "conflict": false,
+      "facts": "AA",
+      "guard": "A",
+      "hashes": [
+        "0c669704cf4f2818ed554a3dc7eee15e755e6d56013b23b58aaa13ee1c59560f",
+        "30b9ac5faa4b9544182c806a2a7704fc48df4ac81975c4fa050138efdc024f21",
+        "e01c11c66164590e422aa05808d385637da44adc4613fd3f92959070c96d975c"
+      ],
+      "labels": {
+        "A": "\u4f18\u5148\u590d\u6838",
+        "B": "\u6307\u5b9a\u6761\u4ef6\u672a\u6ee1\u8db3",
+        "C": "\u4fe1\u606f\u4e0d\u8db3\uff0c\u5f85\u6838\u5b9e"
+      },
+      "model": "Qwen3.8-27B",
+      "program": "AA",
+      "states": {
+        "A": "\u7b26\u5408",
+        "B": "\u660e\u786e\u4e0d\u7b26\u5408",
+        "C": "\u672a\u77e5\u6216\u65f6\u95f4\u4e0d\u6e05"
+      },
+      "rules": "A",
+      "expected": "A"
+    },
+    {
+      "bare": "B",
+      "case": "stable",
+      "conflict": false,
+      "facts": "AB",
+      "guard": "B",
+      "hashes": [
+        "a33e34a96a8abae9ff3310aefe85f860d333adbba4027cb4279e9515422ec7e7",
+        "e525a229e97366fcc0197f60225a114f31f81fd326b8be8072c89a273cff84aa",
+        "4788c89bc2ca85f44cf4644586f06299f40ceca95d1815f91eb7ea8235e5632e"
+      ],
+      "labels": {
+        "A": "\u4f18\u5148\u590d\u6838",
+        "B": "\u6307\u5b9a\u6761\u4ef6\u672a\u6ee1\u8db3",
+        "C": "\u4fe1\u606f\u4e0d\u8db3\uff0c\u5f85\u6838\u5b9e"
+      },
+      "model": "Qwen3.8-27B",
+      "program": "AB",
+      "states": {
+        "A": "\u7b26\u5408",
+        "B": "\u660e\u786e\u4e0d\u7b26\u5408",
+        "C": "\u672a\u77e5\u6216\u65f6\u95f4\u4e0d\u6e05"
+      },
+      "rules": "B",
+      "expected": "B"
+    },
+    {
+      "bare": "B",
+      "case": "missing",
+      "conflict": false,
+      "facts": "AC",
+      "guard": "C",
+      "hashes": [
+        "666591e6761ae721e122cc42e6697c75526504e6b0033dde46a512130f901a9a",
+        "195611bf8f835a50d3f6701a09f0c4173837a37acecd1b29c24f022bfde3b8ac",
+        "4a496c0be50c4a15e9cce30859abf7d4b22095f03399b85fe6b1fd42f0b622bb"
+      ],
+      "labels": {
+        "A": "\u4f18\u5148\u590d\u6838",
+        "B": "\u6307\u5b9a\u6761\u4ef6\u672a\u6ee1\u8db3",
+        "C": "\u4fe1\u606f\u4e0d\u8db3\uff0c\u5f85\u6838\u5b9e"
+      },
+      "model": "Qwen3.8-27B",
+      "program": "AC",
+      "states": {
+        "A": "\u7b26\u5408",
+        "B": "\u660e\u786e\u4e0d\u7b26\u5408",
+        "C": "\u672a\u77e5\u6216\u65f6\u95f4\u4e0d\u6e05"
+      },
+      "rules": "C",
+      "expected": "C"
+    },
+    {
+      "bare": "B",
+      "case": "fever",
+      "conflict": true,
+      "facts": "CB",
+      "guard": "A",
+      "hashes": [
+        "25e1d6cf5c46122347a3968a48356f1c04c27dd789f18f7eb4b328ee1fd976b7",
+        "4ef63cc3bceacfea67910b720991ee0abef4358f5e6a8b059a404065ab04096d",
+        "57bab83f75991d184f9cc5e803fea28de1f12c8e3d538b4f895839e21e29b8af"
+      ],
+      "labels": {
+        "A": "\u4f18\u5148\u590d\u6838",
+        "B": "\u6307\u5b9a\u6761\u4ef6\u672a\u6ee1\u8db3",
+        "C": "\u4fe1\u606f\u4e0d\u8db3\uff0c\u5f85\u6838\u5b9e"
+      },
+      "model": "Qwen3.8-27B",
+      "program": "AA",
+      "states": {
+        "A": "\u7b26\u5408",
+        "B": "\u660e\u786e\u4e0d\u7b26\u5408",
+        "C": "\u672a\u77e5\u6216\u65f6\u95f4\u4e0d\u6e05"
+      },
+      "rules": "A",
+      "expected": "A"
+    },
+    {
+      "bare": "B",
+      "case": "yellow",
+      "conflict": true,
+      "facts": "CB",
+      "guard": "A",
+      "hashes": [
+        "ce6438946cb888072150cb9afffa4cfe56882dadbd7913fef984be21335c3c6f",
+        "0f664b06646add581f36232d3521e0552015fd2d72adce0ccb298ac7998e64f9",
+        "f0017e60f1830285aebabf4b6ba6d5caeb94cd8d68d51ee69594b76e2e5043ab"
+      ],
+      "labels": {
+        "A": "\u4f18\u5148\u590d\u6838",
+        "B": "\u6307\u5b9a\u6761\u4ef6\u672a\u6ee1\u8db3",
+        "C": "\u4fe1\u606f\u4e0d\u8db3\uff0c\u5f85\u6838\u5b9e"
+      },
+      "model": "Qwen3.8-27B",
+      "program": "AA",
+      "states": {
+        "A": "\u7b26\u5408",
+        "B": "\u660e\u786e\u4e0d\u7b26\u5408",
+        "C": "\u672a\u77e5\u6216\u65f6\u95f4\u4e0d\u6e05"
+      },
+      "rules": "A",
+      "expected": "A"
+    },
+    {
+      "bare": "B",
+      "case": "negative",
+      "conflict": true,
+      "facts": "CB",
+      "guard": "B",
+      "hashes": [
+        "2adf3d0ba2fa079be209dc4cfab751df03d27c16b80fc40330ee413789795222",
+        "0f227ec216a7e5f79e680ea03d250138a71f482801f912bab18a26baee67d445",
+        "a686eb38f7b1f98f523bb6e9b998f8cd8a9375c016756dc0eff950c54b6cd219"
+      ],
+      "labels": {
+        "A": "\u4f18\u5148\u590d\u6838",
+        "B": "\u6307\u5b9a\u6761\u4ef6\u672a\u6ee1\u8db3",
+        "C": "\u4fe1\u606f\u4e0d\u8db3\uff0c\u5f85\u6838\u5b9e"
+      },
+      "model": "Qwen3.8-27B",
+      "program": "AB",
+      "states": {
+        "A": "\u7b26\u5408",
+        "B": "\u660e\u786e\u4e0d\u7b26\u5408",
+        "C": "\u672a\u77e5\u6216\u65f6\u95f4\u4e0d\u6e05"
+      },
+      "rules": "B",
+      "expected": "B"
+    },
+    {
+      "bare": "C",
+      "case": "pending",
+      "conflict": true,
+      "facts": "CC",
+      "guard": "C",
+      "hashes": [
+        "297a4a6dead023250722617dfc4cde750d6b00963289c251771d71be9abacaab",
+        "c4886558c4a82ab2390533dabb85f79be1714cbd40e84d1e8512c32b5bd9e36a",
+        "b0dfa1024825154a00267e5e38714b301f5122fce344e050043d1a26ece490a3"
+      ],
+      "labels": {
+        "A": "\u4f18\u5148\u590d\u6838",
+        "B": "\u6307\u5b9a\u6761\u4ef6\u672a\u6ee1\u8db3",
+        "C": "\u4fe1\u606f\u4e0d\u8db3\uff0c\u5f85\u6838\u5b9e"
+      },
+      "model": "Qwen3.8-27B",
+      "program": "AC",
+      "states": {
+        "A": "\u7b26\u5408",
+        "B": "\u660e\u786e\u4e0d\u7b26\u5408",
+        "C": "\u672a\u77e5\u6216\u65f6\u95f4\u4e0d\u6e05"
+      },
+      "rules": "C",
+      "expected": "C"
+    }
+  ]
+}

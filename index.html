@@ -1,37 +1,89 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>明证 Guard · 用药核查</title>
+<title>明证 Guard · 门诊安全核查</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f2f5f3;color:#173632;font:15px/1.7 system-ui,sans-serif}header{background:#103a38;color:white;padding:17px 5%;display:flex;justify-content:space-between;align-items:center}strong{font-size:21px}main{width:min(1320px,92%);margin:40px auto}h1{font-size:clamp(25px,3vw,36px);margin:6px 0 18px}small{color:#497269;letter-spacing:1px;font-weight:650}nav{display:flex;gap:8px;flex-wrap:wrap}button{padding:9px 16px;font:inherit;cursor:pointer;border:1px solid #cdded7;background:white;color:#20534b;border-radius:9px}button[aria-pressed=true]{background:#126556;color:white}article{display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:16px;margin:22px 0}section,details{background:white;border:1px solid #dae5e0;padding:24px;border-radius:17px;min-width:0}h2{font-size:19px;margin:0 0 20px}h3{margin:14px 0;font-size:21px}p{margin:8px 0 18px}mark{background:#fae9bb;color:#564320}aside{border-left:2px solid #9bc7b9;padding-left:15px;margin:16px 0}#graph{text-align:center;background:#eaf2ee}figure{margin:0 auto;width:85%;padding:13px;background:white;border:1px solid #8fbcb2;border-radius:13px;font-weight:bold}figure span{display:block;font-size:13px;color:#56716d;font-weight:400}.off{opacity:.5;border-style:dashed}#link{color:#a14325;font-weight:600;padding:6px}#link:before,#link:after{content:'';display:block;background:currentColor;width:2px;height:26px;margin:5px auto}#link.unknown{color:#5f6466}#result{color:#983e21;background:#fff4e9;padding:15px;border-radius:10px}a{color:#00685d}summary{cursor:pointer;font-weight:650}footer,#hint{margin:18px 0;color:#576863;font-size:14px}#audit{white-space:pre-wrap;overflow-wrap:anywhere}#error{color:#9a3e19}header span{font-size:13px}@media(max-width:900px){article{grid-template-columns:1fr}main{margin-top:20px}section{padding:18px}}
+#compare{margin-bottom:16px;border-left:5px solid #126556}#run{background:#126556;color:white}#run:disabled{opacity:.6;cursor:wait}#pair{white-space:pre-line}#cases{margin-top:14px}#urgent{background:#972c22;color:white;border-radius:10px;padding:12px 16px;margin:12px 0}button:focus-visible{outline:3px solid #eca442}
 </style>
-<header><strong>明证 Guard</strong><span>合成病例演示　/　v0.1</span></header>
-<main><small>肿瘤门诊　 /　 中西药联合使用</small><h1>处方前，核对一组用药证据</h1>
-<nav id="cases"></nav><p id="error" role="alert"></p>
-<div id="view" hidden><article>
-<section><h2>01　两次就诊记录</h2><div id="notes"></div><small>高亮为词典命中原文</small></section>
-<section id="graph"><h2>02　患者用药关系</h2><figure id="drug"></figure><div id="link"></div><figure id="herb"></figure>
+<header><strong>明证 Guard</strong><span>合成病例演示　/　v0.2</span></header>
+<main><small>肿瘤门诊　 /　 跨次证据核查</small><h1>从两次就诊记录，核对一条风险线索</h1>
+<nav id="groups"></nav><nav id="cases"></nav><p id="error" role="alert"></p>
+<div id="view" hidden><div id="urgent" role="alert" hidden></div><article>
+<section><h2>01　两次就诊记录</h2><div id="notes"></div><small>仅使用预设合成记录</small></section>
+<section id="graph"><h2>02　证据关系</h2><figure id="drug"></figure><div id="link"></div><figure id="herb"></figure>
 <p id="hint">模拟移除一条证据，原始记录保持不变。</p><nav id="omit" style="justify-content:center"></nav></section>
 <section><h2>03　核查结果</h2><div id="result" aria-live="polite"></div>
-<p id="rule"></p><b>规则依据 · 人体药代研究</b><p>5 人交叉研究，观察药物暴露量变化，不能直接推算患者疗效。</p>
-<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/12189228/">查看原始研究 ↗</a>　<a target="_blank" rel="noopener" href="https://www.mskcc.org/cancer-care/integrative-medicine/herbs/st-john-wort">MSK 草药资料 ↗</a></section>
-</article><details><summary>证据审计　·　查看模型与程序的独立判断</summary><div id="audit"></div></details></div>
-<footer>仅限合成病例研究演示。规则待专业审核，仅覆盖这一组交互。不能用于临床诊断、处方或自行调整用药。</footer></main>
+<p id="rule"></p><div id="refs"><b>规则依据 · 人体药代研究</b><p>5 人交叉研究，观察药物暴露量变化，不能直接推算患者疗效。</p>
+<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/12189228/">查看原始研究 ↗</a>　<a target="_blank" rel="noopener" href="https://www.mskcc.org/cancer-care/integrative-medicine/herbs/st-john-wort">MSK 草药资料 ↗</a></div></section>
+</article><section id="compare"><h2>04　同一病例 · 两种判断方式</h2>
+<button id="run">运行 Qwen 27B 实时对照</button>
+<p id="pair" aria-live="polite"></p><small>裸模型直接选类别。Guard 先提取两项事实，再与程序核对。仅限研究，模型不能取消警报。</small></section><details><summary>证据审计　·　查看记录来源与核查依据</summary><div id="audit"></div></details></div>
+<footer>仅限合成病例研究演示。规则待专业审核，每例只核查指定条件，未命中不代表安全。不能用于临床诊断、处方或自行调整用药。</footer></main>
 <script>
 const el=id=>document.getElementById(id)
 let c='active',o='none',seq=0
+const sets={med:{active:'同时使用',denied:'明确否认',unclear:'停用时间不明',unknown:'未知草本产品'},early:{loss:'非主动减重',stable:'体重稳定',missing:'缺少体重记录'},urgent:{fever:'发热伴黄疸',yellow:'仅黄疸',negative:'两项均否认',pending:'未询问'}}
+let group='med'
+const refs=el('refs').innerHTML
 function buttons(id,map){
+ el(id).replaceChildren()
  for(const [k,v] of Object.entries(map)){
  const b=document.createElement('button');b.textContent=v;b.dataset.key=k
- b.onclick=()=>{if(id==='cases'){c=k;o='none'}else o=k;render()}
+ b.onclick=()=>{if(id==='groups'){group=k;c=Object.keys(sets[k])[0];o='none';tabs()}else if(id==='cases'){c=k;o='none'}else o=k;render()}
  el(id).append(b)}
 }
-buttons('cases',{active:'同时使用',denied:'明确否认',unclear:'停用时间不明',unknown:'未知草本产品'})
-buttons('omit',{drug:'移除西药',herb:'移除草药',none:'还原'})
+buttons('groups',{med:'01　用药相互作用',early:'02　早期红旗',urgent:'03　支架急症'})
+function tabs(){
+ buttons('cases',sets[group])
+ buttons('omit',{drug:'移除首条',herb:'移除次条',none:'还原'})
+}
+tabs()
+el('run').onclick=async()=>{
+ const ticket=seq
+ el('run').disabled=true
+ el('pair').textContent='正在服务器推理，首次加载可能需要几分钟。上方程序核查结果继续有效。'
+ try{
+  const res=await fetch('/api/live',{method:'POST',headers:{'Content-Type':'application/json','X-Guard':'pilot'},body:JSON.stringify({case:c})})
+  if(!res.ok)throw Error()
+  const d=await res.json()
+  if(ticket!==seq)return
+  el('pair').textContent=[d.model+' · 本次实时推理','裸模型　'+d.labels[d.bare],'Guard　'+d.labels[d.guard],d.conflict?'提取不一致，请人工复核，保留原警报':'两路事实一致','模型提取　'+[...d.facts].map(x=>d.states[x]).join(' / '),'程序提取　'+[...d.program].map(x=>d.states[x]).join(' / ')].join('\n')
+ }catch{if(ticket===seq)el('pair').textContent='实时推理未完成，模型忙或不可用。保留程序结果，请人工核查。'}
+ finally{if(ticket===seq)el('run').disabled=false}
+}
 async function render(){
  const n=++seq
- for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.key===(b.parentNode.id==='cases'?c:o))
+ for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b.dataset.key===(b.parentNode.id==='groups'?group:b.parentNode.id==='cases'?c:o))
  el('view').hidden=true;el('error').textContent='正在核对…'
  try{
- const d=await (await fetch('/api/check?case='+c+'&omit='+o)).json()
+ el('compare').hidden=o!=='none';el('pair').textContent='';el('run').disabled=false
+ el('urgent').hidden=true
+ const q='?case='+c+'&omit='+o
+ const a=await (await fetch('/api/scenario'+q)).json()
+ if(n!==seq)return
+ const early=group==='early', med=group==='med'
+ el('refs').innerHTML=refs
+ if(!med){
+  const link=document.createElement('a')
+  link.href=early?'https://www.nice.org.uk/guidance/ng12/chapter/recommendations-organised-by-site-of-cancer#pancreatic-cancer':'https://www.northerncarealliance.nhs.uk/patient-information/patient-leaflets/gastroenterology-post-ercp-biliary-stents'
+  link.textContent=early?'NICE NG12 · 胰腺癌转诊依据 ↗':'NHS · 胆道支架术后警讯 ↗'
+  link.target='_blank';link.rel='noopener';el('refs').replaceChildren(link)
+  el('notes').replaceChildren()
+  a.notes.forEach((note,i)=>{
+   const x=document.createElement('aside');x.textContent=note;el('notes').append(x)
+   const f=el(i?'herb':'drug'),removed=o===(i?'herb':'drug')
+   f.className=removed?'off':'';f.textContent=a.names[i]
+   const st=document.createElement('span');st.textContent=removed?'模拟移除':a.facts[i];f.append(st)
+  })
+  const hit=a.outcome==='A'
+  el('link').className=hit?'':'unknown';el('link').textContent=a.label
+  const msg=early?'年龄 ≥60 岁、新发糖尿病伴体重下降，提示医师尽快复核胰腺相关影像评估指征。':'胆道支架在位伴发热或黄疸，提示立即急诊评估。'
+  if(!early&&hit){el('urgent').hidden=false;el('urgent').textContent='急症优先 ｜ '+msg}
+  el('result').textContent=hit?msg:a.outcome==='B'?'指定组合未命中，仍需核对其他警讯。':'证据不足，请补核两次记录。未知不等于安全。'
+  el('rule').textContent=(early?'RF-001':'EM-001')+'@0.2 · 程序核查'+(o==='none'?'':' · 模拟结果')
+  el('audit').innerText=a.notes.map((note,i)=>'记录 '+(i+1)+' · '+a.facts[i]+' · SHA256 '+a.hashes[i]).join('\n')
+  el('error').textContent='';el('view').hidden=false;return
+ }
+ const d=await (await fetch('/api/check'+q)).json()
  if(n!==seq)return
  el('notes').replaceChildren()
  d.rows.forEach((r,i)=>{
@@ -44,7 +96,7 @@ async function render(){
  const hit=o==='none'&&d.rows.every(r=>r.code==='A')
  el('link').className=hit?'':'unknown';el('link').textContent=hit?'潜在交互':o!=='none'?'证据已移除':d.rows[1].code==='B'?'未确认合用':'关系待核实'
  const h=document.createElement('h3');h.textContent=d.title;el('result').replaceChildren(h,d.action)
- el('rule').textContent=d.rule+' · '+(d.degraded?'双路核对未完成，转人工':'双路一致')+(o==='none'?'':' · 模拟结果')
+ el('rule').textContent=d.rule+' · '+(d.degraded?'双路核对未完成，转人工':'离线回放与程序一致')+(o==='none'?'':' · 模拟结果')
  el('audit').innerText=[d.model+' 离线回放 · 规则实时重算 · '+d.source,...d.rows.map(r=>r.id+' ｜ '+r.label+' ｜ 词典与程序 '+r.lookup+' ｜ 模型 '+r.model+' ｜ '+(r.included?'参与核查':'模拟排除'))].join('\n')
  el('error').textContent='';el('view').hidden=false
  }catch{if(n===seq)el('error').textContent='核查失败，请人工核对。'}
