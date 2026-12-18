@@ -1,4 +1,35 @@
-# 明证 Guard v0.9.9 · 合成复诊演示
+# 明证 Guard v0.10.2 · 合成复诊与动态循证检索
+
+打开工作台，解析合成病历后展开「动态循证检索」。可用本次病历和拟方中的候选药名，也可手工输入「阿哌沙班与圣约翰草」「卡培他滨 华法林」等问题。点击「检索原文」查看候选片段，或用「27B 循证选引」在返回片段中定位原句。右上角「医学知识库」可查原始资料清单。旧版四主题和 Agent 演示仍单列。
+
+## 数据与边界
+
+- v0.10.1 在服务器导入 18 份特定制剂的 [openFDA 药品标签](https://open.fda.gov/apis/drug/label/) 和 [Europe PMC](https://www.ebi.ac.uk/europepmc/webservices/rest/) 提供的 [PMID 12189228 摘要](https://pubmed.ncbi.nlm.nih.gov/12189228/)，部署快照共 445 段。取相互作用、黑框警告、禁忌及注意事项等有内容的章节。厄洛替尼保留已有正文的版本。浏览器链接按 set ID 指向 DailyMed，线上说明书可变化，复现应以保存的 SPL ID、版本、源文件摘要和章节原文为准。未覆盖所有制剂、用法、指南及草药。数据库外部内容仅存在部署数据目录。
+- v0.10.2 查询只在服务器本地执行。中英文词典与 FTS5 召回、Qwen3-Embedding-0.6B 动态向量检索、倒数排名融合及 Qwen3-Reranker-0.6B 重排。按查询词共同出现过滤候选（包括标题和药物字段），最多展示四条不同来源章节。未收录的别名和较复杂的问题可能漏召回。向量服务忙时回退关键词。无候选时不调用 27B。
+- 属于抽取式 RAG。模型选取片段和原句，程序验证引用范围、逐字包含与关键词覆盖。无法逐字定位时拒绝展示生成内容。命中不能证明支持或反驳。人工可标记支持、反驳、证据不足或不适用。历史与来源记录随本次 JSON 导出，不自动写入规则。仅用于合成病例演示，不用于诊疗。
+
+## 知识库维护
+
+使用同一 Python 环境，除基础依赖还需 SQLite FTS5、PyTorch、Transformers、NumPy、curl，文本型 PDF 另需 Poppler 的 pdftotext。服务和索引进程共用以下变量。大型资料、临时文件、向量与评测结果放 slow2。不要把源文档、索引和模型加入 Git。
+
+~~~sh
+export GUARD_KB=/slow_share2/yangjian/exp/guard/v0102
+export GUARD_MODELS=/slow_share/models
+export TMPDIR="$GUARD_KB"
+mkdir -p "$GUARD_KB/pdf"
+python fetch_labels.py
+python fetch_labels.py --pmid 12189228
+python library010.py
+~~~
+
+后续用 python fetch_labels.py --refresh 显式刷新，失败时检查日志并保留原快照。也可通过 --pmid 导入其他允许使用的摘要。PDF 由维护者放入 pdf 目录，配同名 JSON 侧文件，提供 title、version、https 来源 url、sha256。仅接受可信且有使用权的资料，扫描件须先 OCR。重建时复用未变片段向量，临时库成功后原子替换。切换向量模型须使用全新目录重新构建。去掉 GUARD_MODELS 可构建仅关键词索引。
+
+本机执行 python -m unittest、node test_agent.js、node test099.js、python visit_smoke.py。服务端完成索引后执行 python rag_smoke.py http://127.0.0.1:5192 。测试使用合成病例，不触发外部医学数据请求。/bench 继续保留 v0.9.9 药对评测，不能作为动态检索准确率。
+
+---
+
+
+## 历史版本 v0.9.9 · 合成复诊演示
 
 工作台 / ，固定演示 /demo ，评测 /bench 。仅限合成材料，医学规则仍待专业复核。部署时保留旧版本与回退配置。安装及基础启动方法见下方。
 

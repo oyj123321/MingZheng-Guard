@@ -88,8 +88,9 @@ function render099(t,r){
      }
    }
  }
+ evidenceSearch010(panel,current,t)
  const tools=put(panel,'details','')
- put(tools,'summary','证据检索与 Agent 下一步')
+ put(tools,'summary','预设主题与 Agent 下一步')
  const select=put(tools,'select','')
  const tasks=['HDI-001','A1','EM-001','HERB']
  opts(select,['指定药对','治疗方案','支架资料','药材名称'])

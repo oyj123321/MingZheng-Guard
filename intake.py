@@ -7,6 +7,7 @@ from flask import abort, request, jsonify
 from pilot import digest
 
 from knowledge import patterns
+from library010 import NAMES
 
 TERMS = list(patterns()) + [
     ('药物','伊立替康',r'(?i:(?<![a-z0-9])CPT[- ]?11(?![a-z0-9]))'),
@@ -18,6 +19,10 @@ TERMS = list(patterns()) + [
     ('检验','',r'(?:血小板|PLT|WBC|HGB|ALT|AST|INR|肌酐|白细胞|血红蛋白|总胆红素)\s*[:：=]?\s*\d+(?:\.\d+)?(?:\s*(?:[×x*]\s*10[\^⁰¹²³⁴⁵⁶⁷⁸⁹\d]+/L|[μµa-z]+/[a-z]+))?'),
     ('年龄','',r'\d{1,3}\s*岁')
 ]
+_known={name for _,name,_ in TERMS}
+TERMS.extend(('药物',zh,re.escape(zh)+'|(?<![a-z])'+en+'(?![a-z])')
+             for en,zh in NAMES.items() if zh not in _known)
+
 STATES = ('当前','否认','既往','计划','未知')
 KINDS = {x[0] for x in TERMS}
 CODES = {k:re.compile(p,re.I) for _,k,p in TERMS if k}

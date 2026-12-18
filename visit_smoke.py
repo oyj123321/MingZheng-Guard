@@ -35,7 +35,7 @@ with sync_playwright() as pw:
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         if width==1440:
             p.screenshot(path='preview.png',full_page=True)
-        assert '0.8.3' in p.inner_text('#verifyBadge') and 'v0.9.9' in p.text_content('header')
+        assert '0.8.3' in p.inner_text('#verifyBadge') and 'v0.10.2' in p.text_content('header')
         assert '补问' in p.inner_text('#focusPanel')
         p.fill('#herb','贯叶连翘')
         p.click('#insert')
@@ -158,10 +158,10 @@ with sync_playwright() as pw:
     assert '主体待核' in p.inner_text('#assess099')
     p.locator('#detail099 select').last.select_option(label='家属')
     assert '主体已核 家属' in p.text_content('#detail099')
-    p.click('#assess099 summary')
+    p.click('#assess099 details:not(.rag010) summary')
     p.click('#assess099 button:has-text("查资料")')
     p.wait_for_selector('#assess099 a')
     assert '12189228' in p.locator('#assess099 a').first.get_attribute('href')
     assert not errors,errors
     b.close()
-    print('v0.9.9 browser OK')
+    print('v0.10.2 browser OK')
