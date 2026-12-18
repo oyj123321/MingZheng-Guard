@@ -3,7 +3,9 @@ from pilot import SAMPLES, TASKS, FACT, LABEL, program, decide, digest
 from live import infer
 
 def register(app):
-    app.config['MAX_CONTENT_LENGTH'] = 512
+    app.config['MAX_CONTENT_LENGTH'] = 24576
+    from intake import register_intake
+    register_intake(app)
 
     @app.post('/api/live')
     def live():

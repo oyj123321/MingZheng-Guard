@@ -60,6 +60,12 @@ def check(case,omit,replay):
 
 @app.get('/')
 def home():
+    css = (ROOT/'desk.html').read_text(encoding='utf8').split('<style>')[1].split('</style>')[0]
+    return (ROOT/'visit.html').read_text(encoding='utf-8-sig').replace('__STYLE__',css), {'Cache-Control':'no-store'}
+
+
+@app.get('/demo')
+def demo():
     from workbench import render
     return render(), {'Cache-Control':'no-store'}
 

@@ -26,6 +26,13 @@ def run(pipe):
                 key = pipe.recv()
             except EOFError:
                 break
+            if isinstance(key,dict):
+                chat=tok.apply_chat_template([dict(role='user',content=key['prompt'])],
+                    tokenize=False,add_generation_prompt=True,enable_thinking=False)
+                batch=tok(chat,return_tensors='pt',add_special_tokens=False).to('cuda')
+                output=model.generate(**batch,max_new_tokens=640,do_sample=False)
+                pipe.send(tok.decode(output[0,batch.input_ids.shape[1]:],skip_special_tokens=True))
+                continue
             votes = ''
             for question in prompts(key):
                 chat = tok.apply_chat_template([dict(role='user',content=question)],
@@ -51,6 +58,8 @@ def infer(key):
         channel.send(key)
         if not channel.poll(180):
             raise TimeoutError()
+        if isinstance(key,dict):
+            return channel.recv()
         return dict(compare(key,channel.recv()),model=Path(os.environ['MZ_PLANNER_PATH']).name)
     except Exception:
         if worker and worker.is_alive():

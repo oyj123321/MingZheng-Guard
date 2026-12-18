@@ -25,7 +25,7 @@ class DeskTests(unittest.TestCase):
 
     def test_lab(self):
         with app.test_client() as client:
-            with client.get('/') as res:
+            with client.get('/demo') as res:
                 self.assertEqual(res.get_data(as_text=True),render())
             with client.get('/lab') as res:
                 self.assertIn('v0.2',res.get_data(as_text=True))
