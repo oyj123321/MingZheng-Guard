@@ -8,7 +8,7 @@ function runAgent(book, facts, draft, answers, registry=guardTools) {
     const start=performance.now()
     let result, status='完成'
     try {
-      result=registry[rule.tool](rule,active,draft,answers)
+      result=registry[rule.tool](rule,active.filter(f=>f.source!=="模型"||f.edited),draft,answers)
       if(!result || !Array.isArray(result.refs))throw Error()
     } catch {
       status='失败'
@@ -21,6 +21,29 @@ function runAgent(book, facts, draft, answers, registry=guardTools) {
     trace.push({tool:rule.tool,id:rule.id,status,refs,output:result.title||'未发现目标线索',
                 questions:ask.map(q=>q.id),ms:+(performance.now()-start).toFixed(3)})
     if(result.title)cards.push({...result,refs,id:rule.id,source:rule.source,review:rule.review})
+  }
+  // Proposed products have a separate identity from recorded administrations.
+  const entities=book.knowledge ? book.knowledge.entities : []
+  const normalize=x=>x.trim().toLowerCase().replace(/’/g,"'")
+  const names=draft.map(x=>{
+    const entry=entities.find(e=>['药物','草药'].includes(e[1])&&
+      [e[2],...e[3].split('|')].some(t=>normalize(t)===normalize(x)))
+    return entry?entry[2]:x
+  })
+  for(const r of plan.filter(r=>r.tool==='interaction'&&draft.length)){
+    const involved=draft.filter((x,i)=>[...r.left,...r.right].includes(names[i]))
+    if(!involved.length)continue
+    const left=names.some(n=>r.left.includes(n)),right=names.some(n=>r.right.includes(n))
+    const refs=active.filter(f=>(f.source!=='模型'||f.edited)&&
+      ((left&&r.right.includes(f.name))||(right&&r.left.includes(f.name))))
+    const match=(left&&right)||refs.some(f=>f.state==='当前')||
+      (left&&answers[r.id+'.right']==='当前')||(right&&answers[r.id+'.left']==='当前')
+    const id='RX-'+r.id
+    const title=match?'拟方涉及目标药对 · 请复核':'拟方成分命中 · 待核对另一成分'
+    cards.push({id,rule:r.id,rx:involved,title,source:r.source,review:r.review,
+      refs:refs.map(f=>f.id),cls:match?'':'neutral',
+      msg:involved.join('、')+' 仅为拟用。'+(match?r.message:'未确认共同使用，不能推定安全。')})
+    trace.push({tool:'draft',id,status:'完成',refs:refs.map(f=>f.id),output:title})
   }
   const extra=active.filter(f=>!f.edited&&(f.source==='模型'||(f.model&&f.model!==f.state)))
   if(extra.length)cards.push({id:'REV',title:'模型独有或分歧线索',msg:'逐项回查原句，修订或排除。',
@@ -79,7 +102,7 @@ const guardTools={
   draft(r,facts,rx){
     const incomplete=rx.some(x=>r.unknown.some(k=>x.includes(k)))
     return {refs:[],title:rx.length?'拟方需人工核对':'未录入拟方',
-      msg:rx.length?(incomplete?'先补齐组成。':'')+rx.join('、')+' 相关组合未配置审方规则。':'尚未核查。',
+      msg:rx.length?(incomplete?'先补齐组成。':'')+rx.join('、')+'  仅核对已配置药对，其余组合证据不足。':'尚未核查。',
       ask:incomplete?[question(r,'composition',r.question,['可补充，请编辑拟方','未知'])]:[],cls:'info'}
   },
   lab(r,facts){

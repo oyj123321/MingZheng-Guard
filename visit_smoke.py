@@ -28,6 +28,15 @@ with sync_playwright() as pw:
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         if width==1440:
             p.screenshot(path='preview.png',full_page=True)
+        p.fill('#herb','贯叶连翘')
+        p.click('#insert')
+        assert 'RX-HDI-001' in p.inner_text('#delta')
+        p.click('#currentRx button:last-child')
+        assert '撤去提醒' in p.inner_text('#delta') and '保留' in p.inner_text('#delta')
+        p.locator('#results summary').first.click()
+        p.locator('#results textarea').first.fill('逐条核对')
+        p.get_by_text('保存本项').first.click()
+        assert '逐条核对' in p.text_content('#sheet')
         p.click('.fact')
         assert p.inner_text('mark')
         p.click('#evidence button')
@@ -88,6 +97,24 @@ with sync_playwright() as pw:
         p.select_option('#sample',index=6)
         p.wait_for_selector('#insights:has-text("标准组成")')
         assert '潜在合用' not in p.inner_text('#results')
+    p.click('#reset')
+    p.wait_for_selector('#showMap:enabled')
+    p.on('dialog',lambda d:d.accept())
+    p.click('#tour')
+    p.wait_for_selector('#cue')
+    for i in range(6): p.click('#next')
+    p.click('#report button')
+    p.click('#openCompare')
+    p.click('#direct')
+    p.wait_for_selector('#direct:enabled',timeout=205000)
+    print(p.inner_text('#raw')[:80])
+    if len(sys.argv)>1:
+        data=p.evaluate('comparison')
+        assert data and data['data']['output']
+        Path('comparison-local.json').write_text(json.dumps(data,ensure_ascii=False),encoding='utf8')
+    else:
+        assert '未完成' in p.inner_text('#raw')
+    p.click('#compare button')
     if len(sys.argv)>1:
         p.click('#model')
         p.wait_for_function("!document.querySelector('#model').disabled",timeout=205000)
@@ -95,4 +122,4 @@ with sync_playwright() as pw:
         assert '模型候选' in p.inner_text('#state')
     assert not errors,errors
     b.close()
-    print('v0.6 browser OK')
+    print('v0.7 browser OK')

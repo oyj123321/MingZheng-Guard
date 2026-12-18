@@ -13,6 +13,12 @@ function showLibrary(){
    put(row,'small',item.id+' · '+item.type)
    put(row,'b',item.name)
    put(row,'p',item.alias.replaceAll('|',' · '))
+   const rule=book.rules.find(r=>r.id===item.id)
+   if(rule){
+     put(row,'small',rule.review+' · '+rule.source)
+     if(rule.left)put(row,'p','核对当前状态 · '+rule.left.join(' / ')+' × '+rule.right.join(' / '))
+     if(rule.message)put(row,'p',rule.message)
+   }
    if(kb.regimens[item.id])put(row,'p','标准组成，实际给药待核对 · '+kb.regimens[item.id].map(x=>library.find(l=>l.id===x).name).join('、'))
    const url=kb.references.find(r=>r.id===item.source)?.url||item.source
    if(url){const link=put(row,'a','查阅依据 ↗');link.href=url;link.target='_blank';link.rel='noopener'}
@@ -50,7 +56,7 @@ function draw(){
    add(f.id,f.name+' · '+f.state,1,()=>locate(f))
  }
  for(const a of selected)if(!date||a.refs.some(id=>positions.has(id))){
-   add(a.id,a.id+' · '+a.title,2,()=>openKB(a.id))
+   add(a.id,a.id+' · '+a.title,2,()=>openKB(a.rule||a.id))
  }
  for(const [a,k,b] of edges){
    if(k==='补问'||k==='待核对'){
@@ -72,10 +78,23 @@ function draw(){
    path.setAttribute('d','M'+(u.x+182)+' '+u.y+' C'+(u.x+215)+' '+u.y+' '+(v.x-30)+' '+v.y+' '+v.x+' '+v.y)
    path.setAttribute('fill','none');path.setAttribute('stroke',k==='关联'?'#bf7546':'#589c98')
    if(k.startsWith('标准组成'))path.setAttribute('stroke-dasharray','5 4')
+   const label=document.createElementNS(ns,'title')
+   label.textContent=k+' · 点击查看依据'
+   path.append(label)
+   path.style.pointerEvents='stroke'
+   path.style.cursor='pointer'
+   path.setAttribute('stroke-width','3')
+   path.onclick=()=>{
+     const alert=alerts.find(x=>x.id===b||x.id===a)
+     const fact=facts.find(x=>x.id===b||x.id===a)
+     if(alert)openKB(alert.rule||alert.id)
+     else if(fact)locate(fact)
+     else openKB(b)
+   }
    svg.append(path)
    for(const n of [u.node,v.node]){
-     for(const evt of ['mouseenter','focus'])n.addEventListener(evt,()=>path.setAttribute('stroke-width','4'))
-     for(const evt of ['mouseleave','blur'])n.addEventListener(evt,()=>path.setAttribute('stroke-width','1'))
+     for(const evt of ['mouseenter','focus'])n.addEventListener(evt,()=>path.setAttribute('stroke-width','6'))
+     for(const evt of ['mouseleave','blur'])n.addEventListener(evt,()=>path.setAttribute('stroke-width','3'))
    }
  }
  if(!positions.size)put(canvas,'p','此筛选下没有关联事实。')
@@ -84,6 +103,8 @@ $('filter').onchange=$('day').onchange=draw
 $('showMap').onclick=()=>{
  opts($('filter'),['全部路径','仅用药',...alerts.map(a=>a.id)])
  opts($('day'),['全部就诊',...records.map(r=>r.id)])
+ const focus=alerts.find(a=>a.id.startsWith('RX-')||a.urgent)||alerts.find(a=>a.refs.length)
+ if(focus)$('filter').value=focus.id
  draw();$('map').showModal()
 }
 $('omit').onclick=()=>{

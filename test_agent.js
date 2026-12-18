@@ -41,3 +41,12 @@ assert.equal(checkRoute('圣约翰草停用时间不详','圣约翰草','草药'
 assert(checkRoute('2周前PLT 100','PLT 100','检验','当前').ctx.notes.join('').includes('14 天'))
 assert.equal(checkRoute('发热','发热','症状','当前',[['bad','测试',()=>true,()=>{throw Error()}]]).trace[0].status,'失败')
 console.log('router OK')
+
+const proposed=run(['伊立替康'],{},['贯叶连翘'])
+assert(proposed.cards.some(a=>a.id==='RX-HDI-001'&&a.title.includes('复核')))
+assert(!get(proposed).title.includes('潜在合用'))
+assert(!run(drug).cards.some(a=>a.id==='RX-HDI-001'))
+const unverified=drug.map((name,i)=>({name,id:'F'+i,state:'当前',source:'模型'}))
+assert(!get(runAgent(book,unverified,[],{})).title.includes('优先复核'))
+assert(get(runAgent(book,unverified.map(f=>({...f,edited:true})),[],{})).title.includes('优先复核'))
+console.log('draft and verification OK')

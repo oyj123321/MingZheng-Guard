@@ -9,11 +9,15 @@ function check(reason='事实或资料更新'){
  edges=facts.filter(f=>f.state!=='排除').map(f=>[f.record,'提及',f.id])
  for(const t of rx)edges.push(['拟方:'+t,'待核对','D1'])
  $('graph').replaceChildren();$('results').replaceChildren();$('banner').hidden=true
+ renderClinic(reason)
  for(const a of alerts){
+   for(const x of a.rx||[])edges.push(['拟方:'+x,'待核对',a.id])
+   if(a.rule)for(const source of kb.sources[a.rule]||[])edges.push([a.id,'依据',source])
    if(a.urgent){$('banner').hidden=false;$('banner').textContent=a.title+' ｜ '+a.msg}
    const box=put($('results'),'div','','alert '+a.cls)
    put(box,'small',a.id+' · '+(a.review||'人工确认'))
    put(box,'h3',a.title);put(box,'p',a.msg)
+   disposition(box,a)
    if(a.refs.length){
      const path=put($('graph'),'div','','path')
      put(path,'strong',a.id+' · '+a.title)

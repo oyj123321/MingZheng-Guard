@@ -43,3 +43,25 @@ class Intake(unittest.TestCase):
         data=self.send('现用伊立替康',True).json
         self.assertIn('未完成',data['status'])
         self.assertEqual(data['facts'][0]['state'],'当前')
+
+
+class DirectTest(unittest.TestCase):
+    def send(self,draft='黄芪'):
+        return app.test_client().post('/api/direct',headers={'X-Guard':'synthetic'},
+                                      json=dict(text='R1 合成复诊',draft=draft))
+
+    @patch('live.infer',return_value='仅作测试')
+    def test_direct(self,infer):
+        response=self.send()
+        self.assertEqual(response.json['output'],'仅作测试')
+        self.assertIn('黄芪',infer.call_args.args[0]['prompt'])
+        self.assertNotIn('HDI-001',infer.call_args.args[0]['prompt'])
+        self.assertEqual(response.headers['Cache-Control'],'no-store')
+
+    def test_invalid(self):
+        self.assertEqual(self.send('x'*151).status_code,400)
+        self.assertEqual(app.test_client().post('/api/direct',json={}).status_code,400)
+
+    @patch('live.infer',side_effect=TimeoutError)
+    def test_unavailable(self,infer):
+        self.assertEqual(self.send().status_code,503)
