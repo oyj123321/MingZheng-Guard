@@ -60,6 +60,12 @@ def check(case,omit,replay):
 
 @app.get('/')
 def home():
+    from workbench import render
+    return render(), {'Cache-Control':'no-store'}
+
+
+@app.get('/lab')
+def lab():
     return send_file(ROOT/'index.html')
 
 

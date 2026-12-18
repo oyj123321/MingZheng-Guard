@@ -1,4 +1,26 @@
-# 明证 Guard v0.2
+# 明证 Guard v0.3 · 中医肿瘤门诊处方前安全核查
+
+主入口为 /，保留 v0.2 的 11 个实验情景在 /lab。仅供合成病例演示，所有处理记录只留在当前页面。无需另开服务。下方安装步骤仍适用。
+
+## 12 月 23 日一分钟演示
+
+1. 重置演示。R1 是肿瘤科记录，R2 是患者自用产品。点击药物或回查依据，说明为何提示优先复核。
+2. 清空拟方。既有药对提醒保留。勾选成分未注明的复方，新增补齐组成的任务。其他预设药味仅展示未收录状态。
+3. 切换至停用时间不详。原提醒变为核实末次服用日期。切换情景会使原处理意见失效。
+4. 选择转交药师复核，填写模拟理由并记录。生成核查单，打印或保存 PDF。转交不会实际发送。附加急症选项可单独演示，不属于模型输入。
+5. 在线可点击实时提取，限定为 R1/R2 两项事实。未点击时显示先前真实推理的历史回放。模型仅提供对照与分歧提示，不撤销程序提醒。
+
+## 运行与测试
+
+执行 python workbench.py 生成自包含 Guard-Demo.html，可直接双击。无需联网，外部医学文献链接除外。离线版本从 pilot-results.json 读取与提示摘要相符的快照，核查与编辑在浏览器执行。参考 EchoAgent 的独立扫描路径和 ontology 的来源追溯，保留原句、编号和 R1/R2 摘要。
+
+运行 python -m unittest。安装 Playwright 和 Chromium 后，先生成离线文件，再运行 python desk_smoke.py。启动服务后可用 python desk_smoke.py http://127.0.0.1:5192/ 测试 GPU 与页面降级。python smoke.py 验证旧版实验室。测试生成 preview.png 和 sample.pdf。
+
+仅覆盖一个既有药对、拟方信息完整性、未收录状态、检验资料缺失和预设支架警讯。未接入真实病历、通用处方解析、检验值判断、临床审批或医院系统。处方只是无剂量的交互样例，所有规则均待专业复核。模型实时提取只接受合成情景 ID，不上传本地输入。
+
+---
+
+## v0.2 实验室
 
 仅限合成教学实验，规则和标签待临床审核，不能用于诊疗。11 个固定场景，每次只核查一个指定问题。没有全病历筛查、自动诊断或处方功能。未命中不代表安全。
 
@@ -17,7 +39,7 @@ python -m flask --app guard run --host 127.0.0.1 --port 5192 --with-threads
 ~~~sh
 export MZ_PLANNER_PATH=/path/to/local/model
 export CUDA_VISIBLE_DEVICES=2
-export TMPDIR=/slow_share2/yangjian/exp/guard/v02
+export TMPDIR=/slow_share2/yangjian/exp/guard/v03
 mkdir -p "$TMPDIR"
 python -m gunicorn -w 1 --threads 5 --timeout 240 -b 127.0.0.1:5192 guard:app
 ~~~

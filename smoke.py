@@ -2,7 +2,7 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
     b=pw.chromium.launch()
     p=b.new_page()
-    assert p.goto('http://127.0.0.1:5192/').ok
+    assert p.goto('http://127.0.0.1:5192/lab').ok
     for width in (1440,375):
         p.set_viewport_size(dict(width=width,height=850))
         for key,word in zip(['denied','unclear','unknown','active','herb','drug','none'],
