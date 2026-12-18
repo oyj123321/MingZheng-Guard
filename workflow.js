@@ -50,12 +50,15 @@ function check(reason='事实或资料更新'){
      log(event);invalidate();check(event)
    }
  }
+ const prior=context.patient?context.patient.paths:{}
  context=route(book,records,facts,rx,answers,result)
  context.review=reviewPlan
+ context.patient=patientGraph(book,records,facts,rx,answers,result,context,prior)
+ showLineage(context.patient)
  showReview(reviewPlan)
  edges.push(...context.links)
  $('insights').textContent=context.notes.join('\n')
- const round={reviewPlan,policy:book.policy.sha256,catalog:kb.sha256,revision:++revision,time:new Date().toISOString(),reason,
+ const round={affected:context.patient.affected,reviewPlan,policy:book.policy.sha256,catalog:kb.sha256,revision:++revision,time:new Date().toISOString(),reason,
    rules:book.version,sha256:book.sha256,answers:{...answers},draft:rx,
    facts:facts.map(f=>[f.id,f.state,f.model||'',!!f.edited]),trace:[...extraction,...result.trace]}
  runs.push(round)
@@ -144,5 +147,29 @@ function showReview(plan){
    const more=put(area,'details','')
    put(more,'summary','其余 '+(plan.queue.length-1)+' 项')
    for(const t of plan.queue.slice(1))task(more,t)
+ }
+}
+
+function showLineage(graph){
+ const root=$('lineage')
+ root.replaceChildren()
+ $('impact').textContent=revision===0?'已建立 '+graph.nodes.length+' 个证据节点':
+   '本轮证据变化 · '+(graph.affected.join(' / ')||'无')
+ for(const [id,path] of Object.entries(graph.paths)){
+   put(root,'h3',id+' · '+path.title)
+   for(const item of path.items){
+     const cls=item.role.startsWith('反驳')?'against':item.role==='待补问'?'missing':''
+     const btn=put(root,'button',item.role+' ｜ '+item.text,cls)
+     const f=facts.find(x=>x.id===item.key)
+     if(f)put(root,'small',f.source+' · '+(f.modelOrigin?f.modelOrigin.name+' · ':'')+f.start+'–'+f.end+
+       ' · '+graph.nodes.find(n=>n.id===f.id).verification)
+     btn.onclick=()=>{
+       if(f)return locate(f)
+       if(item.key.startsWith('rx:'))return $('draft').focus()
+       const key=item.key.slice(2)
+       const target=$(key==='HDI-001.right'?'answer':key.replace('.','-'))
+       if(target)target.focus()
+     }
+   }
  }
 }

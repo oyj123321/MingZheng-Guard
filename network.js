@@ -59,7 +59,22 @@ function draw(){
  for(const a of selected)if(!date||a.refs.some(id=>positions.has(id))){
    add(a.id,a.id+' · '+a.title,2,()=>openKB(a.rule||a.id))
  }
- for(const [a,k,b] of edges){
+ const drawn=edges.filter(([,k])=>k!=='关联'&&k!=='补问')
+ for(const card of selected){
+   if(!positions.has(card.id))continue
+   for(const item of context.patient.paths[card.id].items){
+     if(item.key.startsWith('q:')){
+       add(item.key,item.role+' · '+item.text,1,()=>{
+         $('map').close()
+         const key=item.key.slice(2)
+         const field=$(key==='HDI-001.right'?'answer':key.replace('.','-'))
+         if(field)field.focus()
+       })
+     }
+     if(!item.key.startsWith('rx:'))drawn.push([item.key,item.role,card.id])
+   }
+ }
+ for(const [a,k,b] of drawn){
    if(k==='补问'||k==='待核对'){
      if(positions.has(b))add(a,k==='补问'?a+' '+answers[a]:a,1,()=>$('map').close())
    }
@@ -77,8 +92,9 @@ function draw(){
    const u=positions.get(a),v=positions.get(b)
    const path=document.createElementNS(ns,'path')
    path.setAttribute('d','M'+(u.x+182)+' '+u.y+' C'+(u.x+215)+' '+u.y+' '+(v.x-30)+' '+v.y+' '+v.x+' '+v.y)
-   path.setAttribute('fill','none');path.setAttribute('stroke',k==='关联'?'#bf7546':'#589c98')
-   if(k.startsWith('标准组成'))path.setAttribute('stroke-dasharray','5 4')
+   path.setAttribute('fill','none');path.setAttribute('stroke',k==='反驳当前使用'?'#b43a24':k==='待补问'?'#ac7819':'#337e79')
+   path.dataset.role=k
+   if(k.startsWith('标准组成')||k==='待补问'||k==='待核线索')path.setAttribute('stroke-dasharray','5 4')
    const label=document.createElementNS(ns,'title')
    label.textContent=k+' · 点击查看依据'
    path.append(label)
@@ -114,7 +130,9 @@ $('omit').onclick=()=>{
  const r=runAgent(book,sim,draft(),answers)
  const simReview=reviewSafely(sim,draft(),r)
  const ctx=route(book,records,sim,draft(),answers,r)
+ const updated=patientGraph(book,records,sim,draft(),answers,r,{...ctx,review:simReview},context.patient.paths)
  $('diff').textContent='仅模拟移除 '+f.id+' '+f.name+'，保留补问。原记录和核查单未变化。'
+ put($('diff'),'small','证据变化 · '+(updated.affected.join('、')||'无'))
  for(const id of new Set([...r.cards,...alerts].map(a=>a.id))){
    const before=alerts.find(a=>a.id===id)?.title||'无'
    const after=r.cards.find(a=>a.id===id)?.title||'无'

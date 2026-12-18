@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>明证 Guard · 工程评测</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f6;color:#183843;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}header{background:#103542;color:white;padding:20px 6%}header a{color:#b1ebdc;float:right}main{max-width:1130px;width:94%;margin:32px auto}h1{font-size:29px;margin:0}h2{font-size:19px;margin:0 0 12px}p,small{color:#516972}section{margin:18px 0;padding:22px;background:white;border:1px solid #dce6e6;border-radius:15px;overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:left}th,td{border-bottom:1px solid #dfebec;padding:10px}th{font-size:13px;color:#546e76}b{color:#076f65}i{display:block;border-radius:4px;height:5px;background:#168678}select{padding:6px 12px;border-radius:8px;border:1px solid #bbcece;float:right}summary{cursor:pointer;color:#276365}article{padding:14px 0;border-top:1px solid #deeaed}article p{white-space:pre-line;margin:6px 0}code{color:#903e22}details{overflow-wrap:anywhere}#badges{background:#e2f2ec;padding:14px 20px;border-radius:12px}
+</style>
+<header><a href="/">返回工作台 ↗</a>明证 Guard　 /　 v0.8.6</header>
+<main><h1>处方前核查 · 工程评测</h1>
+<p>仅限合成开发样例，目标为指定药对的三类状态。样例由开发团队编写并共享模板，不能推断临床准确率或模型增益。</p>
+<div id="badges"></div>
+<section><h2>01　同病例对照</h2>
+<table><thead><tr><th>策略</th><th>相符 / 有效</th><th>漏报</th><th>误报</th><th>优先类 F1</th><th>未知误判否认</th><th>均时 ms</th><th>失败 / 跳过</th></tr></thead><tbody id="arms"></tbody></table>
+<p>优先复核为正类，明确否认和信息不足为其余两类。漏报和误报只按优先类计算。均时为模型推理加本地处理的近似值，排除模型加载。C、E、F 复用同一次提取。D 仅检索本地别名。F 在补问前计分，模型独有线索等待人工确认。</p></section>
+<section><select id="arm" aria-label="按组筛选"><option value="">全部组</option></select><h2>02　逐例回查</h2>
+<p>归因是排查建议，需逐例复核。A 表示优先复核，B 表示明确否认目标草药，C 表示其余情况。均不表示用药安全。</p>
+<div id="errors"></div></section>
+<section><h2>03　压力与故障测试</h2><div id="stress"></div>
+<p>压力组使用合成病历变体，走 Guard 无模型降级路径，与对照组有重合。故障测试独立计数。</p>
+<details><summary>查看更多指标与版本摘要</summary><pre id="info"></pre></details></section></main>
+<script>
+const data=__RESULT__
+const $=id=>document.getElementById(id)
+function add(el,tag,text){const n=document.createElement(tag);n.textContent=text;el.append(n);return n}
+if(location.protocol==='file:')document.querySelector('header a').hidden=true
+const tests=data.faults
+$('badges').textContent='每组 '+data.summary.A.n+' 例　 /　工程回归 '+data.stress.correct+' / '+data.stress.n+'　 /　故障检查 '+tests.filter(t=>t.passed).length+' / '+tests.length+'　 /　'+data.models.join('、')
+for(const [key,name] of Object.entries(data.arms)){
+ const m=data.summary[key],tr=add($('arms'),'tr','')
+ add(tr,'td',key+'　'+name)
+ const cell=add(tr,'td',m.correct+' / '+m.ok)
+ add(cell,'i','').style.width=(m.ok?100*m.correct/m.ok:0)+'%'
+ for(const x of [m.fn,m.fp,m.f1??'—',m.unknownAsNegative,m.avgMs??'—',m.failed+' / '+m.skipped])add(tr,'td',x)
+ add($('arm'),'option',key+' · '+name).value=key
+}
+function errors(){
+ $('errors').replaceChildren()
+ const cases=data.errors.filter(x=>!$('arm').value||x.arm===$('arm').value)
+ if(!cases.length)add($('errors'),'p','当前样本中没有不符项。')
+ for(const x of cases){
+   const el=add($('errors'),'article','')
+   add(el,'b',x.arm+'　'+x.id+'　'+x.reason)
+   add(el,'code','　预期 '+x.expected+' → 输出 '+(x.label||x.status))
+   add(el,'p',x.text)
+   add(el,'small',x.title||'')
+   if(x.state)add(el,'small',x.state.map(y=>y.join(' · ')).join(' / '))
+   for(const i of x.issues||[])add(el,'small',i.id+'　'+i.reason)
+ }
+}
+$('arm').onchange=errors;errors()
+$('stress').textContent=[...new Set(tests.map(t=>t.test))].map(k=>k+' '+tests.filter(t=>t.test===k&&t.passed).length+'/'+tests.filter(t=>t.test===k).length).join('　 /　')
+$('info').textContent=JSON.stringify({summary:data.summary,stress:data.stress,sources:data.sources,ruleHash:data.ruleHash,versions:data.versions},null,2)
+</script></html>

@@ -19,8 +19,13 @@
 #focusPanel{margin-bottom:12px;background:#e8f4f1;border-radius:10px;padding:12px;overflow-wrap:anywhere}
 #focusPanel:empty{display:none}#focusPanel button{font-size:13px;margin:6px 5px 0 0;padding:5px 8px}
 #focusPanel summary{margin-top:8px;font-size:13px}#focusPanel p{font-size:14px}#verification{white-space:pre-wrap;overflow-wrap:anywhere}
+#impact{color:#0c655f;font-size:13px;margin:9px 0}
+#lineage button{font-size:13px;text-align:left;display:block;width:100%;margin:5px 0}
+#lineage button.against{background:#fff1e4;border-color:#eeac85}
+#lineage button.missing{background:#fff9df;border-color:#e7cb7c}
+#lineage small{overflow-wrap:anywhere}#lineage h3{margin-top:12px}
 </style>
-<header><strong>明证 Guard</strong><span>v0.8.3　 /　 中医肿瘤门诊</span><div class="spacer"></div><button id="openKB">医学知识库</button><a href="/demo">固定病例演示</a>　<a href="/lab">模型实验室</a></header>
+<header><strong>明证 Guard</strong><span>v0.8.6　 /　 中医肿瘤门诊</span><div class="spacer"></div><button id="openKB">医学知识库</button><a href="/demo">固定病例演示</a>　<a href="/bench">评测报告</a>　<a href="/lab">模型实验室</a></header>
 <main>
 <div class="bar"><div><h1>复诊 · 处方前核查</h1><small>从就诊记录提取事实，核对来源与实际用药，生成待复核清单。</small></div><button id="preview" class="primary">预览核查单 ↗</button></div>
 <div class="line" id="top"><select id="sample" aria-label="载入情景"><option>01　合用线索</option><option>02　停用日期未知</option><option>03　跨次矛盾</option><option>04　支架急症</option><option>05　英文复诊</option><option>06　跨次用药区间</option><option>07　方案待确认</option><option>空白 · 自拟病例</option></select><button id="reset">重新载入</button><small>切换将重置编辑</small><div class="spacer"></div><span class="badge" id="mode">快速核查</span><button id="openCompare">同病例 AI 对照</button><button id="tour" class="primary">60 秒演示</button></div>
@@ -35,7 +40,7 @@
 <div id="state" role="status"></div><small>提交至自有服务器处理，不保存病历。解析后可追加模型候选，保留人工修订。</small></section><section><h2>就诊时间轴</h2><div id="records"></div></section></div>
 <div><section><h2>今日拟方</h2><input id="draft" aria-label="拟方" maxlength="150" placeholder="输入药味，用逗号分隔"><div class="chips"><input id="herb" list="herbs" placeholder="搜索药材或别名" aria-label="搜索药材"><datalist id="herbs"></datalist><button id="insert">添加</button></div><div id="currentRx" class="chips"></div><div id="rx" class="chips"></div><div id="delta" role="status"></div><small>仅作模拟核查，不提供剂量或处方建议。</small></section><section><div class="bar"><h2><em>02</em>用药与其他事实</h2><span class="badge" id="count"></span></div>
 <small>点事实回查原句。右侧修改状态，排除错误项。不同来源不会自动覆盖。</small><div id="facts"></div>
-<details><summary>补录漏提的事实</summary><select id="ref" aria-label="就诊来源"></select><textarea id="term" maxlength="60" placeholder="复制本条原文中的实体"></textarea><select id="kind" aria-label="类别"></select><button id="add">加入待核实</button><small id="addMsg"></small></details></section><section><h2>证据路径</h2><button class="link" id="showMap" disabled>打开证据网络与移除模拟 ↗</button><div id="insights"></div><div class="graph" id="graph"></div><small>点击路径定位证据。仅显示本次命中或待查的关系。</small></section></div>
+<details><summary>补录漏提的事实</summary><select id="ref" aria-label="就诊来源"></select><textarea id="term" maxlength="60" placeholder="复制本条原文中的实体"></textarea><select id="kind" aria-label="类别"></select><button id="add">加入待核实</button><small id="addMsg"></small></details></section><section><h2>证据路径</h2><button class="link" id="showMap" disabled>打开证据网络与移除模拟 ↗</button><div id="impact"></div><details><summary>患者证据 · 支持、反驳与缺项</summary><div id="lineage"></div></details><div id="insights"></div><div class="graph" id="graph"></div><small>点击路径定位证据。仅显示本次命中或待查的关系。</small></section></div>
 <div><section><h2><em>03</em>核查结果</h2><div id="focusPanel" aria-live="polite"></div><div id="results"></div><button class="link" id="source">查看规则与依据 ↗</button></section><section><h2>主动补问</h2><span class="badge" id="pending"></span><div id="questions"></div><small>补问作为新证据，不能消除原有警讯。</small></section></div></div>
 <aside><details><summary>规则与证据核验　<span id="verifyBadge"></span></summary><div id="verification"></div></details></aside>
 <aside><details id="trace"><summary>工具执行轨迹　<span id="runCount"></span></summary>
@@ -50,7 +55,7 @@
 <dialog id="library"><div class="bar"><h2>医学知识库 · 演示草案</h2><button onclick="this.closest('dialog').close()">关闭</button></div><input id="search" placeholder="查标准名、别名、编号或来源"><select id="type"></select><div id="catalog"></div></dialog>
 <dialog id="map"><div class="bar"><h2>证据网络</h2><button onclick="this.closest('dialog').close()">关闭</button></div>
 <div class="chips"><select id="filter"></select><select id="day"></select></div>
-<small>由左向右阅读 · 就诊 → 事实 → 规则或概念 → 依据或标准组成。虚线不代表实际给药。筛选只改变显示范围。</small>
+<small>由左向右阅读 · 就诊 → 事实 → 规则或概念 → 依据或标准组成。红线为否认，金色虚线为缺项，其余虚线为待核线索或标准组成。筛选只改变显示范围。</small>
 <div style="overflow:auto;max-height:48vh"><div id="canvas"></div></div>
 <div class="chips"><select id="omitId"></select><button id="omit">模拟移除并重算</button><button id="undo">还原显示</button></div><div id="diff"></div></dialog>
 <dialog id="compare"><div class="bar"><h2>同一份合成记录 · 同一张拟方</h2><button onclick="this.closest('dialog').close()">关闭</button></div>
@@ -77,7 +82,7 @@ opts($('kind'),['药物','草药','方案','操作','症状','疾病','检验','
 function log(msg){events.push(new Date().toLocaleTimeString()+'　'+msg);$('trail').textContent=events.join('\n')}
 function invalidate(){decisions={};review='';$('why').value='';$('status').textContent='未记录本版处理意见'}
 function clear(){
- resetClinic()
+ resetClinic();context={notes:[],timeline:{},links:[]};$('impact').replaceChildren();$('lineage').replaceChildren()
  epoch++;records=[];facts=[];events=[];review=modelStatus='';ready=false;answers={};runs=[];revision=0;extraction=[]
  for(const id of ['focusPanel','verification','verifyBadge','insights','canvas','round','steps','pending','questions','runCount','trail','records','facts','results','graph','audit','sheet','content','ref','addMsg','state','count','status'])$(id).replaceChildren()
  $('term').value=$('why').value='';$('banner').hidden=true
@@ -121,16 +126,7 @@ async function parse(model,focus=''){
  records=d.records;ready=true
  opts($('ref'),records.map(r=>r.id))
  }
- let updated=false
- for(const f of d.facts){
- if(model&&f.source==='程序')continue
- const old=facts.find(x=>x.record===f.record&&x.start===f.start&&x.end===f.end)
- if(old){
- if(f.source==='模型'&&(old.model!==f.state||old.modelKind!==f.kind)){
-   old.model=f.state;old.modelKind=f.kind;updated=true
- }
- }else{facts.push({...f,id:'F'+(facts.length+1),original:f.state});updated=true}
- }
+ const updated=mergeCandidates(facts,d.facts,model,d.origin)
  extraction=d.trace;modelStatus=playback?'离线回放 · 固定程序扫描':d.status
  $('mode').textContent=playback?'离线回放':model&&d.status.includes('模型候选')?'实时提取 + 规则':'快速核查'
  $('state').textContent=playback?modelStatus:(model?'Qwen · '+d.status:'程序扫描完成，可追加 Qwen 提取。')
@@ -212,7 +208,7 @@ $('save').onclick=()=>{
 }
 function sheet(){
  const out=$('sheet');out.replaceChildren()
- put(out,'h2','明证 Guard　 /　 处方前核查单 · v0.8.3')
+ put(out,'h2','明证 Guard　 /　 处方前核查单 · v0.8.6')
  put(out,'small','仅限合成演示 · 不用于诊疗 · 规则 '+book.version+' / 条件 '+book.policy.version+' · 第 '+revision+' 次核查 · '+modelStatus)
  for(const [title,value] of [
  ['就诊来源',records.map(r=>r.id+'　'+r.text).join('\n')],
@@ -228,7 +224,7 @@ function sheet(){
  $('content').textContent=out.textContent
 }
 $('export').onclick=()=>{
- const json=JSON.stringify({version:'0.8.3',decisions,context,records,facts,edges,alerts,answers,runs,rulebook:book,draft:draft(),review,events,modelStatus},null,2)
+ const json=JSON.stringify({version:'0.8.6',decisions,context,records,facts,edges,alerts,answers,runs,rulebook:book,draft:draft(),review,events,modelStatus},null,2)
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download='guard-synthetic.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 $('preview').onclick=()=>{sheet();const copy=$('sheet').cloneNode(true);copy.removeAttribute('id');$('content').replaceChildren(copy);$('report').showModal()}

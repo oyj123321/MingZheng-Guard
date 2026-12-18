@@ -123,6 +123,7 @@ def register_intake(app):
         trace=[dict(tool='scan',id='SCAN',status='完成',refs=[r['id'] for r in rows],
                     output=f'{len(facts)} 项程序候选',ms=round((time.perf_counter()-start)*1000,2))]
         status='未调用'
+        origin=None
         if obj['model']:
             from live import infer
             start=time.perf_counter()
@@ -130,6 +131,9 @@ def register_intake(app):
                 task=prompt(target)
                 if focus:
                     task+=' 二次核验。重点区分本人、家属、否认、既往与拟用，日期不明不要推断当前使用。'
+                import os
+                origin=dict(name=os.path.basename(os.getenv('MZ_PLANNER_PATH','Qwen')),
+                            promptHash=digest(task),focus=focus)
                 more,lost=validate(target,infer({'prompt':task}))
                 facts.extend(more)
                 status=f'模型候选 {len(more)} 项，丢弃 {lost} 项'
@@ -138,7 +142,7 @@ def register_intake(app):
             trace.append(dict(tool='model',id='Qwen',status='降级' if '未完成' in status else '完成',
                               refs=[r['id'] for r in target],output=(focus+' 二次核验 ' if focus else '')+status,
                               ms=round((time.perf_counter()-start)*1000,2)))
-        response=jsonify(records=rows,facts=facts,status=status,trace=trace)
+        response=jsonify(records=rows,facts=facts,origin=origin,status=status,trace=trace)
         response.headers['Cache-Control']='no-store'
         return response
 

@@ -18,6 +18,13 @@ with sync_playwright() as pw:
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.set_default_timeout(8000)
     p.goto(url)
+    report=b.new_page()
+    report.goto(url.rstrip('/')+'/bench')
+    report.wait_for_selector('#arms tr')
+    assert report.locator('#arms tr').count()==6
+    report.select_option('#arm','E')
+    assert '1-conflict' in report.inner_text('#errors')
+    report.close()
     def expect(s):
         p.wait_for_function("s=>document.querySelector('#results').innerText.includes(s)",arg=s)
     for width in (1440,375):
@@ -28,7 +35,7 @@ with sync_playwright() as pw:
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         if width==1440:
             p.screenshot(path='preview.png',full_page=True)
-        assert '0.8.3' in p.inner_text('#verifyBadge')
+        assert '0.8.3' in p.inner_text('#verifyBadge') and 'v0.8.6' in p.text_content('header')
         assert '补问' in p.inner_text('#focusPanel')
         p.fill('#herb','贯叶连翘')
         p.click('#insert')
@@ -70,6 +77,12 @@ with sync_playwright() as pw:
             p.select_option('#sample',index=i)
             expect(t)
             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        p.select_option('#sample',index=2)
+        expect('分歧')
+        assert '反驳当前使用' in p.text_content('#lineage')
+        p.click('#showMap')
+        assert p.locator('#canvas path[data-role="反驳当前使用"]').count()
+        p.click('#map button')
         p.fill('#input','2026-12-01 正在服用伊立替康。\n2026-12-12 今日头晕，仍在服用圣约翰草。')
         assert p.is_disabled('#preview')
         p.check('#ok')
@@ -86,6 +99,10 @@ with sync_playwright() as pw:
             p.click('#export')
         import json
         graph=json.loads(dl.value.path().read_text(encoding='utf8'))
+        patient=graph['context']['patient']
+        ids={n['id'] for n in patient['nodes']}
+        assert all(e['from'] in ids and e['to'] in ids for e in patient['links'])
+        assert 'HDI-001' in patient['paths']
         assert graph['facts'][-1]['edited']
         assert graph['runs'][-1]['sha256']==graph['rulebook']['sha256']
         assert any(t['tool']=='ask' for t in graph['runs'][-1]['trace'])
@@ -136,4 +153,4 @@ with sync_playwright() as pw:
         print('focused:',p.inner_text('#state'))
     assert not errors,errors
     b.close()
-    print('v0.8.3 browser OK')
+    print('v0.8.6 browser OK')

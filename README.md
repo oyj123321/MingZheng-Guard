@@ -1,4 +1,35 @@
-# 明证 Guard v0.8.3 · 处方前主动核验
+# 明证 Guard v0.8.6 · 患者证据与工程评测
+
+工作台在 /，工程评测快照在 /bench，旧固定演示仍为 /demo。仅限虚构病例。[会议演示步骤和分工](handoff/EVALUATION.md)。/bench 为本次固定批次的轻量报告，重新评测后需显式重新生成，页面不会启动 GPU。
+
+- v0.8.4 使用 patient.js 构建单次复诊的患者、就诊、记录、事实、标准概念、药物区间、拟方、补问、提醒、规则和文献关系。参照 EchoAgent 的未决状态与 ontology 的来源索引，保留记录摘要、JSON 指针、原文 Unicode 码点区间（左闭右开）、候选来源、模型和提示摘要、规则及词表版本。人工录入和候选均不等于临床确认。导出图的 schema 为 guard.patient.v1。
+- v0.8.5 共用程序扫描、候选合并、runAgent 和独立核验逻辑。A、D 各生成一次分类，C、E、F 共用一次结构化提取。C 和 E 只在评测中把模型输出送入规则。F 使用工作台规则、核验及补问规划，未模拟医生回答。各组只比较指定药对状态，不比较完整问诊或自由文本质量。工具数为非跳过轨迹项数，引用率为逐字匹配率。各组 token 和模型时长包含复用的提取，不能跨组累加为实际消耗。漏报、误报只在成功输出上计数，失败和跳过单列。
+- v0.8.6 回归为 6 个药名组合 × 12 个变体。无模型降级路径与模型对照共用 16 例。另有 8 条故障断言，覆盖格式、虚构片段、工具失败、位置错位。模型超时和移动端另见单测与浏览器测试。错误标签为启发式排查线索。
+
+### 评测复现
+
+需 Python 3.10+、项目依赖与 Node.js。无模型时仅运行 B 组与工程回归，其他组记为 skipped。不要将无采集结果的报告覆盖正式快照。
+
+~~~sh
+python -m unittest
+node test_agent.js
+python visit_smoke.py
+python benchmark.py --output local-results.json --html local-report.html
+~~~
+
+node12 的 v086 运行目录可复用已生成的 48 条采集记录。以下环境仅供该服务器。每次评测先检查病例和提示摘要。重新采集需单独预约空闲 GPU 并指定新文件名，避免与服务同时加载模型。原始采集与逐例结果保留在 slow2，不提交仓库。
+
+~~~sh
+cd ~/.local/share/guard/v086
+. ./env.sh
+"$py/bin/python" -B benchmark.py --capture "$TMPDIR/paired.jsonl" --output "$TMPDIR/recheck.json" --html "$TMPDIR/recheck.html"
+# 如需重新采集，确保设备空闲后另行运行
+# "$py/bin/python" -B collect.py "$TMPDIR/new-capture.jsonl"
+~~~
+
+临时目录 /slow_share2/yangjian/exp/guard/v086。工作台和小型报告在个人目录。当前版本配置为 guard01.service.d/v086.conf。停用该配置并重载即可回到 v083。要回到 v07 还需停用 v083.conf。v0.7 稳定离线文件保持独立。在线测试后用 python meeting.py Guard-v086.html 创建新文件。
+
+## 历史版本 v0.8.3 · 处方前主动核验
 
 仅供合成演示，尚未临床验证。工作台首页在 5192。v0.7 稳定基线为 1ce7ec4，服务器保留 v07 运行目录和同名版本配置。新运行包为 v083，大型临时文件在 /slow_share2/yangjian/exp/guard/v083。回退时停用 guard01.service.d/v083.conf 后执行 systemctl --user daemon-reload 和 systemctl --user restart guard01，再核对 5192 版本。旧离线文件请另存，不要覆盖。
 

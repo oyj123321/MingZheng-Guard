@@ -68,7 +68,7 @@ def home():
         config=json.dumps(dict(json.loads(config),knowledge=DATA,policy=load({r["id"] for r in DATA["references"]})),ensure_ascii=False).replace('<',r'\u003c')
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
         return '核查规则加载失败，无法执行，请转人工核查。',503
-    agent='\n'.join((ROOT/n).read_text(encoding='utf-8-sig') for n in ['agent.js','router.js','verification.js'])
+    agent='\n'.join((ROOT/n).read_text(encoding='utf-8-sig') for n in ['agent.js','router.js','verification.js','patient.js'])
     workflow='\n'.join((ROOT/n).read_text(encoding='utf-8-sig') for n in ['network.js','workflow.js','clinic.js'])
     css = (ROOT/'desk.html').read_text(encoding='utf8').split('<style>')[1].split('</style>')[0]
     return (ROOT/'visit.html').read_text(encoding='utf-8-sig').replace('__STYLE__',css).replace('__ENGINE__',agent).replace('__WORKFLOW__',workflow).replace('__CONFIG__',config), {'Cache-Control':'no-store'}
@@ -78,6 +78,11 @@ def home():
 def demo():
     from workbench import render
     return render(), {'Cache-Control':'no-store'}
+
+
+@app.get('/bench')
+def benchmark_page():
+    return send_file(ROOT/'benchmark.html')
 
 
 @app.get('/lab')
