@@ -1,0 +1,13 @@
+const assert=require('assert')
+const {timeline099,assessments099}=require('./review099')
+const rows=[{id:'R1',text:'母亲称患者2周前使用圣约翰草',date:'2026-12-16'},{id:'R2',text:'母亲使用圣约翰草',date:'2026-12-17'}]
+const facts=rows.map((r,i)=>({id:'F'+i,name:'圣约翰草',kind:'草药',start:r.text.indexOf('圣'),record:r.id,state:'当前'}))
+const t=timeline099(rows,facts,{})
+assert.deepStrictEqual(t.map(x=>x.owner),['患者','家属'])
+assert.equal(t[0].speaker,'家属')
+assert.equal(t[0].relative,'2026-12-02')
+assert(facts.every(f=>f.ownerPending))
+timeline099(rows,facts,{[t[1].key]:'家属'})
+assert.equal(facts[1].ownerConfirmed,'家属')
+assert.equal(assessments099(t,{trace:[],cards:[],pending:[]}).length,5)
+console.log('v099 timeline OK')

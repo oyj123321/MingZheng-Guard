@@ -1,0 +1,175 @@
+let owners099={}, visual099=null, history099=[]
+function timeline099(rows,items,confirmed){
+ const timeline=[]
+ const resolveDay=typeof dayOf==='function'?dayOf:require('./router').dayOf
+ for(const f of items){
+   const row=rows.find(r=>r.id===f.record)
+   if(!row)continue
+   const before=Array.from(row.text).slice(0,f.start).join('').split(/[。；;！]/).pop()
+   const speaker=/母亲|父亲|家属|家人|本人|患者/g
+   const mentions=[...before.matchAll(speaker)]
+   const who=s=>!s?'未知':/本人|患者/.test(s)?'患者':'家属'
+   const report=before.match(/(母亲|父亲|家属|家人|患者|本人)(?:表示|称|说|提到|自述|告知)/)
+   const owner=who(report?(before.slice(report.index+report[0].length).match(speaker)||[]).slice(-1)[0]:(mentions.slice(-1)[0]||[])[0])
+   const ambiguous=mentions.some(m=>who(m[0])==='家属')&&['草药','药物','方案'].includes(f.kind)
+   const key=JSON.stringify([row.id,row.sha256,f.start,f.end,f.raw])
+   const chosen=confirmed[key]
+   f.ownerConfirmed=chosen
+   f.ownerPending=ambiguous&&!chosen
+   const day=resolveDay(row,f)
+   if(f.state==='排除')continue
+   timeline.push({id:f.id,key,record:f.record,name:f.name,state:f.state,owner:chosen||owner,
+      pending:f.ownerPending,speaker:who(report&&report[1]),date:row.date||'日期未知',
+      relative:day&&day!==row.date?day:null,confirmed:!!chosen})
+ }
+ timeline.sort((a,b)=>a.date.localeCompare(b.date))
+ for(const t of timeline){
+   t.conflicts=timeline.filter(u=>u.name===t.name&&u.owner!=='家属'&&t.owner!=='家属'&&u.state!==t.state&&u.record!==t.record).map(u=>u.id)
+ }
+ return timeline
+}
+
+function assessments099(t,r){
+ const status=id=>r.trace.find(x=>x.id===id)
+ const title=id=>(status(id)||{}).status==='失败'?'未完成，转人工':(r.cards.find(x=>x.id===id)||{}).title||'未见目标线索'
+ const meds=t.filter(x=>/伊立替康|FOLFIRINOX/i.test(x.name)&&!(x.owner==='家属'&&x.confirmed))
+ return [['A2 急症',title('EM-001')],['A1 治疗',meds.length?meds.map(m=>m.record+' '+m.name+' · '+m.state).join('、')+'，核对实际给药':'给药记录待核'],
+ ['A3 药物与拟方',title('HDI-001')+' / '+title('D1')],['A4 检验',title('L1')],
+ ['A5 缺项',r.pending.length+' 项补问 · '+t.filter(x=>x.pending).length+' 项主体待核 · '+new Set(t.filter(x=>x.conflicts.length).map(x=>x.name)).size+' 项跨次差异']]
+}
+
+function render099(t,r){
+ const panel=$('assess099'), detail=$('detail099'), current=context
+ panel.replaceChildren();detail.replaceChildren()
+ current.timeline099=t
+ current.assessments=assessments099(t,r)
+ const graph=current.patient
+ for(const x of t){
+   const node=graph.nodes.find(n=>n.id===x.id)
+   if(node)Object.assign(node,{owner:x.owner,ownerPending:x.pending,speaker:x.speaker,relative:x.relative})
+   for(const id of x.conflicts)if(x.id<id)graph.links.push({from:x.id,to:id,role:'跨次状态差异'})
+ }
+ for(const a of current.assessments)put(panel,'p',a.join('　'),'entry')
+ put(panel,'small','规则草案 · 未覆盖的组合未知。A1 日期为记录日期，不推定给药。')
+ const details=put(detail,'details','')
+ put(details,'summary','谁在用药？查看原句与跨次差异')
+ details.open=t.some(x=>x.pending)
+ for(const x of t){
+   const line=put(details,'div','','entry')
+   put(line,'button',x.date+' · '+x.name+' ↗','link').onclick=()=>locate(facts.find(f=>f.id===x.id))
+   put(line,'p',[x.id,x.state,'陈述者 '+x.speaker,'主体'+(x.confirmed?'已核 ':'候选 ')+x.owner,
+    x.relative?'事件时间候选 '+x.relative:'',x.conflicts.length?'与 '+x.conflicts.join('/')+' 跨次状态不同':''].filter(Boolean).join(' · '))
+   if(x.pending||x.confirmed||['药物','草药','方案'].includes(facts.find(f=>f.id===x.id).kind)){
+     put(line,'small','请核对原文中的实际用药人')
+     const pick=put(line,'select','')
+     opts(pick,['需补问','患者','家属']);pick.value=owners099[x.key]||'需补问'
+     if(x.pending&&!playback){
+       const verify=put(line,'button','2B 复核主体')
+       verify.onclick=async()=>{
+         verify.disabled=true
+         verify.textContent='小模型复核中…'
+         const f=facts.find(f=>f.id===x.id)
+         try{
+           const res=await fetch('/api/subject',{method:'POST',headers:{'X-Guard':'assist','Content-Type':'application/json'},
+             body:JSON.stringify({text:records.find(r=>r.id===f.record).text,start:f.start,end:f.end})})
+           if(!res.ok)throw Error()
+           const result=await res.json()
+           if(context!==current)return
+           verify.textContent='2B 候选 · '+result.owner+'，请人工核对'
+           history099.push({revision,id:x.id,result})
+           log('2B 主体候选 '+x.id+' '+result.owner)
+         }catch{verify.textContent='2B 未完成，请人工核对'}
+       }
+     }
+     pick.onchange=()=>{
+       if(!pick.selectedIndex)delete owners099[x.key];else owners099[x.key]=pick.value
+       answers={}
+       changed(x.id+' 主体复核 '+pick.value+'，重新核对补问')
+     }
+   }
+ }
+ const tools=put(panel,'details','')
+ put(tools,'summary','证据检索与 Agent 下一步')
+ const select=put(tools,'select','')
+ const tasks=['HDI-001','A1','EM-001','HERB']
+ opts(select,['指定药对','治疗方案','支架资料','药材名称'])
+ if(r.cards.some(c=>c.urgent))select.selectedIndex=2
+ const search=put(tools,'button','查资料'),plan=put(tools,'button','27B 选工具')
+ if(playback){search.disabled=plan.disabled=true;put(tools,'p','离线回放，在线工具已停用')}
+ const output=put(tools,'div','')
+ async function requestTool(llm){
+   const data={task:tasks[select.selectedIndex]}
+   const conflicts=t.filter(x=>x.pending||x.conflicts.length)
+   if(llm)Object.assign(data,{missing:r.pending.length,conflicts:conflicts.length})
+   select.disabled=plan.disabled=search.disabled=true
+   output.textContent='执行中，基础核查保持有效…'
+   try{
+     const res=await fetch(llm?'/api/next':'/api/evidence',{method:'POST',headers:{'Content-Type':'application/json','X-Guard':'assist'},body:JSON.stringify(data)})
+     if(!res.ok)throw Error()
+     const result=await res.json()
+     if(context!==current)return
+     const docs=result.evidence||result
+     output.replaceChildren()
+     const action=(result.choice||{}).tool||'retrieve'
+     if(action==='review'){details.open=true;put(output,'p','先回查 '+conflicts.map(x=>x.id).join('、')+'，核对主体与时间。')}
+     if(action==='ask')put(output,'button',r.pending[0].text+' ↗').onclick=()=>$('questions').scrollIntoView()
+     put(output,'small',(result.model||'手动检索')+' · '+action+' · '+docs.mode+' · 本地摘要，非全文')
+     docs.items.forEach(([id,section,text],i)=>{
+       const ref=book.knowledge.references.find(x=>x.id===id)
+       put(output,'p',((result.choice||{}).cite===i?'模型选引 · ':'')+section+' · '+text)
+       if(ref){const a=put(output,'a',ref.name);a.href=ref.url;a.target='_blank';a.rel='noopener'}
+     })
+     if(result.choice){
+       const selected=docs.items[result.choice.cite]
+       put(output,'p','核查摘要 · '+docs.query+' ｜ '+selected[2]+' ['+selected[0]+']。仅供回查，不改变规则结果。')
+     }
+     history099.push({revision,data,result})
+     log('工具 '+action+' · '+docs.query)
+   }catch{
+     if(context===current){
+       output.textContent='工具未完成，保留基础核查，请人工复核。'
+       history099.push({revision,data,error:'未完成'})
+     }
+   }finally{select.disabled=plan.disabled=search.disabled=false}
+ }
+ search.onclick=()=>requestTool(false);plan.onclick=()=>requestTool(true)
+ if(!playback)tongue099(detail,current)
+}
+
+function tongue099(detail,current){
+ const box=put(detail,'details','')
+ put(box,'summary','可选舌象 · 合成裁剪图')
+ put(box,'small','模型不能验证是否为舌体。只允许无个人信息的合成图。请先裁剪舌体。仅供演示，不参与警报。')
+ if(visual099)put(box,'p',visual099.note+' · 医师已确认')
+ const file=put(box,'input','');file.type='file';file.accept='image/jpeg,image/png'
+ const canvas=put(box,'canvas','');canvas.style.maxWidth='100%';canvas.hidden=true
+ const btn=put(box,'button','分析合成图'),out=put(box,'div','')
+ btn.onclick=async()=>{
+   const f=file.files[0]
+   if(!f||f.size>5000000){out.textContent='请选择 5 MB 以内合成图';return}
+   btn.disabled=file.disabled=true;out.textContent='正在分析…'
+   try{
+     const image=await createImageBitmap(f)
+     const k=Math.min(1,320/Math.max(image.width,image.height))
+     canvas.width=image.width*k;canvas.height=image.height*k;canvas.hidden=false
+     canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);image.close()
+     const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.65))
+     const res=await fetch('/api/tongue',{method:'POST',headers:{'X-Guard':'assist','X-Synthetic':'yes'},body:blob})
+     if(!res.ok)throw Error()
+     const v=await res.json()
+     if(context!==current)return
+     out.replaceChildren()
+     if(v.warning){out.textContent=v.warning;return}
+     const note='舌色候选 '+v.tongue_color.label+' · 苔色候选 '+v.tongue_coat_color.label
+     put(out,'p',note)
+     put(out,'button','对照原图确认记录').onclick=()=>{
+       if(current!==context)return
+       visual099={...v,note,confirmed:true,time:new Date().toISOString()}
+       history099.push({revision,visual099});changed('确认合成舌象观察')
+     }
+   }catch{out.textContent='图像分析未完成，请人工核对。'}
+   finally{btn.disabled=file.disabled=false}
+ }
+ file.onchange=()=>{canvas.hidden=true;out.replaceChildren()}
+}
+if(typeof module!=='undefined')module.exports={timeline099,assessments099}

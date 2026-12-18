@@ -98,7 +98,7 @@ function route(book,rows,facts,rx,answers,result,tools=optional){
  const kb=book.knowledge
  const norm=x=>x.trim().toLowerCase().replace(/’/g,"'")
  const lookup=x=>kb.entities.find(e=>[e[2],...e[3].split('|')].filter(Boolean).some(t=>norm(t)===norm(x)))
- const active=facts.filter(f=>f.state!=='排除')
+ const active=facts.filter(f=>f.state!=='排除'&&f.ownerConfirmed!=='家属'&&!f.ownerPending)
  const unknown=[...new Set([...rx,...active.filter(f=>['药物','草药'].includes(f.kind)).map(f=>f.name)].filter(x=>!lookup(x)))]
  const ctx={active,rows,answers,kb,lookup,unknown,cards:result.cards,links:[],notes:[],timeline:{}}
  for(const [id,name,when,run] of tools){

@@ -16,6 +16,7 @@ function evaluate(book,s,arm){
    mergeCandidates(facts,program,false)
    if(arm==='F')mergeCandidates(facts,model,true,origin)
  }
+ if(arm==='F')require('./review099').timeline099(rows,facts,{})
  let review={issues:[],queue:[]},graph,context
  const tools={...guardTools}
  if(s.fault==='tool')tools.interaction=()=>{throw Error('fixture')}

@@ -154,7 +154,7 @@ def report(path=None):
     paired_rows=evaluate(paired(),ARMS,captures(path))
     stress=evaluate(corpus(),'F',{},True)
     checks=faults()
-    return dict(version='0.8.6',arms=ARMS,
+    return dict(version='0.9.9',arms=ARMS,
                 versions={k:BOOK[k]['sha256'] for k in ('knowledge','policy')},
                 ruleHash=BOOK['sha256'],
                 sources={p:digest(Path(p).read_text('utf8')) for p in

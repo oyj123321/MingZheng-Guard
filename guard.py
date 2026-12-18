@@ -68,7 +68,7 @@ def home():
         config=json.dumps(dict(json.loads(config),knowledge=DATA,policy=load({r["id"] for r in DATA["references"]})),ensure_ascii=False).replace('<',r'\u003c')
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
         return '核查规则加载失败，无法执行，请转人工核查。',503
-    agent='\n'.join((ROOT/n).read_text(encoding='utf-8-sig') for n in ['agent.js','router.js','verification.js','patient.js'])
+    agent='\n'.join((ROOT/n).read_text(encoding='utf-8-sig') for n in ['agent.js','router.js','verification.js','patient.js','review099.js'])
     workflow='\n'.join((ROOT/n).read_text(encoding='utf-8-sig') for n in ['network.js','workflow.js','clinic.js'])
     css = (ROOT/'desk.html').read_text(encoding='utf8').split('<style>')[1].split('</style>')[0]
     return (ROOT/'visit.html').read_text(encoding='utf-8-sig').replace('__STYLE__',css).replace('__ENGINE__',agent).replace('__WORKFLOW__',workflow).replace('__CONFIG__',config), {'Cache-Control':'no-store'}
@@ -107,3 +107,5 @@ def api():
 
 from routes import register
 register(app)
+from assist099 import api as assist_api
+app.register_blueprint(assist_api)

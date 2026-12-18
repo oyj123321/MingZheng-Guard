@@ -9,6 +9,7 @@ from pilot import digest
 from knowledge import patterns
 
 TERMS = list(patterns()) + [
+    ('药物','伊立替康',r'(?i:(?<![a-z0-9])CPT[- ]?11(?![a-z0-9]))'),
     ('操作','胆道支架',r'胆(?:道|管)支架|biliary stent'),
     ('症状','发热',r'发热|发烧|fever'),
     ('症状','黄疸',r'黄疸|jaundice'),

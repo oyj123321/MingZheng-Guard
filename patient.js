@@ -63,7 +63,7 @@ function patientGraph(book,rows,facts,rx,answers,result,ctx,previous={}){
    }
    for(const f of facts.filter(x=>card.refs.includes(x.id))){
      const disputed=ctx.review.issues.some(i=>i.id===f.id)
-     const role=f.state==='否认'?'反驳当前使用':f.state!=='当前'||(f.source==='模型'&&!f.edited)?'待核线索':
+     const role=f.ownerPending?'主体待核':f.state==='否认'?'反驳当前使用':f.state!=='当前'||(f.source==='模型'&&!f.edited)?'待核线索':
        rule&&rule.clues&&rule.clues.includes(f.name)?'方案线索':'支持当前记录'
      item(f.id,role,f.record+' · '+f.raw+' · '+f.state+(disputed?' · 存在分歧':'')+(f.edited?' · 人工修订':''))
    }

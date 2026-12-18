@@ -1,6 +1,7 @@
 // Deterministic tool routing. No configuration strings are evaluated as code.
 function runAgent(book, facts, draft, answers, registry=guardTools) {
-  const active=facts.filter(f=>f.state!=='排除')
+  const active=facts.filter(f=>f.state!=='排除' && f.ownerConfirmed!=='家属')
+    .map(f=>f.ownerPending?{...f,state:'未知'}:f)
   const trace=[], cards=[], questions=[]
   const order=['emergency','interaction','draft','lab']
   const plan=[...book.rules].sort((a,b)=>order.indexOf(a.tool)-order.indexOf(b.tool))

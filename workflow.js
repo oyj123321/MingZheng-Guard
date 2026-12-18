@@ -1,6 +1,7 @@
 let answers={},runs=[],extraction=[],revision=0
 const toolNames={scan:'程序扫描',model:'Qwen 提取',emergency:'急症核查',interaction:'药物交互',draft:'拟方清点',lab:'检验清点',verify:'核对分歧',ask:'生成补问'}
 function check(reason='事实或资料更新'){
+ const timeline=timeline099(records,facts,owners099)
  const rx=draft(), result=runAgent(book,facts,rx,answers)
  const reviewPlan=reviewSafely(facts,rx,result)
  const byId=new Map(facts.map(f=>[f.id,f]))
@@ -54,11 +55,12 @@ function check(reason='事实或资料更新'){
  context=route(book,records,facts,rx,answers,result)
  context.review=reviewPlan
  context.patient=patientGraph(book,records,facts,rx,answers,result,context,prior)
+ render099(timeline,result)
  showLineage(context.patient)
  showReview(reviewPlan)
  edges.push(...context.links)
  $('insights').textContent=context.notes.join('\n')
- const round={affected:context.patient.affected,reviewPlan,policy:book.policy.sha256,catalog:kb.sha256,revision:++revision,time:new Date().toISOString(),reason,
+ const round={owners:{...owners099},assessments:context.assessments,affected:context.patient.affected,reviewPlan,policy:book.policy.sha256,catalog:kb.sha256,revision:++revision,time:new Date().toISOString(),reason,
    rules:book.version,sha256:book.sha256,answers:{...answers},draft:rx,
    facts:facts.map(f=>[f.id,f.state,f.model||'',!!f.edited]),trace:[...extraction,...result.trace]}
  runs.push(round)
