@@ -2,6 +2,7 @@ let context={notes:[],timeline:{},links:[]}
 const kb=book.knowledge
 const library=kb.entities.map(([id,type,name,alias,source])=>({id,type,name,alias,source}))
 for(const r of book.rules)library.push({id:r.id,type:r.tool==='interaction'?'交互':'规则',name:r.title||r.id,alias:[...(r.left||[]),...(r.right||[]),r.question,r.review].join(' · '),source:r.url||''})
+for(const r of book.policy.checks)library.push({id:r.id,type:'条件规则',name:r.title,alias:r.ask+' · '+r.review+' · '+JSON.stringify(r.when),source:r.source==='LOCAL'?'':r.source})
 for(const r of kb.references)library.push({id:r.id,type:'文献',name:r.name,alias:'',source:r.url})
 function showLibrary(){
  const s=$('search').value.toLowerCase().trim()
@@ -111,6 +112,7 @@ $('omit').onclick=()=>{
  const f=facts.find(x=>x.id===$('omitId').value)
  const sim=facts.filter(x=>x!==f)
  const r=runAgent(book,sim,draft(),answers)
+ const simReview=reviewSafely(sim,draft(),r)
  const ctx=route(book,records,sim,draft(),answers,r)
  $('diff').textContent='仅模拟移除 '+f.id+' '+f.name+'，保留补问。原记录和核查单未变化。'
  for(const id of new Set([...r.cards,...alerts].map(a=>a.id))){
@@ -118,7 +120,7 @@ $('omit').onclick=()=>{
    const after=r.cards.find(a=>a.id===id)?.title||'无'
    put($('diff'),'p',id+'　'+before+' → '+after,before===after?'muted':'warn')
  }
- put($('diff'),'small',ctx.notes.join(' / '))
+ put($('diff'),'small',ctx.notes.join(' / ')+' · 模拟待核 '+simReview.queue.length+' 项')
 }
 $('map').addEventListener('close',()=>$('diff').replaceChildren())
 $('showMap').addEventListener('click',()=>{

@@ -50,3 +50,37 @@ const unverified=drug.map((name,i)=>({name,id:'F'+i,state:'当前',source:'模�
 assert(!get(runAgent(book,unverified,[],{})).title.includes('优先复核'))
 assert(get(runAgent(book,unverified.map(f=>({...f,edited:true})),[],{})).title.includes('优先复核'))
 console.log('draft and verification OK')
+
+const {evaluateCondition,inspectEvidence,planReview}=require('./verification')
+const {dayOf}=require('./router')
+book.rules.pop() // remove DEMO-TEST from the earlier registry extension test
+book.policy=JSON.parse(require('fs').readFileSync('checks.json','utf8').replace(/^\uFEFF/,''))
+const lab={id:'F1',kind:'检验',raw:'PLT 4 u',value:'4',unit:'u',record:'R1',start:0,end:7}
+const ctx={anchor:'2026-11-08',rx:['贯叶连翘'],kb:book.knowledge,dateOf:dayOf,
+ rows:[{id:'R1',text:lab.raw,date:'2026-11-01'}],facts:[lab]}
+const leaf={lab:'血小板',op:'>=',unit:'u',value:4,days:7}
+const ev=x=>evaluateCondition(x,ctx).value
+assert.equal(ev({all:[leaf,{draft:'圣约翰草'}]}),true)
+assert.equal(ev({...leaf,days:6}),null)
+assert.equal(ev({not:{...leaf,unit:'x'}}),null)
+assert.equal(ev({not:{...leaf,op:'<'}}),true)
+assert.equal(ev({any:[{kind:'症状'},leaf]}),true)
+assert.equal(ev({all:[{kind:'症状'},{draft:'不存在'}]}),false)
+assert.equal(ev({kind:'药物'}),null)
+const bad={id:'F2',name:'圣约翰草',kind:'草药',state:'当前',record:'R2',start:2,end:6,raw:'贯叶连翘'}
+const rows=[{id:'R2',text:'否认贯叶连翘',date:'2026-11-03'}]
+const result=runAgent(book,[bad],[],{})
+const report=(f,b=book)=>inspectEvidence(b,rows,[f],{},result).issues.map(x=>x.tool)
+assert(report(bad).includes('否定与主体'))
+assert(report({...bad,start:1}).includes('原文'))
+assert(report({...bad,name:'黄芪'}).includes('实体'))
+assert(report({...bad,model:'既往'}).includes('时间与状态'))
+assert(report(bad,{...book,knowledge:{...book.knowledge,sources:{}}}).includes('引用'))
+const incomplete=inspectEvidence(book,rows,[bad],{},{trace:[],cards:[]})
+assert(incomplete.issues.some(x=>x.tool==='规则'))
+const before=result.cards[0].title
+const plan=planReview(book,rows,[bad],[],{},result,dayOf,a=>runAgent(book,[bad],[],a))
+assert.equal(plan.queue[0].action,'inspect')
+assert.equal(result.cards[0].title,before)
+assert(plan.queue.some(t=>t.impact))
+console.log('conditional checks, provenance and planning OK')

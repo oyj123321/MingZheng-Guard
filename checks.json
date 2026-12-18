@@ -1,0 +1,15 @@
+{
+  "version":"0.8.3",
+  "checks":[
+    {
+      "id":"QC-01","priority":60,"source":"LOCAL","review":"演示草案",
+      "title":"拟方与既有记录需要核对","ask":"请核实拟用成分、既往记录及实际使用时间。",
+      "when":{"all":[{"draft":"圣约翰草"},{"any":[{"name":"圣约翰草","state":"当前"},{"name":"圣约翰草","state":"既往"}]}]}
+    },
+    {
+      "id":"QC-02","priority":40,"source":"LOCAL","review":"演示草案",
+      "title":"检验日期缺失","ask":"请核实检验记录对应的日期。",
+      "when":{"all":[{"kind":"检验"},{"not":{"dated":"检验"}}]}
+    }
+  ]
+}

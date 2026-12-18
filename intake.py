@@ -108,12 +108,16 @@ def register_intake(app):
     def intake():
         obj=request.get_json(silent=True)
         if (request.headers.get('X-Guard')!='synthetic' or not isinstance(obj,dict)
-                or set(obj)!={'text','model'} or type(obj['model']) is not bool):
+                or set(obj) not in ({'text','model'},{'text','model','focus'}) or type(obj['model']) is not bool):
             abort(400)
         try:
             rows=records(obj['text'])
         except ValueError:
             abort(400)
+        focus=obj.get('focus','')
+        if 'focus' in obj and (not obj['model'] or focus not in [r['id'] for r in rows]):
+            abort(400)
+        target=[r for r in rows if not focus or r['id']==focus]
         start=time.perf_counter()
         facts=list(scan(rows))
         trace=[dict(tool='scan',id='SCAN',status='完成',refs=[r['id'] for r in rows],
@@ -123,13 +127,16 @@ def register_intake(app):
             from live import infer
             start=time.perf_counter()
             try:
-                more,lost=validate(rows,infer({'prompt':prompt(rows)}))
+                task=prompt(target)
+                if focus:
+                    task+=' 二次核验。重点区分本人、家属、否认、既往与拟用，日期不明不要推断当前使用。'
+                more,lost=validate(target,infer({'prompt':task}))
                 facts.extend(more)
                 status=f'模型候选 {len(more)} 项，丢弃 {lost} 项'
             except Exception:
                 status='模型未完成或格式无效，保留程序结果'
             trace.append(dict(tool='model',id='Qwen',status='降级' if '未完成' in status else '完成',
-                              refs=[r['id'] for r in rows],output=status,
+                              refs=[r['id'] for r in target],output=(focus+' 二次核验 ' if focus else '')+status,
                               ms=round((time.perf_counter()-start)*1000,2)))
         response=jsonify(records=rows,facts=facts,status=status,trace=trace)
         response.headers['Cache-Control']='no-store'

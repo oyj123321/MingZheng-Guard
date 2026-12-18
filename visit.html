@@ -16,8 +16,11 @@
 #input{height:140px}#results .link{margin-right:12px}#results .chips button{max-width:100%;white-space:normal;overflow-wrap:anywhere}.vertex{z-index:1}.layout>div{min-width:0;overflow-wrap:anywhere}
 #banner{position:sticky;top:0;z-index:2}#content p{white-space:pre-line}#content h3{margin-top:12px}
 @media(max-width:720px){.pair{grid-template-columns:1fr}header a{display:none}#top{gap:6px;padding:8px}#top .spacer{display:none}.layout{display:flex;flex-direction:column}.layout>div{width:100%}#banner:not([hidden])~.layout>div:last-child{order:-1}#guide button{padding:5px}#mode{width:100%}}
+#focusPanel{margin-bottom:12px;background:#e8f4f1;border-radius:10px;padding:12px;overflow-wrap:anywhere}
+#focusPanel:empty{display:none}#focusPanel button{font-size:13px;margin:6px 5px 0 0;padding:5px 8px}
+#focusPanel summary{margin-top:8px;font-size:13px}#focusPanel p{font-size:14px}#verification{white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
-<header><strong>明证 Guard</strong><span>v0.7　 /　 中医肿瘤门诊</span><div class="spacer"></div><button id="openKB">医学知识库</button><a href="/demo">固定病例演示</a>　<a href="/lab">模型实验室</a></header>
+<header><strong>明证 Guard</strong><span>v0.8.3　 /　 中医肿瘤门诊</span><div class="spacer"></div><button id="openKB">医学知识库</button><a href="/demo">固定病例演示</a>　<a href="/lab">模型实验室</a></header>
 <main>
 <div class="bar"><div><h1>复诊 · 处方前核查</h1><small>从就诊记录提取事实，核对来源与实际用药，生成待复核清单。</small></div><button id="preview" class="primary">预览核查单 ↗</button></div>
 <div class="line" id="top"><select id="sample" aria-label="载入情景"><option>01　合用线索</option><option>02　停用日期未知</option><option>03　跨次矛盾</option><option>04　支架急症</option><option>05　英文复诊</option><option>06　跨次用药区间</option><option>07　方案待确认</option><option>空白 · 自拟病例</option></select><button id="reset">重新载入</button><small>切换将重置编辑</small><div class="spacer"></div><span class="badge" id="mode">快速核查</span><button id="openCompare">同病例 AI 对照</button><button id="tour" class="primary">60 秒演示</button></div>
@@ -33,7 +36,8 @@
 <div><section><h2>今日拟方</h2><input id="draft" aria-label="拟方" maxlength="150" placeholder="输入药味，用逗号分隔"><div class="chips"><input id="herb" list="herbs" placeholder="搜索药材或别名" aria-label="搜索药材"><datalist id="herbs"></datalist><button id="insert">添加</button></div><div id="currentRx" class="chips"></div><div id="rx" class="chips"></div><div id="delta" role="status"></div><small>仅作模拟核查，不提供剂量或处方建议。</small></section><section><div class="bar"><h2><em>02</em>用药与其他事实</h2><span class="badge" id="count"></span></div>
 <small>点事实回查原句。右侧修改状态，排除错误项。不同来源不会自动覆盖。</small><div id="facts"></div>
 <details><summary>补录漏提的事实</summary><select id="ref" aria-label="就诊来源"></select><textarea id="term" maxlength="60" placeholder="复制本条原文中的实体"></textarea><select id="kind" aria-label="类别"></select><button id="add">加入待核实</button><small id="addMsg"></small></details></section><section><h2>证据路径</h2><button class="link" id="showMap" disabled>打开证据网络与移除模拟 ↗</button><div id="insights"></div><div class="graph" id="graph"></div><small>点击路径定位证据。仅显示本次命中或待查的关系。</small></section></div>
-<div><section><h2><em>03</em>核查结果</h2><div id="results"></div><button class="link" id="source">查看规则与依据 ↗</button></section><section><h2>主动补问</h2><span class="badge" id="pending"></span><div id="questions"></div><small>补问作为新证据，不能消除原有警讯。</small></section></div></div>
+<div><section><h2><em>03</em>核查结果</h2><div id="focusPanel" aria-live="polite"></div><div id="results"></div><button class="link" id="source">查看规则与依据 ↗</button></section><section><h2>主动补问</h2><span class="badge" id="pending"></span><div id="questions"></div><small>补问作为新证据，不能消除原有警讯。</small></section></div></div>
+<aside><details><summary>规则与证据核验　<span id="verifyBadge"></span></summary><div id="verification"></div></details></aside>
 <aside><details id="trace"><summary>工具执行轨迹　<span id="runCount"></span></summary>
 <small>选择最近 100 次内的核查快照。扫描与模型耗时来自最近一次提取，不会随补问重新推理。</small>
 <select id="round" aria-label="核查轮次"></select><div id="steps"></div></details></aside>
@@ -75,7 +79,7 @@ function invalidate(){decisions={};review='';$('why').value='';$('status').textC
 function clear(){
  resetClinic()
  epoch++;records=[];facts=[];events=[];review=modelStatus='';ready=false;answers={};runs=[];revision=0;extraction=[]
- for(const id of ['insights','canvas','round','steps','pending','questions','runCount','trail','records','facts','results','graph','audit','sheet','content','ref','addMsg','state','count','status'])$(id).replaceChildren()
+ for(const id of ['focusPanel','verification','verifyBadge','insights','canvas','round','steps','pending','questions','runCount','trail','records','facts','results','graph','audit','sheet','content','ref','addMsg','state','count','status'])$(id).replaceChildren()
  $('term').value=$('why').value='';$('banner').hidden=true
  $('action').selectedIndex=$('who').selectedIndex=0
  $('scan').disabled=false
@@ -91,7 +95,9 @@ $('input').oninput=()=>{clear();$('ok').checked=false;$('draft').value='';$('sta
 $('sample').onchange=$('reset').onclick=load
 $('scan').onclick=()=>parse(false)
 $('model').onclick=()=>parse(true)
-async function parse(model){
+async function parse(model,focus=''){
+ if(model&&$('model').disabled)return
+
  if(!$('input').value.trim()||!$('ok').checked){$('state').textContent='请填写并确认仅使用虚构资料。';return}
  if(!model&&ready&&!confirm('重新解析会清空本次事实修订和意见，继续吗？'))return
  if(!model)clear()
@@ -104,7 +110,7 @@ async function parse(model){
    d=playback.scans[$('sample').selectedIndex]
    if(!d||model)throw Error()
  }else{
- const r=await fetch('/api/intake',{method:'POST',headers:{'Content-Type':'application/json','X-Guard':'synthetic'},body:JSON.stringify({text:$('input').value,model}),signal:AbortSignal.timeout(195000)})
+ const r=await fetch('/api/intake',{method:'POST',headers:{'Content-Type':'application/json','X-Guard':'synthetic'},body:JSON.stringify({text:$('input').value,model,...(focus?{focus}:{})}),signal:AbortSignal.timeout(195000)})
  if(!r.ok)throw Error()
  d=await r.json()
  }
@@ -120,7 +126,9 @@ async function parse(model){
  if(model&&f.source==='程序')continue
  const old=facts.find(x=>x.record===f.record&&x.start===f.start&&x.end===f.end)
  if(old){
- if(f.source==='模型'&&old.model!==f.state){old.model=f.state;updated=true}
+ if(f.source==='模型'&&(old.model!==f.state||old.modelKind!==f.kind)){
+   old.model=f.state;old.modelKind=f.kind;updated=true
+ }
  }else{facts.push({...f,id:'F'+(facts.length+1),original:f.state});updated=true}
  }
  extraction=d.trace;modelStatus=playback?'离线回放 · 固定程序扫描':d.status
@@ -204,21 +212,23 @@ $('save').onclick=()=>{
 }
 function sheet(){
  const out=$('sheet');out.replaceChildren()
- put(out,'h2','明证 Guard　 /　 处方前核查单 · v0.7')
- put(out,'small','仅限合成演示 · 不用于诊疗 · 规则 '+book.version+' · 第 '+revision+' 次核查 · '+modelStatus)
+ put(out,'h2','明证 Guard　 /　 处方前核查单 · v0.8.3')
+ put(out,'small','仅限合成演示 · 不用于诊疗 · 规则 '+book.version+' / 条件 '+book.policy.version+' · 第 '+revision+' 次核查 · '+modelStatus)
  for(const [title,value] of [
  ['就诊来源',records.map(r=>r.id+'　'+r.text).join('\n')],
  ['候选事实',facts.map(f=>f.record+' '+f.name+'（'+f.state+'）').join('、')||'未提取'],
  ['今日拟方',draft().join('、')||'未录入'],
  ['提醒与待办',alerts.map(a=>a.id+'　'+a.title+'　'+a.msg).join('\n')],
  ['逐项处置',alerts.map(a=>a.id+'　'+(decisions[a.id]||'尚未记录')).join('\n')],
+ ['证据待核',context.review.issues.map(i=>i.id+' '+i.reason).join('\n')||'未发现结构异常，未作医学验证'],
+ ['核验队列',context.review.queue.map(t=>t.text).join('\n')||'无自动任务'],
  ['条件核查',context.notes.join('\n')||'无额外线索'],['补问记录',answersText()],['本次复核',review||'尚未记录'],
  ['范围与来源',book.rules.filter(r=>r.url).map(r=>r.id+' · '+r.source).join(' / ')+'。规则草案，未命中不代表安全，转交仅模拟。']]){
  put(out,'h3',title);put(out,'p',value)}
  $('content').textContent=out.textContent
 }
 $('export').onclick=()=>{
- const json=JSON.stringify({version:'0.7',decisions,context,records,facts,edges,alerts,answers,runs,rulebook:book,draft:draft(),review,events,modelStatus},null,2)
+ const json=JSON.stringify({version:'0.8.3',decisions,context,records,facts,edges,alerts,answers,runs,rulebook:book,draft:draft(),review,events,modelStatus},null,2)
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download='guard-synthetic.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 $('preview').onclick=()=>{sheet();const copy=$('sheet').cloneNode(true);copy.removeAttribute('id');$('content').replaceChildren(copy);$('report').showModal()}

@@ -2,6 +2,7 @@ let answers={},runs=[],extraction=[],revision=0
 const toolNames={scan:'程序扫描',model:'Qwen 提取',emergency:'急症核查',interaction:'药物交互',draft:'拟方清点',lab:'检验清点',verify:'核对分歧',ask:'生成补问'}
 function check(reason='事实或资料更新'){
  const rx=draft(), result=runAgent(book,facts,rx,answers)
+ const reviewPlan=reviewSafely(facts,rx,result)
  const byId=new Map(facts.map(f=>[f.id,f]))
  const valid=new Set(result.questions.map(q=>q.id))
  for(const key of Object.keys(answers))if(!valid.has(key))delete answers[key]
@@ -23,6 +24,7 @@ function check(reason='事实或资料更新'){
      put(path,'strong',a.id+' · '+a.title)
      for(const id of a.refs){
        const f=byId.get(id)
+       if(!f)continue
        edges.push([id,'关联',a.id])
        put(path,'button',f.record+' → '+f.name+' · '+f.state,'node').onclick=()=>locate(f)
      }
@@ -49,9 +51,11 @@ function check(reason='事实或资料更新'){
    }
  }
  context=route(book,records,facts,rx,answers,result)
+ context.review=reviewPlan
+ showReview(reviewPlan)
  edges.push(...context.links)
  $('insights').textContent=context.notes.join('\n')
- const round={catalog:kb.sha256,revision:++revision,time:new Date().toISOString(),reason,
+ const round={reviewPlan,policy:book.policy.sha256,catalog:kb.sha256,revision:++revision,time:new Date().toISOString(),reason,
    rules:book.version,sha256:book.sha256,answers:{...answers},draft:rx,
    facts:facts.map(f=>[f.id,f.state,f.model||'',!!f.edited]),trace:[...extraction,...result.trace]}
  runs.push(round)
@@ -83,4 +87,62 @@ function answersText(){
    const sel=label.querySelector('select,input')
    return label.firstChild.textContent+'　'+((sel.type==='date'?sel.value:sel.selectedIndex)?sel.value:'待补问')
  }).join('\n')||'暂无自动补问'
+}
+
+function reviewSafely(input,rx,result){
+ try{
+   return planReview(book,records,input,rx,answers,result,dayOf,
+     reply=>runAgent(book,input,rx,reply))
+ }catch{
+   const msg='核验未完成，请回查原文并转人工。保留基础提醒。'
+   result.trace.push({id:'VERIFY',tool:'独立核验',status:'失败',output:msg,refs:[]})
+   return {issues:[{tool:'核验',id:'VERIFY',reason:msg}],outcomes:[],
+     queue:[{id:'VERIFY',action:'inspect',score:150,text:msg}]}
+ }
+}
+function showReview(plan){
+ const area=$('focusPanel')
+ area.replaceChildren()
+ $('verifyBadge').textContent=plan.issues.length+' 项需回查 · 条件版本 '+book.policy.version
+ $('verification').textContent=[
+   '仅检查原文位置、词表映射、否定与主体、时间状态、规则前提及本地引用。未验证文献内容。',
+   '规则 SHA-256 · '+book.policy.sha256,
+   ...plan.outcomes.map(o=>o.id+'　'+o.status+'　'+o.refs.join('、')+' '+o.why),
+   ...plan.issues.map(i=>i.tool+'　'+i.id+'　'+i.reason),
+   ...plan.queue.map(t=>t.id+'　排序权重 '+t.score+'　'+t.text+' '+(t.impact||''))
+ ].join('\n')
+ if(!plan.queue.length)return
+ function task(el,t){
+   const f=facts.find(x=>x.id===t.id)
+   const label=t.action==='lookup'?'核名':t.action==='inspect'?'回查':t.action==='hold'?'保留未知':'补问'
+   put(el,'p',label+' · '+t.text)
+   if(t.impact)put(el,'small',t.impact)
+   if(t.action==='lookup'){
+     put(el,'button','查本地词表').onclick=()=>openKB(t.term)
+     put(el,'button','修订拟方').onclick=()=>$('draft').focus()
+   }else if(f){
+     put(el,'button',f.record+' · '+f.raw).onclick=()=>locate(f)
+     if(['方案','草药','药物'].includes(f.kind))put(el,'button','别名与组成').onclick=()=>openKB(f.name)
+     if(!playback)put(el,'button','Qwen 复核本条').onclick=()=>{
+       if($('model').disabled)return
+       log('请求二次提取 '+f.record)
+       parse(true,f.record)
+       $('state').scrollIntoView({block:'center'})
+     }
+   }else if(t.action==='inspect'){
+     put(el,'button','核对依据').onclick=()=>locate()
+   }else{
+     const field=$(t.id==='HDI-001.right'?'answer':t.id.replace('.','-'))
+     if(field)put(el,'button',t.action==='hold'?'更新回答':'前往补问').onclick=()=>{
+       field.scrollIntoView({block:'center'});field.focus({preventScroll:true})
+     }
+   }
+ }
+ put(area,'b','下一步 · '+plan.queue.length+' 项待处理')
+ task(area,plan.queue[0])
+ if(plan.queue.length>1){
+   const more=put(area,'details','')
+   put(more,'summary','其余 '+(plan.queue.length-1)+' 项')
+   for(const t of plan.queue.slice(1))task(more,t)
+ }
 }
