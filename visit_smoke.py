@@ -33,6 +33,15 @@ with sync_playwright() as pw:
         p.click('#evidence button')
         p.select_option('#answer','既往')
         expect('末次停用日期')
+        p.fill('#HDI-001-last','2026-10-01')
+        assert '2026-10-01' in p.text_content('#sheet')
+        if not p.is_visible('#round'): p.click('#trace summary')
+        assert '急症核查' in p.inner_text('#steps')
+        p.select_option('#round',index=1)
+        assert '2026-10-01' not in p.inner_text('#steps')
+        p.select_option('#answer',index=0)
+        assert '2026-10-01' not in p.text_content('#sheet')
+        expect('优先复核')
         p.fill('#why','核对日期')
         p.click('#save')
         p.click('#preview')
@@ -60,7 +69,10 @@ with sync_playwright() as pw:
         with p.expect_download() as dl:
             p.click('#export')
         import json
-        assert json.loads(dl.value.path().read_text(encoding='utf8'))['facts'][-1]['edited']
+        graph=json.loads(dl.value.path().read_text(encoding='utf8'))
+        assert graph['facts'][-1]['edited']
+        assert graph['runs'][-1]['sha256']==graph['rulebook']['sha256']
+        assert graph['runs'][-1]['trace'][-1]['tool']=='ask'
     if len(sys.argv)>1:
         p.click('#model')
         p.wait_for_function("!document.querySelector('#model').disabled",timeout=205000)
@@ -68,4 +80,4 @@ with sync_playwright() as pw:
         assert '模型候选' in p.inner_text('#state')
     assert not errors,errors
     b.close()
-    print('v0.4 browser OK')
+    print('v0.5 browser OK')

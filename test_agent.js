@@ -1,0 +1,26 @@
+const assert=require('assert').strict
+if(!global.performance)global.performance=require('perf_hooks').performance
+const {runAgent,guardTools}=require('./agent')
+const book=JSON.parse(require('fs').readFileSync('rules.json','utf8').replace(/^\uFEFF/,''))
+function run(names,a={},rx=[],tools=guardTools){
+ return runAgent(book,names.map((name,i)=>({name,id:'F'+i,state:'当前'})),rx,a,tools)
+}
+function matches(t,pattern){assert.ok(pattern.test(t))}
+const drug=['伊立替康','圣约翰草']
+const get=r=>r.cards.find(x=>x.id==='HDI-001')
+assert.ok(get(run(drug)).title.includes("优先复核"))
+matches(get(run(drug,{'HDI-001.right':'否认'})).title,/分歧.*优先复核/)
+matches(get(run(['伊立替康'],{'HDI-001.right':'当前'})).title,/优先复核/)
+assert.ok(run(['伊立替康'],{'HDI-001.right':'既往'}).questions.some(q=>q.date))
+assert.ok(run(['胆道支架','发热']).cards[0].urgent)
+assert.ok(run(['胆道支架'],{'EM-001.right':'当前'}).cards[0].urgent)
+assert.ok(!run(['发热']).cards[0].urgent)
+const failed=run(drug,{},['组成不详'],{...guardTools,emergency(){throw Error()}})
+assert.equal(failed.trace[0].status,'失败')
+assert.ok(failed.cards[0].urgent)
+assert.ok(failed.questions.some(q=>q.id==='D1.composition'))
+matches(get(failed).title,/优先复核/)
+assert.deepEqual(failed.trace.map(t=>t.tool),['emergency','interaction','draft','lab','verify','ask'])
+book.rules.push({...book.rules[1],id:'DEMO-TEST',left:['甲'],right:['乙']})
+assert.ok(run(['甲','乙']).cards.some(c=>c.id==='DEMO-TEST'&&c.title.includes('优先复核')))
+console.log('Agent checks passed')

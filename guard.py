@@ -60,8 +60,15 @@ def check(case,omit,replay):
 
 @app.get('/')
 def home():
+    from rulebook import payload
+    try:
+        config=payload()
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        return '核查规则加载失败，无法执行，请转人工核查。',503
+    agent=(ROOT/'agent.js').read_text(encoding='utf-8-sig')
+    workflow=(ROOT/'workflow.js').read_text(encoding='utf-8-sig')
     css = (ROOT/'desk.html').read_text(encoding='utf8').split('<style>')[1].split('</style>')[0]
-    return (ROOT/'visit.html').read_text(encoding='utf-8-sig').replace('__STYLE__',css), {'Cache-Control':'no-store'}
+    return (ROOT/'visit.html').read_text(encoding='utf-8-sig').replace('__STYLE__',css).replace('__ENGINE__',agent).replace('__WORKFLOW__',workflow).replace('__CONFIG__',config), {'Cache-Control':'no-store'}
 
 
 @app.get('/demo')

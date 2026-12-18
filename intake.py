@@ -1,5 +1,6 @@
 """Synthetic records only. Model output is untrusted and never supplies rule text."""
 import datetime
+import time
 import json
 import re
 from flask import abort, request, jsonify
@@ -116,16 +117,23 @@ def register_intake(app):
             rows=records(obj['text'])
         except ValueError:
             abort(400)
+        start=time.perf_counter()
         facts=list(scan(rows))
+        trace=[dict(tool='scan',id='SCAN',status='完成',refs=[r['id'] for r in rows],
+                    output=f'{len(facts)} 项程序候选',ms=round((time.perf_counter()-start)*1000,2))]
         status='未调用'
         if obj['model']:
             from live import infer
+            start=time.perf_counter()
             try:
                 more,lost=validate(rows,infer({'prompt':prompt(rows)}))
                 facts.extend(more)
                 status=f'模型候选 {len(more)} 项，丢弃 {lost} 项'
             except Exception:
                 status='模型未完成或格式无效，保留程序结果'
-        response=jsonify(records=rows,facts=facts,status=status)
+            trace.append(dict(tool='model',id='Qwen',status='降级' if '未完成' in status else '完成',
+                              refs=[r['id'] for r in rows],output=status,
+                              ms=round((time.perf_counter()-start)*1000,2)))
+        response=jsonify(records=rows,facts=facts,status=status,trace=trace)
         response.headers['Cache-Control']='no-store'
         return response

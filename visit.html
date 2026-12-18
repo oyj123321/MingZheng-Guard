@@ -2,8 +2,9 @@
 <style>__STYLE__
 .layout{grid-template-columns:1.04fr 1.19fr 1fr}#input{height:174px;line-height:1.7;padding:12px;background:#f8fafb;resize:vertical;margin:13px 0}#rx{width:100%}#rx input{width:100%}#draft{width:100%;padding:9px;border-radius:8px;border:1px solid #c3d2d6;font:inherit}#facts .line{border-bottom:1px solid #deeaec;padding:11px 0;flex-wrap:nowrap}#facts select{width:88px;padding:6px 4px;margin:0;flex-shrink:0}.fact{flex:1;text-align:left;padding:0;color:#143f46;overflow-wrap:anywhere}.fact small{font-weight:400}.entry{overflow-wrap:anywhere}.tag{color:#935011;font-size:13px}.muted{font-weight:400}#state{margin:10px 0;color:#105e56}#evidence{overflow-wrap:anywhere}#records p{padding:5px 0}#results select{font-size:14px;margin-bottom:10px}#model{margin:0}#graph{display:grid;gap:8px}#graph button{font-size:13px;padding:5px;overflow-wrap:anywhere}.path{font-size:13px;color:#12655f}.path button:before{content:"↳ ";color:#148477}.path button{margin-top:5px;text-align:left}#graph .line{justify-content:center}#audit{font-size:15px}#sheet{white-space:pre-line}#sheet p{break-inside:avoid}#content{white-space:pre-line;overflow-wrap:anywhere}#sheet h2{margin-bottom:8px}mark{background:#ffdf9e}input[type=checkbox]{accent-color:#08685f}section{padding:18px}.notice{font-size:14px;background:#e4eee9;padding:10px;margin-bottom:15px;border-radius:8px}#top{margin:18px 0 12px}#sample{width:auto;max-width:100%}.chips button{padding:6px 9px}.entry button{text-align:left}#why{height:53px}
 @media(max-width:1050px){.layout{grid-template-columns:1fr 1fr}}@media print{#sheet{font-size:12px}#sheet h3{break-after:avoid}}
+#questions label{display:block;font-size:14px;margin-top:10px}#questions select,#questions input{font:inherit;font-size:14px;width:100%;padding:7px;border:1px solid #b7cdd0;border-radius:8px}#steps{overflow-wrap:anywhere}.step{padding:8px 0;border-bottom:1px solid #d8e4e6}.step b{font-size:14px}#runCount{font-size:13px;color:#096b68}#round{max-width:100%}#questions{padding:10px 0}#round:empty{display:none}
 </style>
-<header><strong>明证 Guard</strong><span>v0.4　 /　 中医肿瘤门诊</span><div class="spacer"></div><a href="/demo">固定病例演示</a>　<a href="/lab">模型实验室</a></header>
+<header><strong>明证 Guard</strong><span>v0.5　 /　 中医肿瘤门诊</span><div class="spacer"></div><a href="/demo">固定病例演示</a>　<a href="/lab">模型实验室</a></header>
 <main>
 <div class="bar"><div><h1>复诊 · 处方前核查</h1><small>从就诊记录提取事实，核对来源与实际用药，生成待复核清单。</small></div><button id="preview" class="primary">预览核查单 ↗</button></div>
 <div class="line" id="top"><select id="sample" aria-label="载入情景"><option>01　合用线索</option><option>02　停用日期未知</option><option>03　跨次矛盾</option><option>04　支架急症</option><option>05　英文复诊</option><option>空白 · 自拟病例</option></select><button id="reset">重新载入</button><div class="spacer"></div><small>切换或重新载入会清空本次编辑</small></div>
@@ -15,22 +16,25 @@
 <label><input type="checkbox" id="ok"> 确认仅使用虚构资料</label>
 <div class="chips"><button class="primary" id="scan">程序解析</button><button id="model">＋ Qwen 提取</button></div>
 <div id="state" role="status"></div><small>提交至自有服务器处理，不保存病历。解析后可追加模型候选，保留人工修订。</small></section>
-<section><h2>就诊时间轴</h2><div id="records"></div></section></div>
+<section><h2>主动补问</h2><span class="badge" id="pending"></span><div id="questions"></div><small>补问作为新证据，不能消除原有警讯。</small></section><section><h2>就诊时间轴</h2><div id="records"></div></section></div>
 <div><section><div class="bar"><h2><em>02</em>事实与来源</h2><span class="badge" id="count"></span></div>
 <small>点事实回查原句。右侧修改状态，排除错误项。不同来源不会自动覆盖。</small><div id="facts"></div>
 <details><summary>补录漏提的事实</summary><select id="ref" aria-label="就诊来源"></select><textarea id="term" maxlength="60" placeholder="复制本条原文中的实体"></textarea><select id="kind" aria-label="类别"></select><button id="add">加入待核实</button><small id="addMsg"></small></details></section>
 <section><h2>今日拟方</h2><input id="draft" aria-label="拟方" maxlength="150" placeholder="输入药味，用逗号分隔"><div id="rx" class="chips"></div><small>仅作模拟核查，不提供剂量或处方建议。</small></section></div>
 <div><section><h2><em>03</em>证据路径</h2><div class="graph" id="graph"></div><small>点击路径定位证据。仅显示本次命中或待查的关系。</small></section>
-<section><h2>核查与补问</h2><div id="results"></div><button class="link" id="source">查看规则与依据 ↗</button></section></div></div>
+<section><h2>核查结果</h2><div id="results"></div><button class="link" id="source">查看规则与依据 ↗</button></section></div></div>
+<aside><details id="trace"><summary>工具执行轨迹　<span id="runCount"></span></summary>
+<small>选择最近 100 次内的核查快照。扫描与模型耗时来自最近一次提取，不会随补问重新推理。</small>
+<select id="round" aria-label="核查轮次"></select><div id="steps"></div></details></aside>
 <aside><h2><em>04</em>医师复核</h2><div class="review"><label>模拟处理人<select id="who"><option>接诊医师 A</option><option>复核医师 B</option></select></label><label>下一步<select id="action"><option>待补问</option><option>转交药师复核</option><option>记录修订</option><option>已阅提醒</option></select></label><label>理由（仅合成资料）<textarea id="why" maxlength="140"></textarea></label><button id="save" class="primary">记录意见</button></div><small id="status"></small><details><summary>操作记录与数据导出</summary><div id="trail"></div><button id="export">导出合成证据图 JSON</button></details></aside>
 <footer>仅限合成病例演示，规则未完成临床审核。只核查指定药对、支架线索和资料完整性。未命中、未知或已排除均不代表安全。意见仅在当前页面保留，不实际发送。</footer></main>
 <dialog id="evidence"><div class="bar"><h2>原文与依据</h2><button onclick="this.closest('dialog').close()">关闭</button></div><div id="audit"></div><hr>
-<p>HDI-001　伊立替康与圣约翰草存在潜在交互，历史使用需核对实际时间。FOLFIRINOX 仅作方案线索，不推定实际药物组成。</p>
-<a target="_blank" rel="noopener" href="https://www.mskcc.org/cancer-care/integrative-medicine/herbs/st-john-wort">MSK 草药资料 ↗</a>　<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/12189228/">药代研究 ↗</a><hr>
-<p>EM-001　胆道支架与发热或黄疸线索。仅为部分警讯，优先核实当前状态。</p><a href="https://www.northerncarealliance.nhs.uk/patient-information/patient-leaflets/gastroenterology-post-ercp-biliary-stents" target="_blank" rel="noopener">NHS 支架术后说明 ↗</a></dialog>
+<div id="sources"></div></dialog>
 <dialog id="report"><div class="bar"><button onclick="this.closest('dialog').close()">返回</button><button id="print" class="primary">打印 / 保存 PDF</button></div><div id="content"></div></dialog>
 <div id="paper" hidden><div id="sheet"></div></div>
 <script>
+const book=__CONFIG__
+__ENGINE__
 const $=id=>document.getElementById(id)
 const base='2026-11-02 65岁，胰腺癌治疗中，当前方案含伊立替康。\n'
 const samples=[base+'2026-11-16 仍在服用贯叶连翘，近期乏力。血小板 86×10⁹/L。',
@@ -39,15 +43,15 @@ base+'2026-11-03 仍在服用圣约翰草。\n2026-11-16 否认服用贯叶连�
 '2026-11-12 胆道支架在位。\n2026-11-16 今日发热，出现黄疸。',
 '2026-11-02 Current treatment: irinotecan.\n2026-11-16 Denies taking St. John’s wort. ALT 32 U/L.','']
 const states=['当前','未知','既往','否认','计划','排除']
-let records=[],facts=[],events=[],review='',answer='',epoch=0,modelStatus='',ready=false,edges=[],alerts=[]
+let records=[],facts=[],events=[],review='',epoch=0,modelStatus='',ready=false,edges=[],alerts=[]
 const put=(parent,tag,t,cls='')=>{let n=document.createElement(tag);n.className=cls;n.textContent=t;parent.append(n);return n}
 function opts(el,list){el.replaceChildren();list.forEach(t=>put(el,'option',t))}
 opts($('kind'),['药物','草药','方案','操作','症状','疾病','检验','年龄'])
 function log(msg){events.push(new Date().toLocaleTimeString()+'　'+msg);$('trail').textContent=events.join('\n')}
 function invalidate(){review='';$('why').value='';$('status').textContent='未记录本版处理意见'}
 function clear(){
- epoch++;records=[];facts=[];events=[];review=answer=modelStatus='';ready=false
- for(const id of ['trail','records','facts','results','graph','audit','sheet','content','ref','addMsg','state','count','status'])$(id).replaceChildren()
+ epoch++;records=[];facts=[];events=[];review=modelStatus='';ready=false;answers={};runs=[];revision=0;extraction=[]
+ for(const id of ['round','steps','pending','questions','runCount','trail','records','facts','results','graph','audit','sheet','content','ref','addMsg','state','count','status'])$(id).replaceChildren()
  $('term').value=$('why').value='';$('banner').hidden=true
  $('action').selectedIndex=$('who').selectedIndex=0
  $('scan').disabled=false
@@ -87,11 +91,16 @@ async function parse(model){
  if(f.source==='模型'&&old.model!==f.state){old.model=f.state;updated=true}
  }else{facts.push({...f,id:'F'+(facts.length+1),original:f.state});updated=true}
  }
- modelStatus=d.status
+ extraction=d.trace;modelStatus=d.status
  $('state').textContent=(model?'Qwen · '+d.status:'程序扫描完成，可追加 Qwen 提取。')
- if(updated){invalidate();answer=''}
+ if(updated)invalidate()
  log($('state').textContent);render()
  }catch{
+ if(model&&ticket===epoch){
+   modelStatus='模型请求失败，程序结果保留'
+   extraction=extraction.filter(t=>t.tool!=='model').concat({id:'Qwen',tool:'model',refs:[],output:modelStatus,status:'降级'})
+   check('模型请求失败')
+ }
  if(ticket===epoch)$('state').textContent=model?'推理未完成，保留已有结果。':'解析失败，请检查日期、长度和网络。'
  }finally{if(ticket===epoch){controls();$('scan').disabled=false}}
 }
@@ -104,6 +113,11 @@ function locate(f){
  if(f){p.append(a.slice(0,f.start).join(''));put(p,'mark',a.slice(f.start,f.end).join(''));p.append(a.slice(f.end).join(''))}
  else p.textContent=r.text
  put($('audit'),'small','SHA-256　'+r.sha256)
+ }
+ $('sources').replaceChildren()
+ for(const r of book.rules){
+   const el=put($('sources'),r.url?'a':'p',r.id+' · '+r.source+' · '+r.review)
+   if(r.url){el.href=r.url;el.target='_blank';el.rel='noopener';el.style.display='block'}
  }
  $('evidence').showModal()
 }
@@ -128,9 +142,9 @@ function render(){
  const s=put(row,'select','')
  s.setAttribute('aria-label',f.name+'状态')
  opts(s,states);s.value=f.state
- s.onchange=()=>{log(f.id+' '+f.name+'　'+f.state+' → '+s.value);f.state=s.value;f.edited=true;answer='';invalidate();render()}
+ s.onchange=()=>{log(f.id+' '+f.name+'　'+f.state+' → '+s.value);f.state=s.value;f.edited=true;invalidate();render()}
  }
- check()
+ check(events.at(-1)||'重新核查')
 }
 $('add').onclick=()=>{
  const r=records.find(x=>x.id===$('ref').value),raw=$('term').value.trim()
@@ -138,66 +152,15 @@ $('add').onclick=()=>{
  const start=Array.from(r.text.slice(0,r.text.indexOf(raw))).length,end=start+Array.from(raw).length
  if(facts.some(f=>f.record===r.id&&f.start===start&&f.end===end)){$('addMsg').textContent='该项已在列表，请修改状态。';return}
  facts.push({id:'F'+(facts.length+1),raw,name:raw,kind:$('kind').value,record:r.id,start,end,state:'未知',original:'未知',source:'补录'})
- $('term').value='';$('addMsg').textContent='已补录，请核实状态。';answer='';changed('补录 '+r.id+' '+raw)
+ $('term').value='';$('addMsg').textContent='已补录，请核实状态。';changed('补录 '+r.id+' '+raw)
 }
 function draft(){return [...new Set($('draft').value.split(/[，,、;；\s]+/).filter(Boolean))]}
 for(const t of ['黄芪','陈皮','白术','组成不详','清空']){
  put($('rx'),'button',t).onclick=()=>{const a=draft();$('draft').value=t==='清空'?'':(a.includes(t)?a.filter(x=>x!==t):a.concat(t)).join('、');$('draft').oninput()}
 }
-$('draft').oninput=()=>{if(ready){invalidate();check()}}
+$('draft').oninput=()=>{if(ready){invalidate();check('拟方更新')}}
 $('draft').onchange=()=>{if(ready)log('拟方变更 · '+draft().join('、'))}
-function check(){
- const active=facts.filter(f=>f.state!=='排除')
- const group=(...names)=>active.filter(f=>names.includes(f.name))
- const drug=group('伊立替康'),herb=group('圣约翰草'),stent=group('胆道支架'),signs=group('发热','黄疸')
- const now=a=>a.some(f=>f.state==='当前')
- $('graph').replaceChildren();$('results').replaceChildren();$('banner').hidden=true
- edges=active.map(f=>[f.record,'提及',f.id]);alerts=[]
- function alertCard(id,title,msg,refs,cls='neutral'){
- alerts.push({id,title,msg,refs:refs.map(f=>f.id)})
- const box=put($('results'),'div','','alert '+cls)
- put(box,'small',id+'　'+[...new Set(refs.map(f=>f.record))].join(' / '))
- put(box,'h3',title);put(box,'p',msg)
- if(refs.length){
- const path=put($('graph'),'div','','path')
- put(path,'strong',id+' · '+title)
- for(const f of refs){edges.push([f.id,'关联',id]);put(path,'button',f.record+' → '+f.name+' · '+f.state,'node').onclick=()=>locate(f)}
- }
- }
- if(stent.length&&signs.some(f=>f.state!=='否认')){
- const urgent=now(stent)&&now(signs)
- const message=urgent?'支架与发热或黄疸均有当前线索，请医师立即评估急诊需求。':'核实支架是否仍在位、症状是否当前存在。'
- $('banner').hidden=false;$('banner').textContent='优先核实　｜　'+message
- alertCard('EM-001',urgent?'急症优先':'支架状态待核实',message,stent.concat(signs),'')
- }
- const refs=drug.concat(herb)
- if(drug.length&&herb.length){
- const mixed=[drug,herb].some(a=>new Set(a.map(f=>f.state)).size>1||a.some(conflict))
- const hs=answer||(herb.length===1?herb[0].state:'未知')
- const hit=now(drug)&&(hs==='当前'||now(herb))
- const disputed=mixed||!!(answer&&herb.some(f=>f.state!==answer))
- const denied=hs==='否认'&&!mixed&&!now(herb)
- alertCard('HDI-001',disputed?'跨次或模型分歧':hit?'潜在合用 · 优先复核':denied?'指定组合未命中':'时间关系待核实',
- (disputed?'存在不同陈述，请核对日期和原句。':'')+(hit?'请核实实际合用时间与末次停用日期，交专业人员复核。':denied?'仅记录否认，未排除其他风险。':'补问实际使用及末次停用日期。')+(answer?' 本次补问：'+answer:''),refs,hit||mixed?'':denied?'info':'neutral')
- const sel=put($('results'),'select','');sel.id='answer';sel.setAttribute('aria-label','补问圣约翰草')
- opts(sel,['补问 · 圣约翰草使用状态','当前','既往','否认','未知'])
- if(answer)sel.value=answer
- sel.onchange=()=>{answer=sel.selectedIndex?sel.value:'';changed('补问圣约翰草 · '+(answer||'撤回'))}
- if(answer)edges.push(['补问','更新','HDI-001'])
- }else{
- alertCard('HDI-001','目标药对资料不足','未同时识别两种目标成分。方案名不推定具体给药，请回查用药清单。',refs.concat(group('FOLFIRINOX')),'info')
- }
- const extra=active.filter(f=>conflict(f)||(!f.edited&&f.source==='模型'))
- if(extra.length)alertCard('REV','模型独有或分歧线索','逐项回查原句，修订状态或排除。',extra)
- const rx=draft()
- for(const t of rx)edges.push(['拟方:'+t,'待核对','D1'])
- alertCard('D1',rx.length?'拟方需人工核对':'未录入拟方',rx.length?(rx.some(t=>/未知|不详/.test(t))?'先补齐组成。':'')+rx.join('、')+' 相关组合未配置审方规则。':'尚未核查。',[],'info')
- const labs=active.filter(f=>f.kind==='检验')
- alertCard('L1',labs.length?'检验记录待审核':'检验资料未识别',labs.length?'仅摘录原文，不判断指标是否正常。':'请确认是否有近期报告。',labs,'info')
- if(!$('graph').childElementCount)put($('graph'),'small','暂无关联路径')
- sheet()
-}
-
+__WORKFLOW__
 $('save').onclick=()=>{
  if(!$('why').value.trim()){$('status').textContent='请填写模拟理由';return}
  review=[$('who').value,$('action').value,$('why').value].join(' · ')
@@ -205,20 +168,20 @@ $('save').onclick=()=>{
 }
 function sheet(){
  const out=$('sheet');out.replaceChildren()
- put(out,'h2','明证 Guard　 /　 处方前核查单 · v0.4')
- put(out,'small','仅限合成演示 · 不用于诊疗 · '+modelStatus)
+ put(out,'h2','明证 Guard　 /　 处方前核查单 · v0.5')
+ put(out,'small','仅限合成演示 · 不用于诊疗 · 规则 '+book.version+' · 第 '+revision+' 次核查 · '+modelStatus)
  for(const [title,value] of [
  ['就诊来源',records.map(r=>r.id+'　'+r.text).join('\n')],
  ['候选事实',facts.map(f=>f.record+' '+f.name+'（'+f.state+'）').join('、')||'未提取'],
  ['今日拟方',draft().join('、')||'未录入'],
  ['提醒与待办',alerts.map(a=>a.id+'　'+a.title+'　'+a.msg).join('\n')],
- ['本次复核',review||'尚未记录'],
- ['范围与来源','HDI-001 · PMID 12189228 / MSK；EM-001 · NHS Northern Care Alliance。规则草案，未命中不代表安全，转交仅模拟。']]){
+ ['补问记录',answersText()],['本次复核',review||'尚未记录'],
+ ['范围与来源',book.rules.filter(r=>r.url).map(r=>r.id+' · '+r.source).join(' / ')+'。规则草案，未命中不代表安全，转交仅模拟。']]){
  put(out,'h3',title);put(out,'p',value)}
  $('content').textContent=out.textContent
 }
 $('export').onclick=()=>{
- const json=JSON.stringify({version:'0.4',records,facts,edges,alerts,answer,draft:draft(),review,events,modelStatus},null,2)
+ const json=JSON.stringify({version:'0.5',records,facts,edges,alerts,answers,runs,rulebook:book,draft:draft(),review,events,modelStatus},null,2)
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download='guard-synthetic.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 $('preview').onclick=()=>{sheet();const copy=$('sheet').cloneNode(true);copy.removeAttribute('id');$('content').replaceChildren(copy);$('report').showModal()}
