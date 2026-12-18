@@ -72,7 +72,22 @@ with sync_playwright() as pw:
         graph=json.loads(dl.value.path().read_text(encoding='utf8'))
         assert graph['facts'][-1]['edited']
         assert graph['runs'][-1]['sha256']==graph['rulebook']['sha256']
-        assert graph['runs'][-1]['trace'][-1]['tool']=='ask'
+        assert any(t['tool']=='ask' for t in graph['runs'][-1]['trace'])
+        p.select_option('#sample',index=5)
+        p.wait_for_selector('#insights:has-text("日期交集")')
+        assert '2026-11-06 至 2026-11-10' in p.inner_text('#insights')
+        p.click('#showMap')
+        assert p.locator('#canvas path').count()>3
+        p.click('#omit')
+        assert '仅模拟' in p.inner_text('#diff')
+        p.click('#map button')
+        p.click('#openKB')
+        p.fill('#search','Camptosar')
+        assert '伊立替康' in p.inner_text('#catalog')
+        p.click('#library button')
+        p.select_option('#sample',index=6)
+        p.wait_for_selector('#insights:has-text("标准组成")')
+        assert '潜在合用' not in p.inner_text('#results')
     if len(sys.argv)>1:
         p.click('#model')
         p.wait_for_function("!document.querySelector('#model').disabled",timeout=205000)
@@ -80,4 +95,4 @@ with sync_playwright() as pw:
         assert '模型候选' in p.inner_text('#state')
     assert not errors,errors
     b.close()
-    print('v0.5 browser OK')
+    print('v0.6 browser OK')

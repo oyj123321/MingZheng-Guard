@@ -1,6 +1,15 @@
-# 明证 Guard v0.5 · 处方前核查工具与主动补问
+# 明证 Guard v0.6 · 中医肿瘤门诊复诊工作台
 
-仅用于合成病历研究演示。访问 / 使用 v0.5，/demo 保留固定病例，/lab 保留配对实验。运行步骤沿用下方说明。
+仅限合成演示。第 6 例展示两段用药的日期交集与检验距最近就诊的天数。打开证据图按就诊、用药或提醒筛选，点击节点查原句或依据，移除事实仅作模拟。第 7 例展示方案组成，未确认的组分不作为实际给药。检索 Camptosar 可看别名。
+
+- catalog.json 收录 23 个概念与 4 条文献，关联 rules.json 原有的两条医学草案。未收录不代表安全。词表和规则独立版本化。
+- router.js 保留基础核查，按上下文调用名称映射、方案、时间、本地未覆盖项提示、来源核验和文献定位。工具失败保留提醒。借鉴 EchoAgent 条件调用与 ontology 证据来源记录，按原文行保留摘要。
+- 日期采用就诊记录和有限的中文相对时间启发式解析，仅比较有起止的日期段。不可推断药效、安全间隔或检验值是否正常。
+- [12 月 23 日分工与模板](handoff/README.md) 仅用于本地预检，不会写入运行中的知识库。服务器临时文件使用 slow2。
+
+## 历史版本 v0.5 · 处方前核查工具与主动补问
+
+仅用于合成病历研究演示。访问 / 使用当前版本，/demo 保留固定病例，/lab 保留配对实验。运行步骤沿用下方说明。
 
 ## 12 月 23 日演示
 
@@ -91,7 +100,7 @@ python -m flask --app guard run --host 127.0.0.1 --port 5192 --with-threads
 ~~~sh
 export MZ_PLANNER_PATH=/path/to/local/model
 export CUDA_VISIBLE_DEVICES=2
-export TMPDIR=/slow_share2/yangjian/exp/guard/v05
+export TMPDIR=/slow_share2/yangjian/exp/guard/v06
 mkdir -p "$TMPDIR"
 python -m gunicorn -w 1 --threads 5 --timeout 240 -b 127.0.0.1:5192 guard:app
 ~~~

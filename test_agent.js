@@ -24,3 +24,20 @@ assert.deepEqual(failed.trace.map(t=>t.tool),['emergency','interaction','draft',
 book.rules.push({...book.rules[1],id:'DEMO-TEST',left:['甲'],right:['乙']})
 assert.ok(run(['甲','乙']).cards.some(c=>c.id==='DEMO-TEST'&&c.title.includes('优先复核')))
 console.log('Agent checks passed')
+
+const {route}=require('./router')
+book.knowledge=JSON.parse(require('fs').readFileSync('catalog.json','utf8').replace(/^\uFEFF/,''))
+function checkRoute(text,raw,kind,state,tools){
+ const result={cards:[{id:'EM-001',refs:['F1']}],trace:[]}
+ const f={raw,name:raw,id:'F1',record:'R1',kind,state,start:text.indexOf(raw),end:text.indexOf(raw)+raw.length}
+ const ctx=route(book,[{id:'R1',date:'2026-12-01',text}],[f],['未收录草药'],{},result,tools)
+ assert.equal(result.cards[0].id,'EM-001')
+ return {ctx,trace:result.trace}
+}
+const planTest=checkRoute('拟用FOLFIRINOX','FOLFIRINOX','方案','计划')
+assert.equal(planTest.ctx.links.filter(x=>x[1].includes('未确认')).length,4)
+assert(planTest.ctx.notes.join('').includes('未收录草药'))
+assert.equal(checkRoute('圣约翰草停用时间不详','圣约翰草','草药','既往').ctx.timeline.events[0].date,'')
+assert(checkRoute('2周前PLT 100','PLT 100','检验','当前').ctx.notes.join('').includes('14 天'))
+assert.equal(checkRoute('发热','发热','症状','当前',[['bad','测试',()=>true,()=>{throw Error()}]]).trace[0].status,'失败')
+console.log('router OK')

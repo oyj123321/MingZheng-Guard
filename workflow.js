@@ -44,7 +44,10 @@ function check(reason='事实或资料更新'){
      log(event);invalidate();check(event)
    }
  }
- const round={revision:++revision,time:new Date().toISOString(),reason,
+ context=route(book,records,facts,rx,answers,result)
+ edges.push(...context.links)
+ $('insights').textContent=context.notes.join('\n')
+ const round={catalog:kb.sha256,revision:++revision,time:new Date().toISOString(),reason,
    rules:book.version,sha256:book.sha256,answers:{...answers},draft:rx,
    facts:facts.map(f=>[f.id,f.state,f.model||'',!!f.edited]),trace:[...extraction,...result.trace]}
  runs.push(round)
@@ -65,7 +68,7 @@ function showTrace(){
  for(const [key,value] of Object.entries(item.answers))put($('steps'),'small','补问 '+key+' · '+value)
  for(const t of item.trace){
    const row=put($('steps'),'div','','step')
-   put(row,'b',toolNames[t.tool]+'　'+t.status)
+   put(row,'b',(toolNames[t.tool]||t.tool)+'　'+t.status)
    put(row,'small',t.id+'　'+t.output+(t.ms!=null?'　'+t.ms+' ms':'')+'　'+t.refs.join(' / '))
  }
  put($('steps'),'small','快照 · '+item.facts.map(x=>x[0]+' '+x[1]).join('、')+' ｜ 拟方 '+item.draft.join('、'))

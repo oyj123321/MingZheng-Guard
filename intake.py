@@ -6,18 +6,15 @@ import re
 from flask import abort, request, jsonify
 from pilot import digest
 
-TERMS = [
-    ('药物','伊立替康',r'伊立替康|irinotecan|camptosar'),
-    ('草药','圣约翰草',r'圣约翰草|贯叶连翘|贯叶金丝桃|st\.?\s*john[’\x27]?s wort'),
+from knowledge import patterns
+
+TERMS = list(patterns()) + [
     ('操作','胆道支架',r'胆(?:道|管)支架|biliary stent'),
     ('症状','发热',r'发热|发烧|fever'),
     ('症状','黄疸',r'黄疸|jaundice'),
-    ('方案','FOLFIRINOX',r'FOLFIRINOX'),
     ('疾病','胰腺癌',r'胰腺癌|pancreatic cancer'),
     ('症状','',r'食欲下降|乏力|寒战|背痛|恶心|呕吐|腹痛'),
-    ('草药','',r'黄芪|白术|陈皮|丹参|人参|当归'),
-    ('药物','',r'奥沙利铂|华法林|warfarin|阿司匹林|aspirin|吉西他滨'),
-    ('检验','',r'(?:血小板|PLT|ALT|AST|INR|肌酐|白细胞|血红蛋白|总胆红素)\s*[:：=]?\s*\d+(?:\.\d+)?(?:\s*(?:[×x*]\s*10[\^⁰¹²³⁴⁵⁶⁷⁸⁹\d]+/L|[μµa-z]+/[a-z]+))?'),
+    ('检验','',r'(?:血小板|PLT|WBC|HGB|ALT|AST|INR|肌酐|白细胞|血红蛋白|总胆红素)\s*[:：=]?\s*\d+(?:\.\d+)?(?:\s*(?:[×x*]\s*10[\^⁰¹²³⁴⁵⁶⁷⁸⁹\d]+/L|[μµa-z]+/[a-z]+))?'),
     ('年龄','',r'\d{1,3}\s*岁')
 ]
 STATES = ('当前','否认','既往','计划','未知')
@@ -56,7 +53,7 @@ def state(t,a,b):
         return '既往'
     if re.search('拟|计划|考虑|planned',before):
         return '计划'
-    if re.search('现用|当前|目前|仍在|正在|服用|在位|今日|出现|近期|伴|taking|current|today',nearby):
+    if re.search('开始|started|现用|当前|目前|仍在|正在|服用|在位|今日|出现|近期|伴|taking|current|today',nearby):
         return '当前'
     return '未知'
 

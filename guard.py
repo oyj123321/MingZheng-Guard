@@ -61,12 +61,14 @@ def check(case,omit,replay):
 @app.get('/')
 def home():
     from rulebook import payload
+    from knowledge import DATA
     try:
         config=payload()
+        config=json.dumps(dict(json.loads(config),knowledge=DATA),ensure_ascii=False).replace('<',r'\u003c')
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
         return '核查规则加载失败，无法执行，请转人工核查。',503
-    agent=(ROOT/'agent.js').read_text(encoding='utf-8-sig')
-    workflow=(ROOT/'workflow.js').read_text(encoding='utf-8-sig')
+    agent='\n'.join((ROOT/n).read_text(encoding='utf-8-sig') for n in ['agent.js','router.js'])
+    workflow='\n'.join((ROOT/n).read_text(encoding='utf-8-sig') for n in ['network.js','workflow.js'])
     css = (ROOT/'desk.html').read_text(encoding='utf8').split('<style>')[1].split('</style>')[0]
     return (ROOT/'visit.html').read_text(encoding='utf-8-sig').replace('__STYLE__',css).replace('__ENGINE__',agent).replace('__WORKFLOW__',workflow).replace('__CONFIG__',config), {'Cache-Control':'no-store'}
 

@@ -1,0 +1,24 @@
+{
+ "version":"0.6.0",
+ "references":[
+ {"id":"NCI","name":"NCI · FOLFIRINOX 组成","url":"https://www.cancer.gov/publications/dictionaries/cancer-terms/def/folfirinox"},
+ {"id":"MSK","name":"MSK · St. John's Wort","url":"https://www.mskcc.org/cancer-care/integrative-medicine/herbs/st-john-wort"},
+ {"id":"PMID12189228","name":"伊立替康与圣约翰草 · 5 人交叉药代研究","url":"https://pubmed.ncbi.nlm.nih.gov/12189228/"},
+ {"id":"NHS","name":"NHS · 胆道支架术后警讯","url":"https://www.northerncarealliance.nhs.uk/patient-information/patient-leaflets/gastroenterology-post-ercp-biliary-stents"}
+ ],
+ "entities":[
+ ["D001","药物","伊立替康","irinotecan|Camptosar","NCI"],
+ ["D002","药物","奥沙利铂","oxaliplatin","NCI"],
+ ["D003","药物","氟尿嘧啶","5-FU|fluorouracil","NCI"],
+ ["D004","药物","亚叶酸钙","leucovorin calcium","NCI"],
+ ["D005","药物","华法林","warfarin",""],
+ ["D006","药物","阿司匹林","aspirin",""],
+ ["D007","药物","吉西他滨","gemcitabine",""],
+ ["H001","草药","圣约翰草","贯叶连翘|贯叶金丝桃|St. John's wort|St John's wort|Saint John's wort|Hypericum perforatum","MSK"],
+ ["H002","草药","黄芪","",""],["H003","草药","陈皮","",""],["H004","草药","白术","",""],["H005","草药","丹参","",""],["H006","草药","人参","",""],["H007","草药","当归","",""],
+ ["T001","方案","FOLFIRINOX","","NCI"],
+ ["L001","检验","血小板","PLT",""],["L002","检验","白细胞","WBC",""],["L003","检验","血红蛋白","HGB",""],["L004","检验","丙氨酸氨基转移酶","ALT",""],["L005","检验","天门冬氨酸氨基转移酶","AST",""],["L006","检验","国际标准化比值","INR",""],["L007","检验","肌酐","",""],["L008","检验","总胆红素","",""]
+ ],
+ "regimens":{"T001":["D001","D002","D003","D004"]},
+ "sources":{"HDI-001":["MSK","PMID12189228"],"EM-001":["NHS"]}
+}
