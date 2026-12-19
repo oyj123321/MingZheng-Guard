@@ -29,10 +29,11 @@ function timeline099(rows,items,confirmed){
  return timeline
 }
 
+function therapy099(t){return t.filter(x=>/伊立替康|FOLFIRINOX/i.test(x.name)&&!(x.owner==='家属'&&x.confirmed))}
 function assessments099(t,r){
  const status=id=>r.trace.find(x=>x.id===id)
  const title=id=>(status(id)||{}).status==='失败'?'未完成，转人工':(r.cards.find(x=>x.id===id)||{}).title||'未见目标线索'
- const meds=t.filter(x=>/伊立替康|FOLFIRINOX/i.test(x.name)&&!(x.owner==='家属'&&x.confirmed))
+ const meds=therapy099(t)
  return [['A2 急症',title('EM-001')],['A1 治疗',meds.length?meds.map(m=>m.record+' '+m.name+' · '+m.state).join('、')+'，核对实际给药':'给药记录待核'],
  ['A3 药物与拟方',title('HDI-001')+' / '+title('D1')],['A4 检验',title('L1')],
  ['A5 缺项',r.pending.length+' 项补问 · '+t.filter(x=>x.pending).length+' 项主体待核 · '+new Set(t.filter(x=>x.conflicts.length).map(x=>x.name)).size+' 项跨次差异']]

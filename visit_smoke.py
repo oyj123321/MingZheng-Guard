@@ -35,7 +35,7 @@ with sync_playwright() as pw:
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         if width==1440:
             p.screenshot(path='preview.png',full_page=True)
-        assert '0.8.3' in p.inner_text('#verifyBadge') and 'v0.10.4' in p.text_content('header')
+        assert '0.8.3' in p.inner_text('#verifyBadge') and 'v0.10.5' in p.text_content('header')
         assert '补问' in p.inner_text('#focusPanel')
         p.fill('#herb','贯叶连翘')
         p.click('#insert')
@@ -164,4 +164,4 @@ with sync_playwright() as pw:
     assert '12189228' in p.locator('#assess099 a').first.get_attribute('href')
     assert not errors,errors
     b.close()
-    print('v0.10.4 browser OK')
+    print('v0.10.5 browser OK')

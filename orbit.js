@@ -27,6 +27,7 @@ function link(){
 }
 let showTimer
 function layout(m){
+ assessment.close()
  if(mode!==m&&!reduce){$('stage').classList.add('moving');clearTimeout(showTimer);showTimer=setTimeout(()=>$('stage').classList.remove('moving'),440)}
  mode=m;host.classList.toggle('time',!!m);[$('graph'),$('time')].forEach((b,i)=>{b.classList.toggle('on',m===i);root.querySelectorAll('nav button')[i].classList.toggle('on',m===i)});link();paint()}
 const canvas=$('art'),gl=canvas.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true})
@@ -105,6 +106,164 @@ canvas.ondblclick=()=>{tx=tilt=.24;ty=yaw=-.19;paint()}
 canvas.onwebglcontextlost=e=>{e.preventDefault();program=null;$('engine').textContent='图形上下文中断'}
 canvas.onwebglcontextrestored=()=>{init();fit()}
 try{init()}catch{program=null;$('engine').textContent="图形不可用"};new ResizeObserver(fit).observe(canvas);fit();requestAnimationFrame(frame)
+/* A single view over the current rule run. Never infer evidence links from proximity. */
+function assessmentView(){
+ const strip=$('assess'),pane=$('proof')
+ let current='',run,round,buttons={},observer
+ function wire(flow,left,mid,right){
+   const ns='http://www.w3.org/2000/svg'
+   const svg=document.createElementNS(ns,'svg')
+   svg.setAttribute('aria-hidden','true')
+   flow.append(svg)
+   const cards=[...flow.querySelectorAll('[data-route]')]
+   const matches=(a,b)=>b.dataset.route==='*'||b.dataset.route===a.dataset.route
+   function draw(){
+     svg.replaceChildren()
+     if(innerWidth<=760)return
+     const box=flow.getBoundingClientRect()
+     for(const hub of mid.querySelectorAll('[data-route]')){
+       const hue=['#6fdecf','#ab9fff','#ffbf87'][Array.from(mid.children).indexOf(hub)%3]
+       for(const node of cards){
+         if(node.parentNode===mid||!matches(hub,node))continue
+         const [a,b]=(node.parentNode===left?[node,hub]:[hub,node]).map(n=>n.getBoundingClientRect())
+         const x=a.right-box.left,y=a.top+a.height/2-box.top,u=b.left-box.left,v=b.top+b.height/2-box.top
+         const path=document.createElementNS(ns,'path')
+         path.dataset.route=hub.dataset.route
+         path.setAttribute('d','M'+x+' '+y+' C'+(x+24)+' '+y+' '+(u-24)+' '+v+' '+u+' '+v)
+         path.setAttribute('stroke',hue)
+         svg.append(path)
+       }
+     }
+   }
+   function light(node){
+     for(const el of flow.querySelectorAll('[data-route]')){
+       el.classList.toggle('dim',!!node&&node.dataset.route!=='*'&&!matches(node,el))
+     }
+   }
+   for(const node of cards){
+     node.onmouseenter=node.onfocus=()=>light(node)
+     node.onmouseleave=node.onblur=()=>light(null)
+   }
+   observer?.disconnect()
+   observer=new ResizeObserver(draw)
+   observer.observe(flow)
+   draw()
+ }
+ function close(){
+   observer?.disconnect()
+   current=''
+   pane.hidden=true
+   pane.replaceChildren()
+   for(const b of Object.values(buttons))b.setAttribute('aria-pressed','false')
+ }
+ function reset(){
+   close();run=round=null;buttons={}
+   strip.replaceChildren()
+ }
+ function sync(result,snapshot){
+   run=result;round=snapshot
+   strip.replaceChildren();buttons={}
+   for(const [label,value] of round.assessments){
+     const [id,name]=label.split(' ')
+     const b=buttons[id]=put(strip,'button','','meter')
+     b.title=label+' · '+value
+     b.setAttribute('aria-pressed',String(current===id))
+     put(b,'i',id)
+     put(b,'b',name)
+     put(b,'span',value)
+     b.onclick=()=>current===id?close():show(id)
+   }
+   if(run.cards.some(c=>c.urgent))buttons.A2.classList.add('urgent')
+   if(current)show(current)
+ }
+ function show(id){
+   current=id
+   for(const key in buttons)buttons[key].setAttribute('aria-pressed',String(key===id))
+   const [label,value]=round.assessments.find(([s])=>s.startsWith(id+' '))
+   const graph=context.patient,t=context.timeline099
+   const relevant={A2:['emergency'],A3:['interaction','draft'],A4:['lab'],A5:['ask']}[id]||[]
+   const steps=run.trace.filter(x=>relevant.includes(x.tool))
+   pane.replaceChildren();pane.hidden=false
+   const head=put(pane,'div','','flex')
+   put(head,'b',label+'　 /　 评估溯源')
+   put(head,'small','ASSESSMENT　·　#'+round.revision)
+   put(head,'button','返回粒子环 ×','ghost').onclick=()=>{layout(0);buttons[id].focus({preventScroll:true})}
+   const flow=put(pane,'div','','chain')
+   const col=title=>{const c=put(flow,'div','','lane');put(c,'small',title);return c}
+   const left=col('01　原始证据'),mid=col('02　核查过程'),right=col('03　评估与依据')
+   let route=id
+   function item(parent,title,body,fn){
+     const el=put(parent,fn?'button':'div','','proofCard')
+     if(route)el.dataset.route=route
+     put(el,'strong',title+(fn?' ↗':''))
+     if(body)put(el,'span',body)
+     if(fn)el.onclick=fn
+     return el
+   }
+   function fact(fid,role,rule=''){
+     const f=facts.find(f=>f.id===fid)
+     if(!f)return
+     const row=records.find(r=>r.id===f.record)
+     const el=item(left,[f.record,fid,rule].filter(Boolean).join(' · '),
+       '「'+f.raw+'」 · '+f.state+'\n'+role,()=>locate(f))
+     put(el,'small',(row?.date||'未标日期')+' · '+f.source+(f.edited?' · 人工修订':''))
+   }
+   item(right,label,value).dataset.route='*'
+   if(id==='A1'){
+     for(const x of therapy099(t))fact(x.id,x.owner+' · '+x.date)
+     item(mid,'治疗时间轴 · 汇总','按记录日期整理治疗线索，排除已确认为家属的记录。日期不代表实际给药。')
+   }
+   if(id==='A5'){
+     for(const x of t){
+       if(x.pending||x.conflicts.length)fact(x.id,[x.pending?'主体待核':'',x.conflicts.length?'跨次差异 '+x.conflicts.join(' / '):''].filter(Boolean).join(' · '))
+     }
+     for(const q of run.pending)item(left,q.id,q.text,()=>jump('questions')).dataset.route='ASK'
+     item(mid,'缺项统计 · 汇总','计入未明确的补问和主体待核项，跨次差异按名称去重。')
+   }
+   const refs=new Map()
+   const cite=url=>refs.set(route+'|'+url,{url,key:route})
+   for(const s of steps){
+     route=s.id
+     const card=run.cards.find(c=>c.id===s.id)
+     const code=card?.rule||s.id
+     const rule=book.rules.find(r=>r.id===code)
+     const items=graph.paths[s.id]?.items||[]
+     for(const fid of s.refs)fact(fid,items.find(i=>i.key===fid)?.role||'核查输入',s.id)
+     for(const i of items){
+       if(i.key.startsWith('rx:'))item(left,s.id+' · '+i.role,i.text,()=>jump('draft'))
+       if(i.key.startsWith('q:'))item(left,s.id+' · '+i.role,i.text,()=>jump('questions'))
+     }
+     const info=item(mid,s.id+' · '+s.status,s.output,rule?()=>field('source').click():null)
+     if(rule){
+       put(info,'small','规则 '+round.rules+' · '+round.sha256.slice(0,10))
+       info.title=round.sha256
+       if(rule.url)cite(rule.url)
+     }
+     for(const edge of graph.links.filter(e=>e.from===s.id&&e.role==='引用')){
+       const ref=graph.nodes.find(n=>n.id===edge.to)
+       if(ref?.url)cite(ref.url)
+     }
+     if(card?.msg)item(right,s.id,card.msg)
+   }
+   route=null
+   if(left.childElementCount===1)item(left,'无关联证据','本轮未记录可回查的关联项。')
+   for(const {url,key} of refs.values()){
+     const source=book.knowledge.references.find(r=>r.url===url)||book.rules.find(r=>r.url===url)
+     const link=put(right,'a',(source?.name||source?.source||'规则来源')+' ↗','sourceLink')
+     link.dataset.route=key
+     link.href=url;link.target='_blank';link.rel='noopener'
+   }
+   put(right,'small','仅供人工复核 · 未命中不代表安全')
+   wire(flow,left,mid,right)
+   pane.scrollTop=0
+   const footer=put(pane,'div','','flex')
+   put(footer,'button','证据网络与移除模拟 ↗','link').onclick=()=>field('showMap').click()
+   put(footer,'button','本轮执行记录 ↗','link').onclick=()=>{field('trace').open=true;field('round').selectedIndex=0;field('round').dispatchEvent(new Event('change'));jump('trace')}
+ }
+ return {reset,sync,close}
+}
+const assessment=assessmentView()
+
 let index=0, lastResult, busy=false, sequence=[], runId=0, extracting=false
 const text=(id,value)=>$(id).textContent=value
 function jump(id){field(id).scrollIntoView({block:'center'})}
@@ -127,6 +286,7 @@ function details(){
  }]])put(out,'button',label+' ↗').onclick=()=>{$('modal').close();fn()}
 }
 function pick(n,peek=false){
+ if(peek)assessment.close()
  index=n;const page=Math.floor(n/3)*3
  selected=n-page
  host.style.setProperty('--accent',colors[selected])
@@ -170,6 +330,7 @@ function logStep(id,label,detail=''){
 }
 function stopReplay(){clearTimeout(timer);text('play','▷ 轨迹回放')}
 function reset(){
+ assessment.reset()
  $('ref').disabled=!!playback
  ++runId;busy=extracting=false;stopReplay();index=0;sequence=[];lastResult=null
  if($('modal').open)$('modal').close()
@@ -184,6 +345,7 @@ function reset(){
  $('progress').style.width='0'
 }
 function start(model){
+ assessment.close()
  stopReplay();++runId;busy=false;extracting=true
  $('live').disabled=$('play').disabled=true
  text('logbook','');sequence=[]
@@ -198,6 +360,7 @@ function finish(){
 }
 function sync(result,round){
  stopReplay();++runId;busy=false;lastResult=result
+ assessment.sync(result,round)
  $('cases').selectedIndex=field('sample').selectedIndex
  $('report').disabled=$('trace').disabled=false
  $('live').disabled=!!playback||extracting;$('play').disabled=extracting
@@ -265,6 +428,7 @@ $('cases').onchange=()=>{
 }
 $('live').onclick=live
 $('play').onclick=()=>{
+ assessment.close()
  if(!lastResult||busy||extracting)return
  stopReplay();let n=0
  function tick(){
@@ -294,6 +458,7 @@ $('cmd').onclick=()=>{
 document.addEventListener('keydown',e=>{
  if(document.querySelector('dialog[open]')||$('modal').open)return
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('cmd').click();return}
+ if(e.key==='Escape'){assessment.close();return}
  if(!visible||!ready||!['ArrowDown','ArrowUp',' '].includes(e.key)||e.composedPath()[0].matches('textarea,input,select,button,a,summary'))return
  e.preventDefault()
  if(e.key===' ')put(modal('就诊原文'),'p',records[index].text,'quote')

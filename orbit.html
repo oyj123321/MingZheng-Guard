@@ -273,6 +273,47 @@ h1{font-size:18px}
 @media print{:host{display:none}
 }
 
+
+.assessLabel{padding:0 24px 8px;letter-spacing:1px}
+.assessLabel small:first-child,.lane>small:first-child{font:11px Consolas,monospace;color:#8ccacb;letter-spacing:1px}
+#orb-assess{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:0 22px 15px}
+.meter{position:relative;text-align:left;padding:11px;background:linear-gradient(120deg,#182030,#101621);border:1px solid #2a3447;border-radius:10px;min-width:0}
+.meter i{color:#84ddda;font:12px Consolas,monospace;margin-right:7px}
+.meter b{font-size:13px;font-weight:550}
+.meter span{display:block;color:#aab7d0;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:5px}
+.meter.urgent{border-color:#d67564;background:#381d24}
+.meter.urgent i,.meter.urgent span{color:#ffae97}
+.meter:hover,.meter[aria-pressed=true]{border-color:#74dcd1;box-shadow:0 0 18px #64dbdb19;background-color:#1d2d42}
+.meter[aria-pressed=true]:after{content:"";position:absolute;bottom:-5px;left:calc(50% - 4px);width:8px;height:8px;background:#82e4dc;rotate:45deg}
+#orb-proof{position:absolute;inset:0;z-index:5;overflow:auto;background:linear-gradient(110deg,#090e19e8,#10192ad9);backdrop-filter:blur(13px);padding:18px 22px;scrollbar-width:thin}
+#orb-proof>.flex:first-child{margin-bottom:18px}
+.chain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;margin-bottom:18px}
+.lane{position:relative;min-width:0;overflow-wrap:anywhere}
+.chain{position:relative;gap:42px}
+.chain svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke-width:1.6}
+.chain path{stroke-dasharray:5 4;animation:transit 1.4s linear infinite;filter:drop-shadow(0 0 3px #93fafe50)}
+.chain [data-route]{transition:opacity .18s}
+.chain .dim{opacity:.36}
+@keyframes transit{to{stroke-dashoffset:-18}}
+.proofCard,.sourceLink{display:block;text-align:left;white-space:pre-line;width:100%;margin:9px 0;background:#151f31e8;border:1px solid #34445e;padding:12px;border-radius:10px;font-size:13px;overflow-wrap:anywhere}
+.proofCard strong{font:600 12px/1.6 "Segoe UI",sans-serif;color:#afc6ff}
+.proofCard span,.proofCard small{display:block;margin-top:6px}
+.lane:nth-child(2) strong,.sourceLink{color:#79e2d7}
+.lane:last-child strong{color:#ffcc95}
+.proofCard small{font-size:11px}
+button.proofCard:hover,.sourceLink:hover{border-color:#72ddd5;background:#1a2a40}
+@media(max-width:760px){
+ #orb-assess{padding:0 10px 12px;gap:4px}
+ .meter{padding:8px 2px;text-align:center}
+ .meter i{display:block;margin:0}
+ .meter b{font-size:11px}
+ .meter span{display:none}
+ .assessLabel{padding:0 12px 8px}
+ .chain{grid-template-columns:1fr;gap:10px}
+ .chain svg{display:none}
+ #orb-proof{padding:12px}
+}
+@media(prefers-reduced-motion:reduce){.chain path{animation:none}}
 </style>
 <header>
 <div class="tools">
@@ -286,7 +327,10 @@ h1{font-size:18px}
 <div class="mono">ORBIT III　 /　 合成演示</div><h1>复诊 · 处方前核查</h1></div>
 <div class="tools"><button class="ghost" id="orb-edit">编辑病历 ↗</button><select id="orb-cases" aria-label="选择合成情景"></select></div>
 <div class="tabs"><button id="orb-graph" class="on">证据网络</button><button id="orb-time">时间轴</button></div></div>
+<div class="assessLabel flex"><small>ASSESSMENT　/　五项评估</small><small>点选查看证据链 ↗</small></div>
+<div id="orb-assess"></div>
 <div class="stage" id="orb-stage">
+<div id="orb-proof" hidden></div>
 <div class="layer" id="orb-layer"><svg id="orb-links"></svg><canvas id="orb-art"></canvas>
 <div class="core"><small id="orb-code">GUARD</small><b id="orb-center">待解析</b></div></div>
 <div class="flex overlay"><small><i class="pip cyan"></i><span id="orb-caption">待解析</span></small><small id="orb-engine"></small><button class="icon" id="orb-expand" title="切换专注模式">⛶</button></div>
