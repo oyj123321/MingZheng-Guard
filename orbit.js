@@ -6,7 +6,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 let visible=true
 new IntersectionObserver(([e])=>visible=e.isIntersecting).observe(host)
 const icons=['M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z','M5 5V19M10 6H21M10 12H17M10 18H19','M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15','M5 4h14v16H5zM8 8h8M8 12h8M8 16h5','M3 12a9 9 0 1 0 2-6M3 2v6h6']
-icons.forEach((path,i)=>{let b=document.createElement('button');b.title=['证据网络','就诊时间轴','医学资料','核查摘要','完整工作台'][i];b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="'+path+'"/></svg>';b.onclick=()=>[()=>layout(0),()=>layout(1),reference,report,()=>jump('top')][i]();root.querySelector('nav').append(b)})
+icons.forEach((path,i)=>{let b=document.createElement('button');b.title=['证据网络','就诊时间轴','医学资料','核查摘要','完整工作台'][i];b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="'+path+'"/></svg>';b.onclick=()=>[()=>layout(0),()=>layout(1),reference,report,()=>field('workspace').scrollIntoView()][i]();root.querySelector('nav').append(b)})
 let selected=1,mode=0,paused=reduce,answer=false,timer
 const pins=[],rows=[],colors=['#a4baff','#6ae8d5','#c1aaff','#f5bb76']
 for(let i=0;i<4;i++)pins.push(put($('layer'),'button','','pin'))
@@ -274,6 +274,7 @@ $('play').onclick=()=>{
  }
  tick()
 }
+$('desk').onclick=()=>field('workspace').scrollIntoView()
 $('edit').onclick=()=>jump('input')
 $('trace').onclick=details;$('ref').onclick=reference;$('report').onclick=report
 $('graph').onclick=()=>layout(0);$('time').onclick=()=>layout(1)
@@ -283,7 +284,10 @@ if(paused)text('pause','▷ 恢复动效')
 $('expand').onclick=()=>host.classList.toggle('focus')
 $('cmd').onclick=()=>{
  const out=modal('快速操作')
- for(const [title,id] of [['完整工作台','top'],['编辑病历','input'],['今日拟方','draft'],['事实修订','facts'],['核查结果','results'],['主动补问','questions'],['医师复核','who']]){
+ if(!playback)for(const a of document.querySelectorAll('.routes a:not([aria-current])')){
+   put(out,'button',a.textContent+' ↗').onclick=()=>{location.href=a.href}
+ }
+ for(const [title,id] of [['完整工作台','workspace'],['编辑病历','input'],['今日拟方','draft'],['事实修订','facts'],['核查结果','results'],['主动补问','questions'],['医师复核','who']]){
    put(out,'button',title+' ↗').onclick=()=>{$('modal').close();jump(id)}
  }
 }

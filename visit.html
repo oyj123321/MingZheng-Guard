@@ -26,7 +26,7 @@
 #lineage small{overflow-wrap:anywhere}#lineage h3{margin-top:12px}
 .rag010{padding:12px;margin:12px 0;border:1px solid #a7cfc5;background:#f2fbf8;border-radius:12px;overflow-wrap:anywhere}.rag010 summary{color:#12675d;font-weight:700;cursor:pointer}.rag010 input,.rag010 select{width:100%;padding:10px;margin:10px 0;font:inherit}.rag010 button{margin:6px 6px 2px 0}.rag010 mark{background:#ffefb5}.rag010 p{line-height:1.6}.rag010 a{color:#17599a}</style>
 <div id="orbit"></div><template id="orbitTemplate">__ORBIT__</template>
-<header><button onclick="document.getElementById('orbit').scrollIntoView()">↑ Orbit III</button><strong>明证 Guard</strong><span>v0.10.3　 /　 中医肿瘤门诊</span><div class="spacer"></div><button id="openKB">医学知识库</button><a href="/demo">固定病例演示</a>　<a href="/bench">评测报告</a>　<a href="/lab">模型实验室</a></header>
+<header><button onclick="document.getElementById('orbit').scrollIntoView()">↑ Orbit III</button><strong>明证 Guard</strong><span>v0.10.4　 /　 中医肿瘤门诊</span><div class="spacer"></div><button id="openKB">医学知识库</button><a href="/demo">固定病例演示</a>　<a href="/bench">评测报告</a>　<a href="/lab">模型实验室</a></header>
 <main>
 <div class="bar"><div><h1>复诊 · 处方前核查</h1><small>从就诊记录提取事实，核对来源与实际用药，生成待复核清单。</small></div><button id="preview" class="primary">预览核查单 ↗</button></div>
 <div class="line" id="top"><select id="sample" aria-label="载入情景"><option>01　合用线索</option><option>02　停用日期未知</option><option>03　跨次矛盾</option><option>04　支架急症</option><option>05　英文复诊</option><option>06　跨次用药区间</option><option>07　方案待确认</option><option>空白 · 自拟病例</option></select><button id="reset">重新载入</button><small>切换将重置编辑</small><div class="spacer"></div><span class="badge" id="mode">快速核查</span><button id="openCompare">同病例 AI 对照</button><button id="tour" class="primary">60 秒演示</button></div>
@@ -213,7 +213,7 @@ $('save').onclick=()=>{
 }
 function sheet(){
  const out=$('sheet');out.replaceChildren()
- put(out,'h2','明证 Guard　 /　 处方前核查单 · v0.10.3')
+ put(out,'h2','明证 Guard　 /　 处方前核查单 · v0.10.4')
  put(out,'small','仅限合成演示 · 不用于诊疗 · 规则 '+book.version+' / 条件 '+book.policy.version+' · 第 '+revision+' 次核查 · '+modelStatus)
  for(const [title,value] of [
  ['本轮循证资料',history099.filter(x=>x.revision===revision&&x.result?.snapshot).map(x=>x.data.query+' · '+x.result.status+' '+x.result.items.map(d=>d.title+' '+d.version+' '+d.section+' '+d.review).join(' / ')).join('\n')||'未检索或已更新病例'],
@@ -233,7 +233,7 @@ function sheet(){
  $('content').textContent=out.textContent
 }
 $('export').onclick=()=>{
- const json=JSON.stringify({version:'0.10.3',history099,visual099,decisions,context,records,facts,edges,alerts,answers,runs,rulebook:book,draft:draft(),review,events,modelStatus},null,2)
+ const json=JSON.stringify({version:'0.10.4',history099,visual099,decisions,context,records,facts,edges,alerts,answers,runs,rulebook:book,draft:draft(),review,events,modelStatus},null,2)
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download='guard-synthetic.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 $('preview').onclick=()=>{sheet();const copy=$('sheet').cloneNode(true);copy.removeAttribute('id');$('content').replaceChildren(copy);$('report').showModal()}

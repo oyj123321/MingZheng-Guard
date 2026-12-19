@@ -1,7 +1,8 @@
 import json
 import re
 from pathlib import Path
-from flask import Flask, jsonify, abort, send_file, request
+from flask import Flask, jsonify, abort, request
+from orbit_ui import themed
 from cases import NOTES, fingerprint
 
 app=Flask(__name__,static_folder=None)
@@ -71,7 +72,7 @@ def home():
     agent='\n'.join((ROOT/n).read_text(encoding='utf-8-sig') for n in ['agent.js','router.js','verification.js','patient.js','review099.js','evidence010.js'])
     workflow='\n'.join((ROOT/n).read_text(encoding='utf-8-sig') for n in ['network.js','workflow.js','clinic.js'])
     css = (ROOT/'desk.html').read_text(encoding='utf8').split('<style>')[1].split('</style>')[0]
-    return (ROOT/'visit.html').read_text(encoding='utf-8-sig').replace('__ORBIT__',(ROOT/'orbit.html').read_text(encoding='utf8')).replace('__ORBIT_JS__',(ROOT/'orbit.js').read_text(encoding='utf8')).replace('__STYLE__',css).replace('__ENGINE__',agent).replace('__WORKFLOW__',workflow).replace('__CONFIG__',config), {'Cache-Control':'no-store'}
+    return themed((ROOT/'visit.html').read_text(encoding='utf-8-sig'), 'visit').replace('__ORBIT__',(ROOT/'orbit.html').read_text(encoding='utf8')).replace('__ORBIT_JS__',(ROOT/'orbit.js').read_text(encoding='utf8')).replace('__STYLE__',css).replace('__ENGINE__',agent).replace('__WORKFLOW__',workflow).replace('__CONFIG__',config), {'Cache-Control':'no-store'}
 
 
 @app.get('/demo')
@@ -82,12 +83,12 @@ def demo():
 
 @app.get('/bench')
 def benchmark_page():
-    return send_file(ROOT/'benchmark.html')
+    return themed((ROOT/'benchmark.html').read_text(encoding='utf8'), 'bench')
 
 
 @app.get('/lab')
 def lab():
-    return send_file(ROOT/'index.html')
+    return themed((ROOT/'index.html').read_text(encoding='utf8'), 'lab')
 
 
 @app.get('/api/check')

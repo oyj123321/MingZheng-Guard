@@ -1,0 +1,118 @@
+:root {
+  color-scheme: dark;
+  --ink:#e8edf7; --muted:#a6b1c6; --line:#293140; --blue:#aec4ff;
+  --jade:#74e6d3; --amber:#ffca88; --coral:#ff9e91;
+  --panel:linear-gradient(145deg,#141b28,#10151f 62%);
+  --action:linear-gradient(108deg,#91eadc,#a8c0ff);
+  scroll-padding-top:18px;
+}
+body {
+  margin:0; color:var(--ink); background:#090c12;
+  font:14px/1.66 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+  accent-color:var(--jade); scrollbar-color:#425371 #10141d;
+}
+.fact,.path,.path button:before {color:var(--blue)}
+.entry:before {border-color:#36485f;box-shadow:0 0 10px #74e6d31c}
+input[type=checkbox] {accent-color:var(--jade)}
+#workspace {scroll-margin-top:-18px}
+#workspace.offline .routes a:not([aria-current]) {display:none}
+#workspace.offline .orbit-brand {pointer-events:none}
+main {margin:0 auto 48px; padding-top:26px}
+main:before {
+  display:block; content:"ORBIT III    /    CLINICAL REVIEW"; letter-spacing:2px;
+  font:11px/1.5 Consolas,monospace; color:var(--jade); margin-bottom:8px;
+}
+.view-bench:before {content:"ORBIT III    /    EVALUATION"}
+.view-demo:before {content:"ORBIT III    /    CASE REPLAY"}
+.view-lab:before {content:"ORBIT III    /    MODEL LAB"}
+.orbit-nav {
+  background:#0c1017; border-block:1px solid var(--line); color:var(--ink);
+  padding:11px 3.5%; display:flex; align-items:center; justify-content:flex-start;
+  gap:18px; flex-wrap:wrap; min-height:64px;
+}
+.orbit-nav a {display:inline-flex; align-items:center; float:none; text-decoration:none; color:#bdc8dd}
+.orbit-nav .orbit-brand {font:600 20px "Segoe UI",sans-serif; letter-spacing:-.6px; gap:8px; color:var(--ink)}
+.orbit-brand svg {width:26px;height:28px}
+.orbit-brand span {display:inline; border:1px solid #b66859; color:#f29880; font:13px SimSun,serif; padding:2px; border-radius:3px}
+.orbit-nav .version {font:11px Consolas,monospace; letter-spacing:1px; color:#99abcb}
+.routes {display:flex; align-items:center; gap:4px; margin-left:auto}
+.routes a,#openKB {border:1px solid transparent; font-weight:500; font-size:13px; border-radius:8px; padding:7px 12px}
+.routes a:hover,.routes a[aria-current] {color:#d3dfff; background:#1b2437; border-color:#344263}
+.orbit-nav [hidden] {display:none}
+a,.link,.rag010 a,summary,.rag010 summary {color:var(--blue)}
+a:hover,summary:hover {color:#ecf4ff}
+h1 {font-size:clamp(22px,2vw,28px); font-weight:600; letter-spacing:-.5px; color:#f5f7ff}
+h2 {font-size:17px; color:#e8edfa}
+h3 {font-size:16px}
+small,.muted,footer,#hint,.view-bench p,figure span,th {color:var(--muted)}
+em,#impact,#status,#state,#runCount,.view-bench b {color:var(--jade)}
+em {font:12px Consolas,monospace; margin-right:10px}
+section,aside,dialog,.view-lab details {
+  background:var(--panel); border:1px solid var(--line); color:var(--ink);
+  border-radius:14px; box-shadow:0 12px 32px #0002,inset 0 1px #ffffff04;
+}
+section,aside {padding:19px}
+section>h2:first-child,aside>h2:first-child {margin-bottom:14px}
+dialog {padding:24px; box-shadow:0 22px 90px #0009; border-color:#3d4962}
+dialog::backdrop {background:#04070dcc; backdrop-filter:blur(8px)}
+hr,#facts .line,th,td,.view-bench article,.entry {border-color:var(--line)}
+button,select,textarea,input:not([type=checkbox]),#input,#draft,#herb,#openKB {
+  background:#171f2d; color:var(--ink); border:1px solid #33405a; border-radius:8px;
+  font:inherit; transition:border-color .18s,background-color .18s,box-shadow .18s;
+}
+textarea,input:not([type=checkbox]),#input,#draft,#herb {background:#0b101a; line-height:1.7; padding:10px}
+::placeholder {color:#8998b4}
+button,select {padding:7px 12px}
+button:hover:not(:disabled),#openKB:hover,#currentRx button:hover {background-color:#25314a; border-color:#637ca7}
+button:active:not(:disabled) {transform:translateY(1px)}
+button:disabled {opacity:.52;cursor:default}
+:is(a,button,select,summary,textarea,input):focus-visible,#input:focus,#draft:focus,#herb:focus {
+  outline:2px solid #94b6ff;outline-offset:2px;box-shadow:0 0 18px #679dff20
+}
+.primary,.primary:hover,#run,button[aria-pressed=true],button[aria-pressed=true]:hover {
+  background:var(--action); color:#081620; font-weight:650; border-color:transparent;
+}
+.primary:hover,#run:hover {filter:brightness(1.08);box-shadow:0 0 22px #66cfff28}
+button.link {color:var(--blue); border-color:transparent; background:transparent}
+#top,#badges,#guide,#delta,#focusPanel,.pair article,#insights:not(:empty),.rag010,.notice {
+  background:linear-gradient(115deg,#18243b,#111927); border:1px solid #303e59; color:#d7e4ff;
+}
+#top {padding:12px 14px; gap:10px}
+#guide {box-shadow:0 8px 32px #0008}
+#guide[hidden],#delta:empty,#focusPanel:empty {display:none}
+#focusPanel,.rag010 {border-radius:11px; padding:14px}
+#focusPanel {border-left:3px solid var(--blue)}
+.badge,#currentRx button {background:#123032; color:var(--jade); border:1px solid #255054; border-radius:7px}
+#canvas,.graph,#graph:not(:empty) {
+  background:radial-gradient(#62799f32 .8px,transparent 1px) 0 0/18px 18px,#0b111c;
+  border:1px solid var(--line);border-radius:10px;
+}
+.node,figure,.vertex,.vertex.c0 {background:#1a2437; color:#e0eaff; border-color:#41557b}
+.vertex.c2 {background:#123134;color:var(--jade);border-color:#345d60}
+.vertex.c3 {background:#31271d;color:var(--amber);border-color:#6e5135}
+.entry:before,.view-bench i {background:var(--action)}
+.entry.selected,mark,.rag010 mark {background:#493523; color:#ffdaa3; border-color:var(--amber)}
+.edge,#link,.tag,code {color:var(--amber)}
+#link.unknown {color:var(--muted)}
+.alert,#result,#urgent {background:#351e24;color:#ffc0b6;border-color:#fd8b7e}
+#error {color:var(--coral)}
+.warn,.neutral,#lineage button.missing {background:#32281c;color:#ffda9c;border-color:#c99952}
+#lineage button.against {background:#362126;color:#ffbbaf;border-color:#ab645e}
+.info {color:#c2d6ff;background:#19243a;border-color:#7e9ee3}
+#compare {border-color:#42557c}
+.view-bench tbody tr:hover {background:#1b263a}
+.view-bench section {padding:22px}
+.view-lab aside {background:none; border:0; border-radius:0; border-left:2px solid #506a90; padding:0 0 0 14px; box-shadow:none}
+#sheet h3 {color:var(--jade)}
+@media(max-width:960px) {
+  .orbit-nav {gap:8px;padding:12px 3%}
+  .routes {width:100%;order:3;margin:0;flex-wrap:wrap}
+  .orbit-nav #openKB,.orbit-nav #mode {margin-left:auto}
+  .routes a {padding:6px 7px;font-size:12px}
+  .orbit-nav .version {display:none}
+  section,aside,dialog,.view-bench section {padding:14px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  dialog[open],.entry.selected {animation:reveal .21s ease-out}
+  @keyframes reveal {from {opacity:0;translate:0 5px} to {opacity:1;translate:0 0}}
+}
