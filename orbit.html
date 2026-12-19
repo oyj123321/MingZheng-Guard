@@ -1,0 +1,311 @@
+<style>
+*{box-sizing:border-box}
+:host{margin:0;background:#090b10;color:#e9ecf4;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;--line:#252933;--mut:#939cac;--a:#9cacf9;--ease:cubic-bezier(.2,.78,.2,1)}
+button,input,a{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:none;transition:background .2s,color .2s,transform .25s var(--ease),border-color .2s}
+button:active{transform:scale(.97)}
+button:focus-visible,a:focus-visible{outline:2px solid #98aaff}
+svg{vertical-align:middle}
+button:hover,a:hover{color:white;background:#ffffff0b}
+.flex,header,nav,.tools,.tabs{display:flex;align-items:center;gap:12px}
+.flex,header{justify-content:space-between}
+header{height:62px;padding:0 24px;border-bottom:1px solid var(--line);background:#0d0f15}
+.brand{font:600 20px 'Segoe UI';letter-spacing:-.6px}
+.brand svg{margin-right:9px}
+.seal{border:1px solid #b66859;color:#f29880;font:13px SimSun;padding:2px;border-radius:3px;margin-left:8px}
+.crumb{color:var(--mut);font-size:13px}
+.crumb i{font-style:normal;color:#505667;margin:0 12px}
+.tools button,.ghost{padding:7px 12px;border-radius:7px;color:#bec5d5;border:1px solid #303541;font-size:13px}
+kbd{font:11px Consolas;color:#acb2c0;border:1px solid #383d48;border-radius:4px;padding:2px 4px}
+.avatar{width:31px;height:31px;border-radius:50%;background:linear-gradient(140deg,#647dac,#363050);display:grid;place-items:center;font-size:12px}
+.app{display:grid;grid-template-columns:66px minmax(0,1fr) 334px;min-height:calc(100vh - 62px)}
+nav{flex-direction:column;padding:22px 0 18px;border-right:1px solid var(--line);background:#0d0f15}
+nav button,.icon{width:38px;height:38px;border-radius:9px;color:var(--mut)}
+nav .on{background:#24293b;color:#b6c5ff}
+nav button:last-child{margin-top:auto}
+main{min-width:0;display:flex;flex-direction:column}
+aside{background:#101218;border-left:1px solid var(--line);padding:24px 22px}
+h1,h2,h3,p{margin:0}
+h1{font-size:22px;letter-spacing:.2px;font-weight:550}
+h2{font-size:16px;font-weight:550}
+small,.mut{font-size:12px;color:var(--mut)}
+.mono,time{font:12px Consolas,monospace;letter-spacing:.6px;color:var(--mut)}
+.top{padding:21px 26px 17px}
+.top h1{margin-top:5px}
+.tabs{background:#10131a;border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px}
+.tabs button{color:#989fae;padding:6px 13px;font-size:13px;border-radius:6px}
+.tabs .on{color:#fff;background:#292e39;box-shadow:0 2px 4px #0003}
+.stage{position:relative;overflow:hidden;isolation:isolate;min-height:430px;flex:1;background:radial-gradient(ellipse at 50% 48%,#182144 0,#0e1425 34%,#0a0d14 71%);border-block:1px solid var(--line)}
+.stage:before{content:'';position:absolute;inset:0;background:radial-gradient(#7787aa36 .8px,transparent 1px) 0 0/22px 22px;mask-image:linear-gradient(90deg,#000,transparent 52%,#000)}
+#orb-art,#orb-links{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
+#orb-links{z-index:-1}
+.layer{position:absolute;inset:0;transition:transform .5s var(--ease)}
+.pin{position:absolute;translate:-50% -50%;text-align:left;border:1px solid #353d51;background:linear-gradient(125deg,#1e2433ed,#10151fed);box-shadow:0 7px 26px #0004,inset 0 1px #ffffff08;border-radius:11px;padding:12px 15px;min-width:158px;backdrop-filter:blur(15px);transition:top .65s var(--ease),left .65s var(--ease),border .25s,box-shadow .25s,transform .25s}
+.pin:hover{transform:translateY(-3px);background:#202838}
+.pin.active{border-color:#92a7ff;box-shadow:0 0 0 3px #839fff14,0 0 35px #4966f72b;background:linear-gradient(130deg,#29345a,#151e34)}
+.pin b{display:block;font-weight:500;font-size:15px;margin-top:4px}
+.pin small{font-size:11px;color:#b4bcd0}
+.pip{display:inline-block;width:6px;height:6px;background:currentColor;border-radius:50%;margin-right:7px;vertical-align:2px;box-shadow:0 0 9px currentColor}
+.cyan{color:#66daca}
+.amber{color:#f1b976}
+.violet{color:#a7b7ff}
+.overlay{position:absolute;top:18px;left:24px;right:22px;pointer-events:none}
+.overlay button{pointer-events:auto}
+.overlay small{font-size:12px}
+.core{pointer-events:none;position:absolute;top:50%;left:50%;translate:-50% -50%;text-align:center;white-space:nowrap;text-shadow:0 2px 9px #000}
+.core b{display:block;font-size:17px;font-weight:550;margin-top:4px}
+.core small{font:10px Consolas;letter-spacing:2px;color:#a7baff}
+.bottom{position:absolute;bottom:15px;left:22px;right:22px}
+.bottom button{font-size:12px}
+.flow{stroke-dasharray:3 142;animation:line 4s linear infinite}
+@keyframes line{to{stroke-dashoffset:-145}
+}
+.lower{padding:18px 25px 22px}
+.record{display:grid;align-items:center;text-align:left;width:100%;grid-template-columns:66px 86px 1fr 14px;gap:8px;padding:11px 10px;border-bottom:1px solid #20242d;font-size:13px;color:#adb6c5}
+.record.active{background:#181f32;border-radius:7px;color:#e1e7ff}
+.record b{font-weight:500;color:#e6e8f0}
+.record span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lower .flex{margin-bottom:11px}
+.badge{font-size:12px;color:#efbe83;background:#3a2c20;border:1px solid #57402b;padding:2px 8px;border-radius:5px}
+.rule{margin-top:22px;padding-top:19px;border-top:1px solid var(--line)}
+.quote{padding:13px 14px;background:#191d27;border-left:2px solid #8499ee;border-radius:0 7px 7px 0;line-height:1.85;margin:12px 0;color:#d6dceb}
+aside h3{font-size:20px;margin:8px 0;font-weight:550}
+aside p{color:#abb4c5;line-height:1.85;font-size:14px}
+.link{color:var(--a);font-size:13px}
+.cta{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-radius:8px;background:linear-gradient(115deg,#c3d1ff,#98adfe);color:#111731;font-weight:600;width:100%;margin-top:16px;box-shadow:inset 0 1px 0 #fff6,0 3px 18px #6a80ff1c}
+.cta:hover{background:#c6d3ff;color:#101932}
+.ref{display:block;width:100%;text-align:left;padding:13px;background:#181b23;border-radius:9px;border:1px solid #2b303c;margin:12px 0}
+.ref small{display:block;margin-bottom:4px}
+:host(.focus) .app{grid-template-columns:66px minmax(0,1fr)}
+:host(.focus) aside{display:none}
+:host(.focus) .lower{display:none}
+:host(.focus) .stage{min-height:78vh}
+dialog{color:#ebedf6;background:#171b25f7;border:1px solid #394052;border-radius:16px;width:min(480px,94%);padding:21px;box-shadow:0 32px 100px #0009;backdrop-filter:blur(20px)}
+dialog::backdrop{background:#05081491;backdrop-filter:blur(5px)}
+dialog p{margin:14px 0;color:#bec6d5}
+dialog[open]{animation:appear .28s var(--ease)}
+@keyframes appear{from{opacity:0;transform:scale(.95) translateY(16px)}
+}
+.option{display:block;text-align:left;padding:13px;width:100%;border-radius:7px;border-top:1px solid #282e39}
+.option:hover{background:#293147}
+.stack{margin-top:15px}
+.pop{animation:appear .32s var(--ease)}
+#msg{margin-top:12px;font-size:13px}
+:host(.time) .core{opacity:0}
+.core{transition:opacity .25s}
+:host(.time) .stage{background:radial-gradient(ellipse at center,#121c31,#090d14)}
+.toast{position:fixed;bottom:20px;left:50%;translate:-50%;background:#252f41;color:white;padding:10px 20px;border-radius:10px;z-index:9}
+
+@media(max-width:1140px){.app{grid-template-columns:57px minmax(0,1fr) 288px}
+.pin{min-width:135px;padding:10px}
+.top{padding:18px}
+.pin b{font-size:14px}
+aside{padding:20px 17px}
+}
+@media(max-width:960px){.app,:host(.focus) .app{display:block}
+nav,.hide{display:none}
+.stage{height:490px}
+aside{border:0;border-top:1px solid var(--line)}
+.app main{display:contents}
+.app{display:flex;flex-direction:column}
+.lower{order:3}
+.stage{flex:none}
+}
+@media(max-width:620px){header{padding:0 15px;height:55px}
+.top{align-items:flex-start;flex-direction:column;gap:14px;padding:16px}
+h1{font-size:19px}
+.stage{height:468px}
+.pin{padding:8px 10px;min-width:126px}
+.pin small{font-size:10px}
+.pin b{font-size:13px}
+.core b{font-size:14px}
+.overlay,.bottom{left:12px;right:12px}
+.record{grid-template-columns:55px 1fr 14px}
+.record span{grid-column:2;grid-row:2}
+.record i{grid-column:3;grid-row:1}
+.lower{padding:17px}
+.tabs{width:100%}
+.tabs button{flex:1}
+.tools{gap:7px}
+.avatar{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}
+}
+
+
+:host{--accent:#69e8d5}
+
+:host{background:#090c12;--mut:#a0aabc;--line:#252b36}
+
+header,nav{background:#0c1017}
+aside{background:linear-gradient(160deg,#141925,#0e121a 65%)}
+
+.stage{background:radial-gradient(ellipse at 50% 48%,#17213b 0,#0e1523 41%,#0a0d14 75%)}
+
+.pin{min-width:175px;padding:14px 16px;border-radius:13px;background:linear-gradient(125deg,#1b2231f7,#10161ef7)}
+
+.pin.active{border-color:color-mix(in srgb,var(--accent) 70%,#202c44);background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 14%,#141c2d),#121c27);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 8%,transparent),0 0 35px color-mix(in srgb,var(--accent) 10%,transparent)}
+
+.pin.active small,.pin.active em{color:var(--accent)}
+.pin em{float:right;font:11px Consolas;color:#8996ad;margin-top:2px}
+.pin b{margin:7px 0 0;font-size:16px}
+.pin small{font-size:12px}
+
+.pin.wait{border-style:dashed}
+.pin.wait b{color:#eac189}
+
+#orb-code{color:var(--accent);font-size:11px;letter-spacing:1px}
+.core b{font-size:19px}
+.core{background:radial-gradient(#0d1524 16%,transparent 69%);padding:27px}
+
+.quote{border-color:var(--accent);font-size:15px}
+.record.active{background:color-mix(in srgb,var(--accent) 9%,#0d121e);color:#f2f6ff}
+.record.active time{color:var(--accent)}
+
+.record{padding:13px 10px}
+.record i{font-style:normal}
+.tag{font-size:11px;color:var(--accent);letter-spacing:1px}
+
+#orb-guide{font-size:12px;color:#b8c4d5;position:absolute;bottom:23px;left:50%;translate:-50%;white-space:nowrap;pointer-events:none}
+
+#orb-links{z-index:0}
+.pin,.core{z-index:1}
+.overlay,.bottom{z-index:2}
+
+.cta{background:linear-gradient(108deg,#d4e2ff,#a6bcff)}
+
+.ref{padding:15px;background:linear-gradient(130deg,#181e2b,#141923)}
+
+#orb-progress{position:absolute;bottom:0;left:0;height:2px;transition:width .65s var(--ease);background:var(--accent);box-shadow:0 0 15px var(--accent)}
+
+:host(.time) #orb-art{opacity:0}
+:host(.time) .pin{min-width:142px}
+:host(.time) .pin:after{content:attr(data-note);display:block;font-size:12px;color:#a6b6cd;margin-top:5px}
+
+#orb-art{transition:opacity .45s}
+:host(.time) #orb-guide{color:#d3ddef}
+.moving #orb-links{opacity:0}
+#orb-links{transition:opacity .3s}
+
+@media(max-width:1250px){.pin,:host(.time) .pin{min-width:142px;padding:10px 12px}
+.pin em{display:none}
+.pin b{font-size:14px}
+}
+
+@media(max-width:760px){#orb-guide{display:none}
+.pin,:host(.time) .pin{min-width:130px;padding:9px}
+.core b{font-size:15px}
+.pin small{font-size:11px}
+}
+
+@media(max-width:420px){.pin,:host(.time) .pin{min-width:118px;padding:8px}
+.pin b{font-size:13px}
+.pin small{font-size:10px}
+}
+
+
+#orb-art{pointer-events:auto;cursor:grab;touch-action:none}
+#orb-art:active{cursor:grabbing}
+:host(.time) #orb-art{pointer-events:none}
+.event{white-space:nowrap;padding:5px 8px;border-radius:6px;background:#1b202b;font:12px 'Segoe UI',sans-serif;color:#b3bdcc}
+.event:last-child{background:#133539;color:#a0f4e3}
+
+#orb-logbook{display:flex;gap:6px;overflow:auto;min-height:28px;scrollbar-width:thin;align-items:center;margin-top:9px}
+.runbar{padding:12px 24px;border-bottom:1px solid var(--line);background:#10141d}
+.runbar .flex{flex-wrap:wrap}
+
+#orb-live{padding:7px 13px;color:#08151b;border-radius:7px;background:linear-gradient(110deg,#8bead9,#9cb5ff);font-weight:600}
+
+button:disabled{opacity:.52;cursor:default}
+#orb-engine{letter-spacing:1px;font-size:11px}
+
+.stage{min-height:416px}
+.core{padding:14px}
+.core b{font-size:16px}
+.lower{padding-top:12px}
+.record{padding:8px}
+.runbar small{font-size:11px}
+
+@media(max-width:960px){.stage{height:430px}
+.runbar{padding:11px 14px}
+.core b{font-size:14px}
+#orb-engine{display:none}
+.runbar .flex{gap:7px}
+.runbar .tools{gap:8px}
+}
+
+
+:host{display:block;color-scheme:dark}
+
+.top,.flex{flex-wrap:wrap;gap:9px}
+
+select{border:1px solid #374159;background:#161d2d;color:#dae5ff;padding:8px;border-radius:7px;max-width:175px}
+
+#orb-list{max-height:155px;overflow:auto}
+
+#orb-detail,.quote,.ref,#orb-question,#orb-content{overflow-wrap:anywhere;white-space:pre-line}
+
+#orb-detail{max-height:290px;overflow:auto}
+
+.pin b,.record b,.record span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:100%}
+
+.pin{width:clamp(145px,20%,208px)}
+
+#orb-content button{text-align:left;padding:10px;background:#1c2536;border-radius:8px}
+
+#orb-state{max-width:100%}
+
+[hidden]{display:none!important}
+
+#orb-liveState{letter-spacing:0}
+
+#orb-guide{max-width:48%;overflow:hidden;text-overflow:ellipsis}
+
+@media(max-width:760px){.pin{width:35%}
+.top{padding:12px}
+.tools{gap:7px}
+h1{font-size:18px}
+.record{grid-template-columns:65px 1fr 15px}
+.record span{display:none}
+.core{padding:4px}
+.core b{font-size:13px}
+}
+
+@media print{:host{display:none}
+}
+
+</style>
+<header>
+<div class="tools">
+<div class="brand"><svg width="27" height="28" viewBox="0 0 28 28" fill="none" stroke="#acbfff" stroke-width="2.5"><path d="M14 2 26 8v12l-12 6L2 20V8zM2 8l12 6 12-6M14 14v12M8 5l12 6v6"/></svg>Guard<span class="seal">证</span></div>
+<div class="crumb hide"><i>/</i>中医肿瘤门诊<i>›</i>复诊工作台</div></div>
+<div class="tools"><button id="orb-cmd">快速操作　<kbd>Ctrl K</kbd></button><button id="orb-report">核查摘要 ↗</button>
+<div class="avatar">医</div></div></header>
+<div class="app"><nav></nav><main>
+<div class="flex top">
+<div>
+<div class="mono">ORBIT III　 /　 合成演示</div><h1>复诊 · 处方前核查</h1></div>
+<div class="tools"><button class="ghost" id="orb-edit">编辑病历 ↗</button><select id="orb-cases" aria-label="选择合成情景"></select></div>
+<div class="tabs"><button id="orb-graph" class="on">证据网络</button><button id="orb-time">时间轴</button></div></div>
+<div class="stage" id="orb-stage">
+<div class="layer" id="orb-layer"><svg id="orb-links"></svg><canvas id="orb-art"></canvas>
+<div class="core"><small id="orb-code">GUARD</small><b id="orb-center">待解析</b></div></div>
+<div class="flex overlay"><small><i class="pip cyan"></i><span id="orb-caption">待解析</span></small><small id="orb-engine"></small><button class="icon" id="orb-expand" title="切换专注模式">⛶</button></div>
+<div id="orb-guide"></div>
+<div id="orb-progress"></div>
+<div class="flex bottom"><button class="ghost" id="orb-play">▷ 轨迹回放</button><button class="ghost" id="orb-pause">Ⅱ　暂停动效</button></div></div>
+<div class="runbar">
+<div class="flex">
+<div class="tools"><button id="orb-live">▶ 实时核查</button><span id="orb-liveState" class="mono">未运行</span></div><button class="link" id="orb-trace">执行详情与出处 ↗</button></div>
+<div id="orb-logbook"><small>回放展示本轮工具调用顺序，已压缩等待。</small></div></div>
+<div class="lower">
+<div class="flex"><h2>就诊记录</h2><small class="hide">↑ ↓ 切换　 <kbd>Space</kbd> 快速预览</small></div>
+<div id="orb-list"></div></div></main>
+<aside>
+<div class="flex"><h2>处方前复核</h2><span id="orb-state" class="badge">待补问</span></div>
+<div class="rule" id="orb-detail"></div>
+<div class="rule"><small>下一步</small><h3 id="orb-next"></h3><p id="orb-question"></p><button class="cta" id="orb-ask"></button></div>
+<div class="rule"><small>医学资料　 /　 RAG</small><button class="ref" id="orb-ref"></button>
+<small>仅限合成演示 · 未命中不代表安全。粒子表示执行阶段，不代表置信度。规则待临床复核。</small></div></aside></div>
+<dialog id="orb-modal">
+<div class="flex"><h2 id="orb-heading"></h2><button class="icon" id="orb-close">✕</button></div>
+<div id="orb-content" class="stack"></div></dialog>

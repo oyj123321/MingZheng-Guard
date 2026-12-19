@@ -98,6 +98,15 @@ function render099(t,r){
  const search=put(tools,'button','查资料'),plan=put(tools,'button','27B 选工具')
  if(playback){search.disabled=plan.disabled=true;put(tools,'p','离线回放，在线工具已停用')}
  const output=put(tools,'div','')
+ current.planOrbit=()=>{
+   const has=id=>r.cards.some(c=>c.id===id||c.rule===id)
+   const task=r.cards.some(c=>c.urgent)||has('EM-001')?2:has('HDI-001')?0:
+     facts.some(f=>f.kind==='方案')?1:facts.some(f=>f.kind==='草药')||draft().length?3:-1
+   if(task<0)return '无适用主题 · 跳过'
+   if(plan.disabled)return
+   select.selectedIndex=task
+   return requestTool(true)
+ }
  async function requestTool(llm){
    const data={task:tasks[select.selectedIndex]}
    const conflicts=t.filter(x=>x.pending||x.conflicts.length)
@@ -105,7 +114,7 @@ function render099(t,r){
    select.disabled=plan.disabled=search.disabled=true
    output.textContent='执行中，基础核查保持有效…'
    try{
-     const res=await fetch(llm?'/api/next':'/api/evidence',{method:'POST',headers:{'Content-Type':'application/json','X-Guard':'assist'},body:JSON.stringify(data)})
+     const res=await fetch(llm?'/api/next':'/api/evidence',{method:'POST',headers:{'Content-Type':'application/json','X-Guard':'assist'},body:JSON.stringify(data),signal:AbortSignal.timeout(218000)})
      if(!res.ok)throw Error()
      const result=await res.json()
      if(context!==current)return
@@ -126,6 +135,7 @@ function render099(t,r){
      }
      history099.push({revision,data,result})
      log('工具 '+action+' · '+docs.query)
+     return action
    }catch{
      if(context===current){
        output.textContent='工具未完成，保留基础核查，请人工复核。'

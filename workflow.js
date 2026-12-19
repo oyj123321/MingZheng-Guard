@@ -64,6 +64,7 @@ function check(reason='事实或资料更新'){
    rules:book.version,sha256:book.sha256,answers:{...answers},draft:rx,
    facts:facts.map(f=>[f.id,f.state,f.model||'',!!f.edited]),trace:[...extraction,...result.trace]}
  runs.push(round)
+ orbit.sync(result,round)
  if(runs.length>100)runs.shift()
  $('runCount').textContent='第 '+revision+' 次核查 · '+round.trace.length+' 步'
  $('round').replaceChildren()

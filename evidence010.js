@@ -21,6 +21,7 @@ function evidenceSearch010(host,current,timeline){
  const out=put(pane,'div','')
  out.setAttribute('aria-live','polite')
  q.oninput=()=>out.replaceChildren()
+ current.searchOrbit=()=>!find.disabled&&q.value.trim()?run(false):undefined
  async function run(generate){
    const query=q.value.trim()
    if(!query){out.textContent='请填写药名或问题';return}
@@ -65,6 +66,7 @@ function evidenceSearch010(host,current,timeline){
          history099.push({revision,key:doc.key,query,review:select.value})
        }
      })
+     return d.items.length
    }catch{
      if(context===current){
        history099.push({revision,data,error:'未完成'})

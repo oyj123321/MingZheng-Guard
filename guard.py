@@ -71,7 +71,7 @@ def home():
     agent='\n'.join((ROOT/n).read_text(encoding='utf-8-sig') for n in ['agent.js','router.js','verification.js','patient.js','review099.js','evidence010.js'])
     workflow='\n'.join((ROOT/n).read_text(encoding='utf-8-sig') for n in ['network.js','workflow.js','clinic.js'])
     css = (ROOT/'desk.html').read_text(encoding='utf8').split('<style>')[1].split('</style>')[0]
-    return (ROOT/'visit.html').read_text(encoding='utf-8-sig').replace('__STYLE__',css).replace('__ENGINE__',agent).replace('__WORKFLOW__',workflow).replace('__CONFIG__',config), {'Cache-Control':'no-store'}
+    return (ROOT/'visit.html').read_text(encoding='utf-8-sig').replace('__ORBIT__',(ROOT/'orbit.html').read_text(encoding='utf8')).replace('__ORBIT_JS__',(ROOT/'orbit.js').read_text(encoding='utf8')).replace('__STYLE__',css).replace('__ENGINE__',agent).replace('__WORKFLOW__',workflow).replace('__CONFIG__',config), {'Cache-Control':'no-store'}
 
 
 @app.get('/demo')

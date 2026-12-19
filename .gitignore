@@ -4,5 +4,6 @@ __pycache__/
 *.log
 Guard-Demo.html
 preview.png
+orbit-preview.png
 sample.pdf
 comparison-local.json
