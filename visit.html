@@ -26,9 +26,9 @@
 #lineage small{overflow-wrap:anywhere}#lineage h3{margin-top:12px}
 .rag010{padding:12px;margin:12px 0;border:1px solid #a7cfc5;background:#f2fbf8;border-radius:12px;overflow-wrap:anywhere}.rag010 summary{color:#12675d;font-weight:700;cursor:pointer}.rag010 input,.rag010 select{width:100%;padding:10px;margin:10px 0;font:inherit}.rag010 button{margin:6px 6px 2px 0}.rag010 mark{background:#ffefb5}.rag010 p{line-height:1.6}.rag010 a{color:#17599a}</style>
 <div id="orbit"></div><template id="orbitTemplate">__ORBIT__</template>
-<header><button onclick="document.getElementById('orbit').scrollIntoView()">↑ Orbit III</button><strong>明证 Guard</strong><span>v0.10.5　 /　 中医肿瘤门诊</span><div class="spacer"></div><button id="openKB">医学知识库</button><a href="/demo">固定病例演示</a>　<a href="/bench">评测报告</a>　<a href="/lab">模型实验室</a></header>
+<header><button onclick="document.getElementById('orbit').scrollIntoView()">↑ Orbit III</button><strong>明证 Guard</strong><span>v0.11.0　 /　 中医肿瘤门诊</span><div class="spacer"></div><button id="openKB">医学知识库</button><a href="/demo">固定病例演示</a>　<a href="/bench">评测报告</a>　<a href="/lab">模型实验室</a></header>
 <main>
-<div class="bar"><div><h1>复诊 · 处方前核查</h1><small>从就诊记录提取事实，核对来源与实际用药，生成待复核清单。</small></div><button id="preview" class="primary">预览核查单 ↗</button></div>
+<div class="bar"><div><h1>复诊 · 处方前核查</h1><small>从就诊记录提取事实，核对来源与实际用药，生成待复核清单。</small></div><button id="atlasOpen" class="atlasEntry">规则网络 ↗</button><button id="preview" class="primary">预览核查单 ↗</button></div>
 <div class="line" id="top"><select id="sample" aria-label="载入情景"><option>01　合用线索</option><option>02　停用日期未知</option><option>03　跨次矛盾</option><option>04　支架急症</option><option>05　英文复诊</option><option>06　跨次用药区间</option><option>07　方案待确认</option><option>空白 · 自拟病例</option></select><button id="reset">重新载入</button><small>切换将重置编辑</small><div class="spacer"></div><span class="badge" id="mode">快速核查</span><button id="openCompare">同病例 AI 对照</button><button id="tour" class="primary">60 秒演示</button></div>
 <div id="guide" hidden><div class="line"><b id="cue"></b><div class="chips"><button id="next">下一步</button><button id="stop">结束引导</button></div></div></div>
 <div id="banner" class="alert" hidden></div>
@@ -54,6 +54,16 @@
 <dialog id="report"><div class="bar"><button onclick="this.closest('dialog').close()">返回</button><button id="print" class="primary">打印 / 保存 PDF</button></div><div id="content"></div></dialog>
 <div id="paper" hidden><div id="sheet"></div></div>
 <dialog id="library"><div class="bar"><h2>医学知识库 · 演示草案</h2><button onclick="this.closest('dialog').close()">关闭</button></div><details class="rag010" ontoggle="inventory010(this)"><summary>原始资料 · 制剂与版本</summary><div id="sourceList010"></div></details><input id="search"  placeholder="查标准名、别名、编号或来源"><select id="type"></select><div id="catalog"></div></dialog>
+<dialog id="atlas" aria-label="全局规则网络">
+<div class="atHead"><strong>Guard　<span> /　知识与规则网络</span></strong><span id="atCounts"></span><button id="atClose">关闭 ×</button></div>
+<div class="atTools"><button id="atAll">全局关系</button><button id="atCase">本次核查</button><button id="atHits">标签查证</button>
+<input id="atSearch" placeholder="搜索药名、机制或规则 ID" aria-label="搜索规则网络"><button id="atFit">复位</button><button id="atReplay">轨迹回放</button><button id="atRun">实时核查</button></div>
+<div class="atGrid"><div id="atStage"><canvas id="atGL"></canvas><canvas id="atLabels" aria-label="拖动旋转，滚轮缩放，点击节点"></canvas>
+<div id="atLegend">● 评估　 <span>● 标签查证</span>　 <i>● 机制</i>　 <span style="color:#ffca87">● 本次证据</span>　<span style="color:#ffafca">● 执行</span></div>
+<div id="atStatus" role="status"></div></div>
+<div id="atPanel"><div id="atInfo"></div><div id="atRelated"></div></div></div>
+<div class="atFoot"><span id="atCaution">只查合成病例 · 机制不推导禁忌 · 未收录不等于安全</span><select id="atOmit" aria-label="模拟移除证据"></select><button id="atCompare">模拟移除</button></div>
+</dialog>
 <dialog id="map"><div class="bar"><h2>证据网络</h2><button onclick="this.closest('dialog').close()">关闭</button></div>
 <div class="chips"><select id="filter"></select><select id="day"></select></div>
 <small>由左向右阅读 · 就诊 → 事实 → 规则或概念 → 依据或标准组成。红线为否认，金色虚线为缺项，其余虚线为待核线索或标准组成。筛选只改变显示范围。</small>
@@ -83,6 +93,7 @@ opts($('kind'),['药物','草药','方案','操作','症状','疾病','检验','
 function log(msg){events.push(new Date().toLocaleTimeString()+'　'+msg);$('trail').textContent=events.join('\n')}
 function invalidate(){decisions={};review='';$('why').value='';$('status').textContent='未记录本版处理意见'}
 function clear(){
+ atlas.reset()
  orbit.reset()
  owners099={}; visual099=null; history099=[]
  $('assess099').replaceChildren();$('detail099').replaceChildren()
@@ -213,7 +224,7 @@ $('save').onclick=()=>{
 }
 function sheet(){
  const out=$('sheet');out.replaceChildren()
- put(out,'h2','明证 Guard　 /　 处方前核查单 · v0.10.5')
+ put(out,'h2','明证 Guard　 /　 处方前核查单 · v0.11.0')
  put(out,'small','仅限合成演示 · 不用于诊疗 · 规则 '+book.version+' / 条件 '+book.policy.version+' · 第 '+revision+' 次核查 · '+modelStatus)
  for(const [title,value] of [
  ['本轮循证资料',history099.filter(x=>x.revision===revision&&x.result?.snapshot).map(x=>x.data.query+' · '+x.result.status+' '+x.result.items.map(d=>d.title+' '+d.version+' '+d.section+' '+d.review).join(' / ')).join('\n')||'未检索或已更新病例'],
@@ -226,6 +237,7 @@ function sheet(){
  ['提醒与待办',alerts.map(a=>a.id+'　'+a.title+'　'+a.msg).join('\n')],
  ['逐项处置',alerts.map(a=>a.id+'　'+(decisions[a.id]||'尚未记录')).join('\n')],
  ['证据待核',context.review.issues.map(i=>i.id+' '+i.reason).join('\n')||'未发现结构异常，未作医学验证'],
+ ['公开标签查证 · 未审核，不判定实际合用',runs.at(-1)?.lookup.map(h=>h.id+' '+h.label+' · '+h.status+' · §'+h.section+' '+h.prompts.join(' ')).join('\n')||'未匹配，不能推定安全'],
  ['核验队列',context.review.queue.map(t=>t.text).join('\n')||'无自动任务'],
  ['条件核查',context.notes.join('\n')||'无额外线索'],['补问记录',answersText()],['本次复核',review||'尚未记录'],
  ['范围与来源',book.rules.filter(r=>r.url).map(r=>r.id+' · '+r.source).join(' / ')+'。规则草案，未命中不代表安全，转交仅模拟。']]){
@@ -233,11 +245,12 @@ function sheet(){
  $('content').textContent=out.textContent
 }
 $('export').onclick=()=>{
- const json=JSON.stringify({version:'0.10.5',history099,visual099,decisions,context,records,facts,edges,alerts,answers,runs,rulebook:book,draft:draft(),review,events,modelStatus},null,2)
+ const json=JSON.stringify({version:'0.11.0',history099,visual099,decisions,context,records,facts,edges,alerts,answers,runs,rulebook:book,draft:draft(),review,events,modelStatus},null,2)
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download='guard-synthetic.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 $('preview').onclick=()=>{sheet();const copy=$('sheet').cloneNode(true);copy.removeAttribute('id');$('content').replaceChildren(copy);$('report').showModal()}
 $('print').onclick=()=>{$('report').close();window.print()}
 __ORBIT_JS__
-load()
+Promise.resolve(load()).then(()=>{if(location.hash==='#ontology')atlas.open()})
+window.addEventListener('hashchange',()=>{if(location.hash==='#ontology')atlas.open()})
 </script></html>

@@ -252,3 +252,7 @@ python -m gunicorn -w 1 --threads 5 --timeout 240 -b 127.0.0.1:5192 guard:app
 - HDI-001 仅覆盖伊立替康与圣约翰草。[药代研究](https://pubmed.ncbi.nlm.nih.gov/12189228/) 和 [MSK](https://www.mskcc.org/cancer-care/integrative-medicine/herbs/st-john-wort)
 - RF-001 仅演示年龄至少 60 岁、新发糖尿病伴体重下降。[NICE NG12](https://www.nice.org.uk/guidance/ng12/chapter/recommendations-organised-by-site-of-cancer#pancreatic-cancer)
 - EM-001 仅演示胆道支架在位伴发热或黄疸，未覆盖全部急症。[Northern Care Alliance NHS](https://www.northerncarealliance.nhs.uk/patient-information/patient-leaflets/gastroenterology-post-ercp-biliary-stents)
+
+## v0.11.0 规则网络
+
+见 [来源、使用说明与验收](ONTOLOGY.md)。工作台入口为 /#ontology。标签查证与临床警报独立，限合成病例演示。

@@ -254,6 +254,7 @@ function assessmentView(){
      link.href=url;link.target='_blank';link.rel='noopener'
    }
    put(right,'small','仅供人工复核 · 未命中不代表安全')
+   if(id==='A3')item(right,'公开标签查证 · '+round.lookup.length+' 条','未审核，独立于规则结论',()=>atlas.open('hits'))
    wire(flow,left,mid,right)
    pane.scrollTop=0
    const footer=put(pane,'div','','flex')
@@ -319,10 +320,12 @@ function pick(n,peek=false){
  if(peek&&(innerWidth<=960||host.classList.contains('focus')))put(modal(r.id+' · 就诊原文'),'p',r.text,'quote')
 }
 function setPhase(id,label,code){
+ atlas.phase(id,label,code)
  stageId=id;text('center',label);text('code',code)
  if(paused){rgb=styles[id][3].slice();paint()}
 }
 function logStep(id,label,detail=''){
+ atlas.step(label,detail)
  sequence.push({id,label,detail})
  const b=put($('logbook'),'button',label+' '+detail,'event')
  b.onclick=details
@@ -331,6 +334,7 @@ function logStep(id,label,detail=''){
 function stopReplay(){clearTimeout(timer);text('play','▷ 轨迹回放')}
 function reset(){
  assessment.reset()
+ text('atlas','规则网络 ↗')
  $('ref').disabled=!!playback
  ++runId;busy=extracting=false;stopReplay();index=0;sequence=[];lastResult=null
  if($('modal').open)$('modal').close()
@@ -355,12 +359,14 @@ function start(model){
 }
 function finish(){
  extracting=false
+ atlas.ready()
  if(!ready){setPhase('error','解析失败','ERROR');text('liveState',field('state').textContent);return}
  $('live').disabled=!!playback;$('play').disabled=false
 }
 function sync(result,round){
  stopReplay();++runId;busy=false;lastResult=result
  assessment.sync(result,round)
+ text('atlas','规则网络'+(round.lookup.length?' · '+round.lookup.length+' 条查证':'')+' ↗')
  $('cases').selectedIndex=field('sample').selectedIndex
  $('report').disabled=$('trace').disabled=false
  $('live').disabled=!!playback||extracting;$('play').disabled=extracting
@@ -401,7 +407,7 @@ async function live(){
  const id=++runId,current=context
  busy=true;$('live').disabled=$('play').disabled=true
  let partial=!modelStatus.includes('模型候选')
- logStep('extract',modelStatus,duration(begin))
+ $('liveState').textContent=modelStatus+' · '+duration(begin)
  try{
    for(const [stage,label,fn,width] of [['plan','Agent 选工具',current.planOrbit,50],['retrieve','动态检索',current.searchOrbit,78]]){
      const t=performance.now()
@@ -410,6 +416,13 @@ async function live(){
      try{value=await fn?.()}catch{}
      if(id!==runId||current!==context)return
      if(value==null)partial=true
+     const event={id:stage==='plan'?'AGENT':'RAG',tool:label,status:value==null?'未完成':'完成',refs:[],
+       output:value==null?'转人工核验':String(value),ms:Math.round(performance.now()-t)}
+     const latest=runs.at(-1)
+     latest.trace.push(event)
+     field('runCount').textContent='第 '+revision+' 次核查 · '+latest.trace.length+' 步'
+     atlas.sync(latest)
+     if(field('round').selectedIndex===0)showTrace()
      logStep(stage,label,(value==null?'未完成':typeof value==='number'?value+' 条':value)+' · '+duration(t))
      if(stage==='retrieve'&&value!=null)text('ref','检索原文 · '+value+' 条 ↗')
    }
@@ -418,7 +431,7 @@ async function live(){
    text('liveState',(partial?'部分完成 · 请人工复核':'执行完成')+' · '+duration(begin))
    $('progress').style.width='100%'
  }finally{
-   if(id===runId){busy=false;$('live').disabled=$('play').disabled=false}
+   if(id===runId){busy=false;$('live').disabled=$('play').disabled=false;atlas.ready()}
  }
 }
 $('cases').replaceChildren(...Array.from(field('sample').options,o=>o.cloneNode(true)))
@@ -441,6 +454,7 @@ $('play').onclick=()=>{
 $('desk').onclick=()=>field('workspace').scrollIntoView()
 $('edit').onclick=()=>jump('input')
 $('trace').onclick=details;$('ref').onclick=reference;$('report').onclick=report
+$('atlas').onclick=()=>atlas.open()
 $('graph').onclick=()=>layout(0);$('time').onclick=()=>layout(1)
 $('close').onclick=()=>$('modal').close()
 $('pause').onclick=()=>{paused=!paused;text('pause',paused?'▷ 恢复动效':'Ⅱ 暂停动效');link()}
@@ -465,5 +479,5 @@ document.addEventListener('keydown',e=>{
  else pick((index+(e.key==='ArrowUp'?-1:1)+records.length)%records.length)
 })
 layout(0)
-return {reset,start,finish,sync}
+return {reset,start,finish,sync,live,available:()=>ready&&!busy&&!extracting&&!playback}
 })()

@@ -8,6 +8,7 @@ from pilot import digest
 
 from knowledge import patterns
 from library010 import NAMES
+from public_book import DATA as PUBLIC
 
 TERMS = list(patterns()) + [
     ('药物','伊立替康',r'(?i:(?<![a-z0-9])CPT[- ]?11(?![a-z0-9]))'),
@@ -19,9 +20,22 @@ TERMS = list(patterns()) + [
     ('检验','',r'(?:血小板|PLT|WBC|HGB|ALT|AST|INR|肌酐|白细胞|血红蛋白|总胆红素)\s*[:：=]?\s*\d+(?:\.\d+)?(?:\s*(?:[×x*]\s*10[\^⁰¹²³⁴⁵⁶⁷⁸⁹\d]+/L|[μµa-z]+/[a-z]+))?'),
     ('年龄','',r'\d{1,3}\s*岁')
 ]
+# Keep one fact span for 'leucovorin calcium' and its shorter English label spelling.
+_extra={'人参':r'(?<![a-z])ginseng(?![a-z])',
+        '亚叶酸钙':r'(?<![a-z])leucovorin(?![a-z])'}
+TERMS=[(kind,name,pattern+'|'+_extra[name] if name in _extra else pattern)
+       for kind,name,pattern in TERMS]
 _known={name for _,name,_ in TERMS}
 TERMS.extend(('药物',zh,re.escape(zh)+'|(?<![a-z])'+en+'(?![a-z])')
              for en,zh in NAMES.items() if zh not in _known)
+
+# Bilingual names from the label allowlist. Exclude substrings with a different identity.
+for en, zh in PUBLIC['names'].items():
+    if zh in _known or en in NAMES:
+        continue
+    kind = '草药' if en in ('ginkgo','garlic','echinacea','goldenseal','ginseng') else '药物'
+    prefix = {'肝素':r'(?<!依诺)(?<!低分子)','奥美拉唑':'(?<!埃索)'}.get(zh,'')
+    TERMS.append((kind,zh,prefix+re.escape(zh)+r'|(?<![a-z])'+re.escape(en)+r'(?![a-z])'))
 
 STATES = ('当前','否认','既往','计划','未知')
 KINDS = {x[0] for x in TERMS}

@@ -3,6 +3,7 @@ import re
 from pathlib import Path
 from flask import Flask, jsonify, abort, request
 from orbit_ui import themed
+from public_book import DATA as PUBLIC, passage
 from cases import NOTES, fingerprint
 
 app=Flask(__name__,static_folder=None)
@@ -66,13 +67,21 @@ def home():
     from policy import load
     try:
         config=payload()
-        config=json.dumps(dict(json.loads(config),knowledge=DATA,policy=load({r["id"] for r in DATA["references"]})),ensure_ascii=False).replace('<',r'\u003c')
+        config=json.dumps(dict(json.loads(config),knowledge=DATA,publicRules=dict(PUBLIC,entities=DATA['entities']),policy=load({r["id"] for r in DATA["references"]})),ensure_ascii=False).replace('<',r'\u003c')
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
         return '核查规则加载失败，无法执行，请转人工核查。',503
-    agent='\n'.join((ROOT/n).read_text(encoding='utf-8-sig') for n in ['agent.js','router.js','verification.js','patient.js','review099.js','evidence010.js'])
-    workflow='\n'.join((ROOT/n).read_text(encoding='utf-8-sig') for n in ['network.js','workflow.js','clinic.js'])
-    css = (ROOT/'desk.html').read_text(encoding='utf8').split('<style>')[1].split('</style>')[0]
+    agent='\n'.join((ROOT/n).read_text(encoding='utf-8-sig') for n in ['ontology.js','agent.js','router.js','verification.js','patient.js','review099.js','evidence010.js'])
+    workflow='\n'.join((ROOT/n).read_text(encoding='utf-8-sig') for n in ['atlas.js','network.js','workflow.js','clinic.js'])
+    css = (ROOT/'desk.html').read_text(encoding='utf8').split('<style>')[1].split('</style>')[0] + (ROOT/'atlas.css').read_text(encoding='utf8')
     return themed((ROOT/'visit.html').read_text(encoding='utf-8-sig'), 'visit').replace('__ORBIT__',(ROOT/'orbit.html').read_text(encoding='utf8')).replace('__ORBIT_JS__',(ROOT/'orbit.js').read_text(encoding='utf8')).replace('__STYLE__',css).replace('__ENGINE__',agent).replace('__WORKFLOW__',workflow).replace('__CONFIG__',config), {'Cache-Control':'no-store'}
+
+
+@app.get('/api/atlas/label/<int:index>')
+def label_passage(index):
+    try:
+        return jsonify(passage(index))
+    except (LookupError, OSError, ValueError, TypeError):
+        abort(404)
 
 
 @app.get('/demo')

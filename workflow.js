@@ -63,7 +63,11 @@ function check(reason='事实或资料更新'){
  const round={owners:{...owners099},assessments:context.assessments,affected:context.patient.affected,reviewPlan,policy:book.policy.sha256,catalog:kb.sha256,revision:++revision,time:new Date().toISOString(),reason,
    rules:book.version,sha256:book.sha256,answers:{...answers},draft:rx,
    facts:facts.map(f=>[f.id,f.state,f.model||'',!!f.edited]),trace:[...extraction,...result.trace]}
+ round.lookup=publicChecks(book.publicRules,facts,rx,timeline)
+ round.lookupVersion=book.publicRules.sha
+ round.trace.push({tool:'标签查证',id:'SPL',status:'完成',output:round.lookup.length+' 条资料线索，非临床判定',refs:round.lookup.flatMap(h=>h.refs)})
  runs.push(round)
+ atlas.sync(round)
  orbit.sync(result,round)
  if(runs.length>100)runs.shift()
  $('runCount').textContent='第 '+revision+' 次核查 · '+round.trace.length+' 步'
