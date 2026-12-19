@@ -1,33 +1,115 @@
 {
-  "version": "0.5.0",
+  "version": "0.13.3",
   "rules": [
     {
-      "id": "EM-001", "tool": "emergency", "review": "待专业复核",
-      "left": ["胆道支架"], "right": ["发热","黄疸"],
+      "id": "EM-001",
+      "tool": "emergency",
+      "review": "待专业复核",
+      "left": [
+        "胆道支架"
+      ],
+      "right": [
+        "发热",
+        "黄疸"
+      ],
       "question": "胆道支架是否仍在位？",
       "follow": "目前是否有发热或黄疸？",
-      "title": "急症优先", "message": "支架与发热或黄疸均有当前线索，请医师立即评估急诊需求。",
+      "title": "急症优先",
+      "message": "支架与发热或黄疸均有当前线索，请医师立即评估急诊需求。",
       "source": "NHS Northern Care Alliance · 胆道支架术后警讯",
-      "url": "https://www.northerncarealliance.nhs.uk/patient-information/patient-leaflets/gastroenterology-post-ercp-biliary-stents"
+      "url": "https://www.northerncarealliance.nhs.uk/patient-information/patient-leaflets/gastroenterology-post-ercp-biliary-stents",
+      "governance": {
+        "key": "STENT-LEGACY",
+        "version": "0.13.3",
+        "scope": "PDAC 合成复诊 · 各阶段资料核对",
+        "evidence": "UNRATED",
+        "severity": "L1",
+        "section": "NHS · 支架术后患者资料",
+        "action": "提示人工急症核验",
+        "exclusions": "排除、家属、条件假设、历史已解不作当前依据",
+        "missing": "补问或人工核对",
+        "status": "待复核",
+        "blocking": false
+      }
     },
     {
-      "id": "HDI-001", "tool": "interaction", "review": "待专业复核",
-      "left": ["伊立替康"], "right": ["圣约翰草"], "clues": ["FOLFIRINOX"],
+      "id": "HDI-001",
+      "tool": "interaction",
+      "review": "待专业复核",
+      "left": [
+        "伊立替康"
+      ],
+      "right": [
+        "圣约翰草"
+      ],
+      "clues": [
+        "FOLFIRINOX"
+      ],
       "question": "患者是否实际使用圣约翰草（贯叶连翘）？",
       "follow": "是否正在使用伊立替康？请核对实际给药记录。",
-      "title": "潜在合用 · 优先复核", "message": "核实实际合用时间与末次停用日期，交专业人员复核。",
+      "title": "潜在合用 · 优先复核",
+      "message": "核实实际合用时间与末次停用日期，交专业人员复核。",
       "source": "MSK · St. John’s Wort / PMID 12189228",
-      "url": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/st-john-wort"
+      "url": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/st-john-wort",
+      "governance": {
+        "key": "HDI-001",
+        "version": "0.13.3",
+        "scope": "PDAC 合成复诊 · 各阶段资料核对",
+        "evidence": "E2",
+        "severity": "L2",
+        "section": "PMID 12189228 · 人体研究",
+        "action": "核实合用记录",
+        "exclusions": "排除、家属、条件假设、历史已解不作当前依据",
+        "missing": "补问或人工核对",
+        "status": "待复核",
+        "blocking": false
+      }
     },
     {
-      "id": "D1", "tool": "draft", "review": "资料检查",
-      "unknown": ["未知","不详","未注明"], "question": "拟方组成能否补齐？",
-      "source": "本地清单完整性检查，不判定配伍"
+      "id": "D1",
+      "tool": "draft",
+      "review": "资料检查",
+      "unknown": [
+        "未知",
+        "不详",
+        "未注明"
+      ],
+      "question": "拟方组成能否补齐？",
+      "source": "本地清单完整性检查，不判定配伍",
+      "governance": {
+        "key": "RX-LIST",
+        "version": "0.13.3",
+        "scope": "PDAC 合成复诊 · 各阶段资料核对",
+        "evidence": "LOCAL",
+        "severity": "L3",
+        "section": "拟方完整性",
+        "action": "补齐组成",
+        "exclusions": "排除、家属、条件假设、历史已解不作当前依据",
+        "missing": "补问或人工核对",
+        "status": "待复核",
+        "blocking": false
+      }
     },
     {
-      "id": "L1", "tool": "lab", "review": "资料检查",
-      "kind": "检验", "question": "本次是否有近期检验报告可供核对？",
-      "source": "本地资料清点，不解释指标或时效"
+      "id": "L1",
+      "tool": "lab",
+      "review": "资料检查",
+      "kind": "检验",
+      "question": "本次是否有近期检验报告可供核对？",
+      "source": "本地资料清点，不解释指标或时效",
+      "governance": {
+        "key": "LAB-LIST",
+        "version": "0.13.3",
+        "scope": "PDAC 合成复诊 · 各阶段资料核对",
+        "evidence": "LOCAL",
+        "severity": "L3",
+        "section": "报告完整性",
+        "action": "核对原报告",
+        "exclusions": "排除、家属、条件假设、历史已解不作当前依据",
+        "missing": "补问或人工核对",
+        "status": "待复核",
+        "blocking": false
+      }
     }
   ]
 }

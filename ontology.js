@@ -17,7 +17,7 @@ function publicChecks(data, facts, rx, timeline){
  }
  for(const f of facts){
    const t=timeline.find(x=>x.id===f.id)
-   if(f.state==='排除'||f.ownerConfirmed==='家属'||(t&&t.confirmed&&t.owner==='家属'))continue
+   if(!(!['排除','条件假设','历史已解'].includes(f.state)&&f.subject!=='家属'&&f.ownerConfirmed!=='家属')||(t&&t.confirmed&&t.owner==='家属'))continue
    const uncertain=t&&(t.pending||t.conflicts.length)||(!f.edited&&(f.source==='模型'||f.model&&f.model!==f.state))
    add(f.name,{id:f.id,state:f.state,uncertain:!!uncertain})
  }
@@ -33,7 +33,7 @@ function publicChecks(data, facts, rx, timeline){
    const prompts=[]
    // Limited contextual checklist adapted from the HL7 PDDI-CDS informational example.
    if(a==='warfarin'&&['ibuprofen','naproxen'].includes(b)){
-     const ages=facts.filter(f=>f.kind==='年龄'&&f.state!=='排除'&&f.ownerConfirmed!=='家属')
+     const ages=facts.filter(f=>f.kind==='年龄'&&!['排除','条件假设','历史已解'].includes(f.state)&&f.subject!=='家属'&&f.ownerConfirmed!=='家属')
      const older=ages.some(f=>parseInt(f.raw,10)>65)
      const additional=['omeprazole','esomeprazole','dexamethasone'].filter(x=>inputs.has(x))
      prompts.push('核实实际合用、给药途径、剂量与是否重复使用 NSAID。',
@@ -146,12 +146,25 @@ function buildAtlas(book,hits,graph,round){
      if(know.entities.some(e=>e[0]===n.id))edge(item,concept(n.label),'词表对应',true)
    }
    for(const l of graph.links)edge('case:'+l.from,'case:'+l.to,l.role,true)
+   for(const c of round.computed||[]){
+     const dest=['时间轴','影像原句'].includes(c.group)?'A1':c.group==='用药暴露'?'A3':'A4'
+     edge('case:'+c.id,dest,'计算与原文 · 仅供核对',true)
+     if(c.pending)edge('case:'+c.id,'A5','待核',true)
+   }
+   for(const t of round.trace){
+     if(t.id==='OBS-BLEED'&&nodes.has('case:'+t.id))edge('case:'+t.id,'A2','线索提示',true)
+   }
+   for(const [i,doc] of (round.retrieved||[]).entries()){
+     const rid=node('rag:'+i,doc.title,'检索原文','文献',{info:doc.query+' · '+doc.section+' · 只作参考',url:doc.url})
+     edge(rid,'A3','检索候选 · 不参与判断',true)
+   }
    let previous
    for(const [i,t] of (round&&round.trace||[]).entries()){
      const step=node('step:'+i,t.id+' · '+t.status,'执行记录','执行',
        {info:[t.tool,t.output,t.ms!=null?t.ms+' ms':'',t.refs.join(' / ')].filter(Boolean).join(' · '),active:true})
      if(previous)edge(previous,step,'记录顺序 · 非因果',true)
      previous=step
+     if(t.id==='OBS-BLEED')edge(step,'A2','线索核对',true)
      if(nodes.has(t.id))edge(step,t.id,'对应规则',true)
      if(t.id==='ASK')edge(step,'A5','补问汇总',true)
      if(t.id==='SPL')for(const h of hits)edge(step,h.id,'标签查证',true)

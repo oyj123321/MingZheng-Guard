@@ -1,7 +1,9 @@
 // Project a clustered 3D graph into a WebGL point/line layer with a readable text overlay.
 function createAtlasRenderer(onSelect){
  const surface=$('atGL'),overlay=$('atLabels'),ctx=overlay.getContext('2d')
- let gl,program,buffer,w,h,dpr,zoom=1,angle=-.16,tilt=.15,drag,selection,hover,activeOnly=false
+ const home=.76
+ let dx=0,dy=0
+ let gl,program,buffer,w,h,dpr,zoom=home,angle=-.16,tilt=.15,drag,selection,hover,activeOnly=false
  let points=[],links=[],frame=0,playing=false
  const palette=['#95b7ff','#70e5d5','#c594ff','#87beff','#8dd6fc','#b2aaff','#f3a7d8','#93e3ce','#95aff9','#fab988']
  function init(){
@@ -27,16 +29,41 @@ function createAtlasRenderer(onSelect){
  init()
  surface.onwebglcontextlost=e=>{e.preventDefault();gl=null;paint()}
  surface.onwebglcontextrestored=()=>{init();resize()}
+ // Decorative dust lives on a separate, non-interactive layer, outside the data model.
+ function sky(){
+   const c=$('atSky'),g=c.getContext('2d')
+   c.width=w*dpr;c.height=h*dpr
+   g.setTransform(dpr,0,0,dpr,w*dpr/2,h*dpr/2)
+   let seed=8428
+   const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+   for(let i=0;i<w*h/480;i++){
+     g.fillStyle='rgba(165,200,255,'+(.06+rand()*.36)+')'
+     const r=.45+rand()*.95
+     g.fillRect((rand()-.5)*w,(rand()-.5)*h,r,r)
+   }
+   const size=Math.min(w*.41,h*.59)
+   g.rotate(-.31)
+   g.scale(1,.53)
+   g.globalCompositeOperation='lighter'
+   for(let i=0;i<24500;i++){
+     const t=rand(),a=t*4.7+(i%3)*2.094+(rand()+rand()-1)*.85
+     const r=size*t,noise=()=>size*(rand()+rand()-1)*.17
+     g.fillStyle='rgba(114,153,244,'+(.03+rand()*.27*(1-t))+')'
+     g.fillRect(Math.cos(a)*r+noise(),Math.sin(a)*r+noise(),1.4,1.6)
+   }
+ }
  function resize(){
    if(!$('atlas').open)return
    w=overlay.clientWidth;h=overlay.clientHeight;dpr=Math.min(2,devicePixelRatio)
    for(const c of [surface,overlay]){c.width=w*dpr;c.height=h*dpr}
+   sky()
    ctx.setTransform(dpr,0,0,dpr,0,0)
    if(gl)gl.viewport(0,0,surface.width,surface.height)
    paint()
  }
  new ResizeObserver(resize).observe(overlay)
  function load(model,only,selected){
+   if(activeOnly!==only){zoom=only?1:home;dx=dy=0;angle=-.16;tilt=.15}
    selection=selected;activeOnly=only;hover=null
    points=model.nodes.filter(n=>!only||n.active)
    const map=new Map(points.map(n=>[n.id,n]))
@@ -45,6 +72,13 @@ function createAtlasRenderer(onSelect){
    const centers={评估:[0,0],病例:[-.73,-.59],执行:[.07,-.71],文献:[.8,-.58],查证:[.71,.02],临床:[-.83,.02],药物:[.06,.44],
      CYP3A:[-.89,.62],转运体:[.91,.61],CYP2C9:[-.4,.76],CYP2D6:[.39,.77],
      CYP2C19:[-.38,-.29],CYP1A2:[-.52,.23],CYP2B6:[.45,-.23],CYP2C8:[.5,.36]}
+   // Place subject clusters along a tilted disk. Keep the case view in its original layout.
+   if(!only)Object.assign(centers,{
+     评估:[0,0],病例:[-.7,-.23],执行:[-.26,-.57],文献:[.29,-.81],查证:[.67,-.24],
+     临床:[-1.15,.05],药物:[-.08,.44],CYP3A:[-1.03,.72],转运体:[1.18,-.59],
+     CYP2C9:[-.51,.8],CYP2D6:[.45,.52],CYP2C19:[-.42,.19],CYP1A2:[.9,.24],
+     CYP2B6:[.33,.13],CYP2C8:[.15,-.38]
+   })
    for(const n of points)n.degree=0
    for(const e of links){e.s.degree++;e.t.degree++}
    groups.forEach((group,i)=>{
@@ -86,17 +120,19 @@ function createAtlasRenderer(onSelect){
    const focus=hover||selection
    const near=new Set([focus])
    const lines=[],dots=[]
+   const distant=!activeOnly&&zoom<.99
    const radius=Math.min(w*.345,h*.395)*zoom*(activeOnly?1.1:1)
+   $('atScale').textContent=Math.round(zoom*100)+'%'
    for(const p of points){
      const z=p.x*Math.sin(angle)+p.z*Math.cos(angle)
-     p.u=w/2+radius*(p.x*Math.cos(angle)-p.z*Math.sin(angle))
-     p.v=h/2+radius*(p.y*Math.cos(tilt)-z*Math.sin(tilt))
+     p.u=w/2+w*dx+radius*(p.x*Math.cos(angle)-p.z*Math.sin(angle))
+     p.v=h/2+h*dy+radius*(p.y*Math.cos(tilt)-z*Math.sin(tilt))
    }
    for(const e of links){
      const hot=focus===e.a||focus===e.b
      if(hot){near.add(e.a);near.add(e.b)}
      const color=hot?'#8effed':e.active?'#ffc482':e.s.color
-     const a=hot?.94:e.active?.68:focus?.055:.17
+     const a=hot?.94:focus?.035:e.active?(distant?.4:.68):(distant?.105:.17)
      if(gl){
        vertex(lines,e.s,1,color,a);vertex(lines,e.t,1,color,a)
        if(playing&&(hot||e.active)){
@@ -108,7 +144,7 @@ function createAtlasRenderer(onSelect){
      }
    }
    for(const p of points){
-     const hot=near.has(p.id),size=p.id===focus?32:hot?21:p.hub?23:p.active?17:10
+     const hot=near.has(p.id),size=p.id===focus?30:hot?19:distant?(p.hub?19:p.active?13:8):p.hub?23:p.active?17:10
      const a=hot||p.active?1:focus?.4:.83,color=p.id===focus?'#ffffff':p.color
      if(gl)vertex(dots,p,size,color,a)
      else{ctx.globalAlpha=a;ctx.fillStyle=color;ctx.beginPath();ctx.arc(p.u,p.v,size*.2,0,Math.PI*2);ctx.fill()}
@@ -116,10 +152,13 @@ function createAtlasRenderer(onSelect){
    if(gl){gl.clear(gl.COLOR_BUFFER_BIT);draw(lines,false);draw(dots,true)}
    ctx.globalAlpha=1;ctx.font='12px Segoe UI, sans-serif'
    const used=[]
-   const rank=p=>p.id===focus?5:near.has(p.id)?4:p.active?3:p.hub?2:zoom>1.5?1:0
+   const groups=['评估','病例','执行','文献','查证','药物','CYP3A','转运体']
+   const rank=p=>p.id===focus?5:near.has(p.id)?4:distant?
+     (p.hub&&groups.includes(p.group)?2:0):p.active?3:p.hub?2:zoom>1.5?1:0
    for(const p of [...points].sort((a,b)=>rank(b)-rank(a))){
      if(!rank(p))break
-     const title=p.label.length>19?p.label.slice(0,18)+'…':p.label
+     if(rank(p)<5&&used.length>=(w<520?4:distant?9:32))break
+     const title=distant&&!near.has(p.id)?({评估:'五项评估',病例:'病例证据',执行:'执行轨迹',文献:'文献来源',查证:'标签查证',药物:'药物实体'}[p.group]||p.group):p.label.length>19?p.label.slice(0,18)+'…':p.label
      const width=ctx.measureText(title).width+12,x=p.u+8+width>w?p.u-9-width:p.u+8,y=p.v
      if(x<0||x+width>w||y<41||y>h-53||used.some(r=>Math.abs(r.y-y)<22&&x<r.x+r.width&&x+width>r.x))continue
      used.push({x,y,width})
@@ -148,9 +187,22 @@ function createAtlasRenderer(onSelect){
  }
  overlay.onlostpointercapture=()=>drag=null
  overlay.onpointerleave=()=>{hover=null;paint()}
- overlay.onwheel=e=>{e.preventDefault();zoom=Math.max(.45,Math.min(4,zoom*Math.exp(-e.deltaY*.001)));paint()}
+ function scale(value,x=w/2,y=h/2){
+   const next=Math.max(.32,Math.min(4,value)),ratio=next/zoom
+   dx=(x/w-.5)*(1-ratio)+dx*ratio
+   dy=(y/h-.5)*(1-ratio)+dy*ratio
+   zoom=next
+   const bound=Math.max(0,(zoom-home)*.32)
+   dx=Math.max(-bound,Math.min(bound,dx))
+   dy=Math.max(-bound,Math.min(bound,dy))
+   hover=null;paint()
+ }
+ overlay.onwheel=e=>{e.preventDefault();scale(zoom*Math.exp(-e.deltaY*.001),e.offsetX,e.offsetY)}
+ $('atIn').onclick=()=>scale(zoom*1.25)
+ $('atOut').onclick=()=>scale(zoom/1.25)
+ $('atScale').onclick=()=>{dx=dy=0;scale(activeOnly?1:home)}
  return {load,highlight(id){selection=id;paint()},play(value){playing=value;if(!frame)tick()},
-   fit(){zoom=1;angle=-.16;tilt=.15;paint()}}
+   fit(){dx=dy=0;zoom=activeOnly?1:home;angle=-.16;tilt=.15;paint()}}
 }
 
 const atlas=(()=>{
@@ -234,6 +286,11 @@ const atlas=(()=>{
      put(info,'small',lab.brand+' · '+lab.date+' v'+lab.version+' · '+lab.route.join(', '))
      excerpt(n.index,put(info,'p','定位原文…'))
    }
+   if(/^A[1-5]$/.test(id)){
+     button(info,'返回 '+id+' 评估 ↗',()=>{panel.close();orbit.showAssessment(id)})
+     if(view!==id)button(info,'仅看本项路径',()=>open(id))
+   }
+   if(n.ref?.startsWith('calc:'))button(info,'公式与录入依据 ↗',()=>{panel.close();audit013(n.ref)})
    const f=facts.find(x=>x.id===n.ref)
    if(f)button(info,'定位病例原句 ↗',()=>{panel.close();locate(f)})
    if(n.type==='核查规则'||n.type==='条件规则')button(info,'查看规则配置 ↗',()=>{panel.close();openKB(id)})
@@ -273,8 +330,21 @@ const atlas=(()=>{
    for(const key of ['All','Case','Hits'])$('at'+key).classList.toggle('on',view===key.toLowerCase())
    renderer.load(model,only,selection)
  }
+ function focusCase(id){
+   open(id)
+ }
  function assemble(){
    model=buildAtlas(book,snapshot?.lookup||[],snapshot?context.patient:null,snapshot)
+   if(/^A[1-5]$/.test(view)&&snapshot){
+     const ids=new Set([view])
+     for(let i=0;i<4;i++){
+       const prev=new Set(ids)
+       for(const e of model.links)if(e.active&&prev.has(e.b)&&e.role!=='记录顺序 · 非因果'&&!/^A[1-5]$/.test(e.a))ids.add(e.a)
+     }
+     for(const e of model.links)if(ids.has(e.a)&&['依据','引用','名称映射','来源'].includes(e.role))ids.add(e.b)
+     model.nodes=model.nodes.filter(n=>ids.has(n.id))
+     model.links=model.links.filter(e=>ids.has(e.a)&&ids.has(e.b)&&e.role!=='记录顺序 · 非因果')
+   }
    if(!pending)return
    model.nodes.push(pending)
    const input=pending.id==='live:extract'?model.nodes.filter(n=>n.type==='原文'):model.nodes.filter(n=>n.type==='执行记录').slice(-1)
@@ -287,10 +357,13 @@ const atlas=(()=>{
    for(const f of facts.filter(f=>f.state!=='排除'))put($('atOmit'),'option',f.id+' · '+f.name).value=f.id
    $('atCompare').disabled=!$('atOmit').value
    $('atCase').disabled=!snapshot
-   draw();overview();status()
+   draw()
+   if(/^A[1-5]$/.test(view))select(view)
+   else overview()
+   status()
  }
  function open(which='all'){
-   view=which
+   selection="";view=which
    if(!panel.open)panel.showModal()
    renderer??=createAtlasRenderer(select)
    refresh()
@@ -334,5 +407,5 @@ const atlas=(()=>{
    }
    if(box.children.length===2)put(box,'p','五项评估摘要与查证状态未变化。')
  }
- return {open,reset,sync,phase,step,ready:status}
+ return {focusCase,open,reset,sync,phase,step,ready:status}
 })()

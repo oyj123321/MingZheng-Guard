@@ -17,7 +17,7 @@ function check(reason='事实或资料更新'){
    if(a.rule)for(const source of kb.sources[a.rule]||[])edges.push([a.id,'依据',source])
    if(a.urgent){$('banner').hidden=false;$('banner').textContent=a.title+' ｜ '+a.msg}
    const box=put($('results'),'div','','alert '+a.cls)
-   put(box,'small',a.id+' · '+(a.review||'人工确认'))
+   put(box,'small',a.id+' · '+(a.governance?a.governance.severity+' / '+a.governance.evidence+' · ':'')+(a.review||'人工确认'))
    put(box,'h3',a.title);put(box,'p',a.msg)
    disposition(box,a)
    if(a.refs.length){
@@ -55,12 +55,15 @@ function check(reason='事实或资料更新'){
  context=route(book,records,facts,rx,answers,result)
  context.review=reviewPlan
  context.patient=patientGraph(book,records,facts,rx,answers,result,context,prior)
+ const computed=clinical013.compute(intake012)
+ clinical013.attach(context.patient,intake012,computed)
+ if(computed.length)result.trace.push({id:'CALC',tool:'复诊计算',status:'完成',output:computed.length+' 条记录 · '+computed.filter(c=>c.pending).length+' 条待核',refs:[]})
  render099(timeline,result)
  showLineage(context.patient)
  showReview(reviewPlan)
  edges.push(...context.links)
  $('insights').textContent=context.notes.join('\n')
- const round={owners:{...owners099},assessments:context.assessments,affected:context.patient.affected,reviewPlan,policy:book.policy.sha256,catalog:kb.sha256,revision:++revision,time:new Date().toISOString(),reason,
+ const round={computed,profile:intake012,owners:{...owners099},assessments:context.assessments,affected:context.patient.affected,reviewPlan,policy:book.policy.sha256,catalog:kb.sha256,revision:++revision,time:new Date().toISOString(),reason,
    rules:book.version,sha256:book.sha256,answers:{...answers},draft:rx,
    facts:facts.map(f=>[f.id,f.state,f.model||'',!!f.edited]),trace:[...extraction,...result.trace]}
  round.lookup=publicChecks(book.publicRules,facts,rx,timeline)
@@ -137,14 +140,14 @@ function showReview(plan){
        if($('model').disabled)return
        log('请求二次提取 '+f.record)
        parse(true,f.record)
-       $('state').scrollIntoView({block:'center'})
+       orbit.jump('state')
      }
    }else if(t.action==='inspect'){
      put(el,'button','核对依据').onclick=()=>locate()
    }else{
      const field=$(t.id==='HDI-001.right'?'answer':t.id.replace('.','-'))
      if(field)put(el,'button',t.action==='hold'?'更新回答':'前往补问').onclick=()=>{
-       field.scrollIntoView({block:'center'});field.focus({preventScroll:true})
+       orbit.jump(field);field.focus({preventScroll:true})
      }
    }
  }

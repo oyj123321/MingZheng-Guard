@@ -1,3 +1,16 @@
+function priorityQuery013(rules,items,rx,cards){
+ const meds=items.filter(x=>!x.ownerPending&&x.subject!=='家属'&&x.state==='当前'&&(!x.source||x.source!=='模型'||x.edited)&&['药物','草药','方案'].includes(x.kind))
+ const names=[...new Set([...meds.map(x=>x.name),...rx])]
+ for(const c of cards){
+   const rule=rules.find(t=>t.id===(c.rule||c.id)&&t.tool==='interaction')
+   if(!rule)continue
+   const match=side=>side.find(name=>meds.some(x=>x.name===name&&c.refs.includes(x.id))||rx.includes(name))
+   const a=match(rule.left),b=match(rule.right)
+   if(a&&b)return [a,b].join(' ')
+ }
+ return names.slice(0,2).join(' ')
+}
+if(typeof module!=='undefined')module.exports=priorityQuery013
 function evidenceSearch010(host,current,timeline){
  const pane=put(host,'details','','rag010')
  put(pane,'summary','动态循证检索 · 原文与出处')
@@ -7,8 +20,8 @@ function evidenceSearch010(host,current,timeline){
  q.setAttribute('aria-label','医学问题')
  const candidates=[...new Set([...timeline.filter(x=>!(x.owner==='家属'&&x.confirmed)&&
    ['药物','草药','方案'].includes(facts.find(f=>f.id===x.id).kind)).map(x=>x.name),...draft()])]
- q.value=candidates.slice(0,2).join(' ')
- put(pane,'small','按病历候选与拟方生成检索词，不代表实际合用。可编辑药名、指标或问题。')
+ q.value=priorityQuery013(book.rules,facts,draft(),alerts)
+ put(pane,'small','优先查本次规则涉及的药对，未匹配时取当前用药与拟方前两项，不代表实际合用。可编辑药名、指标或问题。')
  const tags=put(pane,'div','')
  for(const name of candidates){
    put(tags,'button',name,'link').onclick=()=>{
@@ -21,6 +34,7 @@ function evidenceSearch010(host,current,timeline){
  const out=put(pane,'div','')
  out.setAttribute('aria-live','polite')
  q.oninput=()=>out.replaceChildren()
+ current.queryOrbit=()=>q.value.trim()
  current.searchOrbit=()=>!find.disabled&&q.value.trim()?run(false):undefined
  async function run(generate){
    const query=q.value.trim()
@@ -29,15 +43,21 @@ function evidenceSearch010(host,current,timeline){
    q.disabled=find.disabled=ask.disabled=true;tags.hidden=true
    out.textContent=generate?'检索并核对逐字选引…':'正在检索本地资料…'
    try{
-     const res=await fetch('/api/rag',{method:'POST',headers:{'Content-Type':'application/json','X-Guard':'assist'},
-       body:JSON.stringify(data),signal:AbortSignal.timeout(218000)})
+     const res=await (!generate&&current.prefetch?.query===query?current.prefetch.response:fetch('/api/rag',{method:'POST',headers:{'Content-Type':'application/json','X-Guard':'assist'},
+       body:JSON.stringify(data),signal:AbortSignal.timeout(218000)}))
+     current.prefetch=null
      if(!res.ok)throw Error()
      const d=await res.json()
      if(context!==current)return
      history099.push({revision,data,result:d})
+     const round=runs.at(-1)
+     if(round){
+       round.retrieved=query===priorityQuery013(book.rules,facts,draft(),alerts)?d.items.map(({title,url,section})=>({title,url,section,query})):[]
+       atlas.sync(round)
+     }
      log('动态检索 · '+query+' · '+d.items.length+' 条 · '+d.snapshot)
      out.replaceChildren()
-     put(out,'p',d.status)
+     put(out,'p',query+' · '+d.status)
      put(out,'small',d.sources+' 份资料 · '+d.passages+' 段 · '+d.mode+' ｜ '+d.terms.join(' / '))
      if(d.fallback||d.abstain)put(out,'p',[d.fallback,d.abstain].filter(Boolean).join(' · '))
      if(d.answer){

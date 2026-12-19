@@ -35,3 +35,10 @@ class Rules(TestCase):
         res=app.test_client().post('/api/intake',headers={'X-Guard':'synthetic'},
             json=dict(model=False,text='合成测试'))
         self.assertEqual(res.json['trace'][0]['tool'],'scan')
+
+    def test_governance(self):
+        for invalid in [dict(blocking=True),dict(evidence='E3'),dict(status='已复核'),dict(version='0'),dict(section='')]:
+            book=json.loads(PATH.read_text(encoding='utf-8-sig'))
+            book['rules'][0]['governance'].update(invalid)
+            with self.assertRaises(ValueError):
+                validate(book)

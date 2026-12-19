@@ -6,7 +6,7 @@ from flask import Blueprint,request,abort,jsonify
 from library010 import NAMES,tokens,Encoder,digest
 
 bp=Blueprint('rag',__name__)
-ALIASES={**{zh:en for en,zh in NAMES.items()},'圣约翰草':'hypericum','贯叶连翘':'hypericum',
+ALIASES={**{zh:en for en,zh in NAMES.items()},'奥美拉唑':'omeprazole','圣约翰草':'hypericum','贯叶连翘':'hypericum',
          '贯叶金丝桃':'hypericum','cpt-11':'irinotecan','5-fu':'fluorouracil','开普拓':'irinotecan',
          '出血':'bleeding','黄疸':'jaundice','腹泻':'diarrhea','肾功能':'renal','肝功能':'hepatic',
          '凝血':'coagulation','骨髓抑制':'myelosuppression','中性粒细胞减少':'neutropenia',

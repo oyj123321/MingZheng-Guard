@@ -314,19 +314,155 @@ button.proofCard:hover,.sourceLink:hover{border-color:#72ddd5;background:#1a2a40
  #orb-proof{padding:12px}
 }
 @media(prefers-reduced-motion:reduce){.chain path{animation:none}}
+#orb-language{border:1px solid #435471;color:#b3e7e6;background:#142033;border-radius:8px;padding:6px 10px;min-width:44px;font:600 13px/1.45 "Segoe UI",sans-serif}
+#orb-language:hover{background:#243654;border-color:#85dace}
+:host([lang=en]) .meter b{font-size:12px}
+:host([lang=en]) .core b{font-size:14px}
+:host([lang=en]) .tabs button{padding:6px 9px}
+:host([lang=en]) .rule h3{font-size:18px}
+@media(max-width:1150px){:host([lang=en]) .crumb{display:none}}
+@media(max-width:620px){
+ header{gap:6px;padding:0 10px}
+ #orb-cmd kbd,.brand .seal{display:none}
+ header .tools{gap:5px}
+ #orb-cmd,#orb-report{font-size:12px;padding:5px}
+ .brand{font-size:17px}
+ .brand svg{margin-right:4px;width:20px}
+ #orb-language{padding:4px 6px;min-width:36px}
+ :host([lang=en]) .meter b{font-size:10px}
+ :host([lang=en]) .tools{flex-wrap:wrap}
+ :host([lang=en]) .core b{font-size:11px}
+}
+@media(max-width:370px){.brand svg{display:none}header{padding:0 6px}#orb-cmd,#orb-report{padding:3px;font-size:11px}}
+.app .lower .record span{display:none}
+.app .record b{min-width:0}
+.app .lower .record i{grid-column:3;grid-row:1}
+.app .lower .record{gap:5px}
+.app #orb-critical13 button{font-size:13px;overflow-wrap:anywhere}
+.app #orb-proof .lane{min-width:0}
+.app .stage #orb-guide{pointer-events:none}
+/* One shell, independent scrolling regions */
+:host{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header{flex:none;height:54px}
+.app,:host(.focus) .app{flex:1;min-height:0;display:grid;grid-template-columns:clamp(222px,19vw,296px) minmax(0,1fr) clamp(266px,22vw,350px);grid-template-rows:minmax(0,1fr);overflow:hidden}
+.app nav,#orb-mobile{display:none}
+.app main{display:flex;flex-direction:column;grid-area:1/2;min-width:0;min-height:0;overflow:auto}
+.app aside,.app .lower{overflow:auto;min-height:0;min-width:0;padding:16px;scrollbar-width:thin}
+.app aside{grid-area:1/3}
+.app .lower{grid-area:1/1;background:linear-gradient(147deg,#131d2a,#0b1019 68%);border-right:1px solid #263040}
+.rail14>small{color:#71dfcb;letter-spacing:2px}
+#orb-admit,.actions14,.app #orb-critical13{display:grid!important;gap:7px!important;margin:14px 0!important;grid-template-columns:minmax(0,1fr)}
+#orb-admit .tools{display:grid;grid-template-columns:minmax(0,1fr)}
+#orb-admit button,#orb-admit select,.actions14 button{font-size:13px;padding:9px;width:100%;max-width:100%;border:1px solid #2a394e;background:#14202f;border-radius:8px;text-align:left;color:#c9d9eb}
+.actions14{grid-template-columns:repeat(2,minmax(0,1fr))}
+.actions14 button{text-align:center}
+#orb-review{color:#7df1d8;background:#11342f}
+.app #orb-critical13 button{min-width:0!important;line-height:1.65}
+.app #orb-list{display:flex;flex-direction:column;max-height:none;gap:6px}
+.app .record{grid-template-columns:48px minmax(0,1fr) 12px;padding:10px 6px;width:100%}
+.lower .hide,.top .mono{display:none}
+.app .top{padding:12px 16px;display:flex;flex-direction:row;gap:8px;align-items:center;flex-wrap:wrap}
+.app h1{font-size:18px}
+.app .tabs{width:auto;flex-wrap:wrap}
+.app .tabs button{padding:6px 9px;font-size:12px}
+.app .intake14{margin:0 14px 10px!important;padding:6px 10px!important;gap:5px!important}
+.app .intake14 small{font-size:10px}
+.app #orb-assess{padding:0 12px 10px}
+.app .assessLabel{padding:0 14px 6px}
+.app .meter{padding:7px}
+.app .meter span{display:none}
+.app .stage,:host(.focus) .app .stage{min-height:300px;height:auto;flex:1 0 300px}
+.app .runbar{padding:8px 14px;flex:none}
+.app #orb-logbook{margin-top:5px}
+.app .rule{margin-top:14px;padding-top:12px}
+:host(.focus) .app main{grid-column:1/-1}
+:host(.focus) .app .lower,:host(.focus) .app aside{display:none}
+.app #orb-proof{padding:14px}
+.app #orb-proof>.flex{flex-wrap:wrap;gap:6px}
+.app .chain{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+@media(max-width:1150px){.app .chain{grid-template-columns:1fr}.app .meter{padding:5px 2px}.app .meter b{font-size:11px}.app .tabs{display:flex}.app .top h1{display:none}}
+@media(max-width:960px){
+#orb-mobile{display:flex;padding:6px 10px;gap:6px;background:#101725}
+#orb-mobile button{flex:1;color:#adc0d4;padding:7px 2px;font-size:12px;border-radius:6px}
+#orb-mobile button.on{color:#8ff6df;background:#193b3f}
+.app,:host(.focus) .app{grid-template-columns:minmax(0,1fr)}
+.app .lower,.app aside,.app main{grid-area:1/1}
+:host(:not([data-view=left])) .app .lower,:host(:not([data-view=right])) .app aside,:host([data-view=left]) .app main,:host([data-view=right]) .app main{display:none}
+.app .top{justify-content:center;padding:7px}
+.app .top>div:first-child{display:none}
+.app .intake14{display:block!important}
+.app .intake14 small{display:block}
+.app .stage{min-height:350px;flex-basis:350px}
+.app .meter{min-height:44px}
+.app .runbar .tools{flex-wrap:wrap}
+}
+@media(max-width:960px) and (max-height:790px){
+.app .stage,:host(.focus) .app .stage{min-height:225px;flex:1 0 225px}
+.app .runbar{padding:5px 10px}
+.app .assessLabel,.app #orb-guide{display:none}
+.app .tabs button{padding:5px 6px}
+.app .meter{min-height:35px}
+.app .intake14{margin-bottom:5px!important}
+.app .top{padding:4px}
+}
+@media(max-width:960px){
+#orb-mobile button.warn{box-shadow:inset 0 -2px #ff9a88;color:#ffb5a6}
+.app .stage #orb-proof .flex button{font-size:12px}
+}
+
+:host(.simple15) .app,:host(.simple15) #orb-mobile,:host(.simple15) #orb-desk,:host(.simple15) #orb-cmd,:host(.simple15) #orb-report,:host(.simple15) .avatar,:host(:not(.simple15)) #orb-flow,#orb-flow [hidden]{display:none!important}
+:host(.simple15){background:radial-gradient(ellipse at 55% -25%,#183047,transparent 62%),#090d14}
+#orb-flow{display:flex;flex-direction:column;min-height:0;flex:1;width:min(850px,100%);margin:auto;padding:0 clamp(12px,3vw,30px);font-size:15px}
+.steps15,.foot15{display:flex;align-items:center;gap:10px;flex:none;padding:16px 0}
+.steps15 span{flex:1;color:#93a4b8;border-bottom:2px solid #283343;padding:6px 0 12px}
+.steps15 span[aria-current]{color:#83eedb;border-color:currentColor}
+#orb-scroll15{overflow:auto;flex:1;min-height:0;overflow-wrap:anywhere;padding:0 5px 14px 0}
+#orb-flow h2{font-size:clamp(21px,3vw,28px);margin:6px 0}
+#orb-flow p{color:#bfcbdc;margin:6px 0 12px;line-height:1.65}
+#orb-flow label{display:block;margin:16px 0}
+#orb-flow :is(textarea,input:not([type=checkbox]),select){display:block;width:100%;background:#101824;color:white;border:1px solid #37465e;border-radius:11px;padding:12px;margin-top:7px;font:inherit;line-height:1.7;resize:vertical}
+#orb-flow summary{cursor:pointer;color:#9cbfff;padding:6px 0;font-size:14px}
+#orb-flow .item15{background:#121b28;border:1px solid #273447;border-left:3px solid #eab86d;border-radius:12px;margin:10px 0;padding:14px 18px}
+#orb-flow .hot15{border-left-color:#ff927f}
+#orb-flow b{font-size:17px;color:#ffda9e}
+#orb-flow .hot15 b{color:#ffa795}
+#orb-flow small{color:#acbbcf}
+.foot15{border-top:1px solid #273245}
+#orb-msg15{flex:1;color:#afc1d9;font-size:13px}
+#orb-next15{background:#88edda;color:#042826;padding:12px 24px;font-weight:700;font-size:16px}
+#orb-next15:disabled{opacity:.55}
+@media(max-width:600px){.steps15,.foot15{font-size:12px;padding:9px 0;gap:4px}#orb-flow{font-size:14px}#orb-next15,#orb-switch15{padding:8px;font-size:13px}#orb-msg15{font-size:11px}}
 </style>
 <header>
 <div class="tools">
 <div class="brand"><svg width="27" height="28" viewBox="0 0 28 28" fill="none" stroke="#acbfff" stroke-width="2.5"><path d="M14 2 26 8v12l-12 6L2 20V8zM2 8l12 6 12-6M14 14v12M8 5l12 6v6"/></svg>Guard<span class="seal">证</span></div>
 <div class="crumb hide"><i>/</i>中医肿瘤门诊<i>›</i>复诊工作台</div></div>
-<div class="tools"><button id="orb-desk" class="hide">完整工作台 ↗</button><button id="orb-cmd">快速操作　<kbd>Ctrl K</kbd></button><button id="orb-report">核查摘要 ↗</button>
+<div class="tools"><button id="orb-switch15">专业视图</button><button id="orb-language" type="button">EN</button><button id="orb-desk" class="hide">更多工具 ↗</button><button id="orb-cmd">快速操作　<kbd>Ctrl K</kbd></button><button id="orb-report">核查摘要 ↗</button>
 <div class="avatar">医</div></div></header>
+<div id="orb-flow">
+<div class="steps15"><span>01　录入病历</span><span>02　核对风险</span><span>03　补问与预览</span></div>
+<div id="orb-scroll15">
+<div id="orb-form15">
+<h2>本次复诊</h2>
+<p>已提供合成示例，可直接核查或替换。请勿输入真实患者信息。</p>
+<label>病历原文<textarea id="orb-note15" class="quote" rows="5" placeholder="每次就诊一行，写明日期、症状和用药"></textarea></label>
+<label>今日拟方<input id="orb-rx15" class="quote" placeholder="可留空，缺失信息仍需核实"></label>
+<label><input type="checkbox" id="orb-ok15"> 确认仅使用合成资料</label>
+<details><summary>更多录入方式</summary><button id="orb-example15">载入合成示例</button> <button id="orb-full15">结构化录入</button></details>
+</div>
+<div id="orb-output15"></div>
+</div>
+<div class="foot15"><button id="orb-back15">上一步</button><span id="orb-msg15" role="status"></span><button id="orb-next15"></button></div>
+</div>
+<div id="orb-mobile"><button data-view="left">患者资料</button><button data-view="main">核查</button><button data-view="right">风险与复核</button></div>
 <div class="app"><nav></nav><main>
 <div class="flex top">
 <div>
 <div class="mono">ORBIT III　 /　 合成演示</div><h1>复诊 · 处方前核查</h1></div>
 <div class="tools"><button class="ghost" id="orb-edit">编辑病历 ↗</button><select id="orb-cases" aria-label="选择合成情景"></select></div>
 <div class="tabs"><button id="orb-atlas">规则网络 ↗</button><button id="orb-graph" class="on">证据网络</button><button id="orb-time">时间轴</button></div></div>
+<div class="intake14" style="display:flex;align-items:center;gap:14px;margin:0 2% 12px;padding:8px 12px;background:linear-gradient(100deg,#10363e88,transparent);border-left:2px solid #5ce6c6;flex-wrap:wrap"><button id="orb-quick13" style="background:#78efdc;color:#08252a;border-radius:8px;padding:9px 14px;font-weight:700">粘贴病历 ↗</button><button id="orb-clinic"  style="color:#81f5da;border:1px solid #35746c;background:#103334;border-radius:7px;padding:8px 14px">PDAC 复诊录入 ↗</button><button id="orb-audit13" style="color:#a7dafa;background:#142d42;border:1px solid #33516b;border-radius:7px;padding:8px 12px">计算与规则 ↗</button><span style="font-size:13px;color:#dcefeb;flex:1;min-width:180px" id="orb-gaps">结构化核查 · 仅限合成病例</span><small>基于公开标准与指南的原型草案（待执业专科复核）</small></div>
+<div id="orb-critical13" style="margin:0 2% 12px;display:flex;gap:8px;flex-wrap:wrap"></div>
 <div class="assessLabel flex"><small>ASSESSMENT　/　五项评估</small><small>点选查看证据链 ↗</small></div>
 <div id="orb-assess"></div>
 <div class="stage" id="orb-stage">
@@ -342,10 +478,13 @@ button.proofCard:hover,.sourceLink:hover{border-color:#72ddd5;background:#1a2a40
 <div class="tools"><button id="orb-live">▶ 实时核查</button><span id="orb-liveState" class="mono">未运行</span></div><button class="link" id="orb-trace">执行详情与出处 ↗</button></div>
 <div id="orb-logbook"><small>回放展示本轮工具调用顺序，已压缩等待。</small></div></div>
 <div class="lower">
+<div class="rail14"><small>01　/　患者资料</small><div id="orb-admit"></div>
+<div class="actions14"><button id="orb-med">今日拟方</button><button id="orb-fact">事实修订</button><button id="orb-kb">医学知识库</button><button id="orb-history">操作记录</button></div></div>
 <div class="flex"><h2>就诊记录</h2><small class="hide">↑ ↓ 切换　 <kbd>Space</kbd> 快速预览</small></div>
 <div id="orb-list"></div></div></main>
 <aside>
 <div class="flex"><h2>处方前复核</h2><span id="orb-state" class="badge">待补问</span></div>
+<div id="orb-priority"></div><div class="actions14"><button id="orb-follow">主动补问</button><button id="orb-review">医师复核</button></div>
 <div class="rule" id="orb-detail"></div>
 <div class="rule"><small>下一步</small><h3 id="orb-next"></h3><p id="orb-question"></p><button class="cta" id="orb-ask"></button></div>
 <div class="rule"><small>医学资料　 /　 RAG</small><button class="ref" id="orb-ref"></button>

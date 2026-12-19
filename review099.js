@@ -11,9 +11,10 @@ function timeline099(rows,items,confirmed){
    const who=s=>!s?'未知':/本人|患者/.test(s)?'患者':'家属'
    const report=before.match(/(母亲|父亲|家属|家人|患者|本人)(?:表示|称|说|提到|自述|告知)/)
    const owner=who(report?(before.slice(report.index+report[0].length).match(speaker)||[]).slice(-1)[0]:(mentions.slice(-1)[0]||[])[0])
-   const ambiguous=mentions.some(m=>who(m[0])==='家属')&&['草药','药物','方案'].includes(f.kind)
+   const ambiguous=mentions.some(m=>who(m[0])==='家属')&&(['草药','药物','方案'].includes(f.kind)||owner!=='患者')
    const key=JSON.stringify([row.id,row.sha256,f.start,f.end,f.raw])
    const chosen=confirmed[key]
+   f.subject=chosen||owner
    f.ownerConfirmed=chosen
    f.ownerPending=ambiguous&&!chosen
    const day=resolveDay(row,f)
@@ -29,12 +30,12 @@ function timeline099(rows,items,confirmed){
  return timeline
 }
 
-function therapy099(t){return t.filter(x=>/伊立替康|FOLFIRINOX/i.test(x.name)&&!(x.owner==='家属'&&x.confirmed))}
+function therapy099(t){return t.filter(x=>/伊立替康|FOLFIRINOX/i.test(x.name)&&x.owner!=='家属'&&!['条件假设','历史已解'].includes(x.state))}
 function assessments099(t,r){
  const status=id=>r.trace.find(x=>x.id===id)
  const title=id=>(status(id)||{}).status==='失败'?'未完成，转人工':(r.cards.find(x=>x.id===id)||{}).title||'未见目标线索'
  const meds=therapy099(t)
- return [['A2 急症',title('EM-001')],['A1 治疗',meds.length?meds.map(m=>m.record+' '+m.name+' · '+m.state).join('、')+'，核对实际给药':'给药记录待核'],
+ return [['A2 急症',[...r.cards.filter(c=>c.id==='OBS-BLEED').map(c=>c.title),title('EM-001')].filter((v,i)=>!i||v!=='未见目标线索').join(' / ')],['A1 治疗',meds.length?meds.map(m=>m.record+' '+m.name+' · '+m.state).join('、')+'，核对实际给药':'给药记录待核'],
  ['A3 药物与拟方',title('HDI-001')+' / '+title('D1')],['A4 检验',title('L1')],
  ['A5 缺项',r.pending.length+' 项补问 · '+t.filter(x=>x.pending).length+' 项主体待核 · '+new Set(t.filter(x=>x.conflicts.length).map(x=>x.name)).size+' 项跨次差异']]
 }
@@ -44,6 +45,11 @@ function render099(t,r){
  panel.replaceChildren();detail.replaceChildren()
  current.timeline099=t
  current.assessments=assessments099(t,r)
+ if(intake012){
+   const {info,gaps}=visit012.assess(intake012)
+   if(info.length)current.assessments[1][1]+=' · '+info.join('、')
+   current.assessments[4][1]=gaps.length+' 项录入待核 · '+current.assessments[4][1]
+ }
  const graph=current.patient
  for(const x of t){
    const node=graph.nodes.find(n=>n.id===x.id)
@@ -60,7 +66,7 @@ function render099(t,r){
    put(line,'button',x.date+' · '+x.name+' ↗','link').onclick=()=>locate(facts.find(f=>f.id===x.id))
    put(line,'p',[x.id,x.state,'陈述者 '+x.speaker,'主体'+(x.confirmed?'已核 ':'候选 ')+x.owner,
     x.relative?'事件时间候选 '+x.relative:'',x.conflicts.length?'与 '+x.conflicts.join('/')+' 跨次状态不同':''].filter(Boolean).join(' · '))
-   if(x.pending||x.confirmed||['药物','草药','方案'].includes(facts.find(f=>f.id===x.id).kind)){
+   if(x.pending||x.confirmed||['药物','草药','方案','症状','操作'].includes(facts.find(f=>f.id===x.id).kind)){
      put(line,'small','请核对原文中的实际用药人')
      const pick=put(line,'select','')
      opts(pick,['需补问','患者','家属']);pick.value=owners099[x.key]||'需补问'
@@ -95,18 +101,21 @@ function render099(t,r){
  const select=put(tools,'select','')
  const tasks=['HDI-001','A1','EM-001','HERB']
  opts(select,['指定药对','治疗方案','支架资料','药材名称'])
- if(r.cards.some(c=>c.urgent))select.selectedIndex=2
+ if(r.cards.some(c=>c.id==='EM-001'))select.selectedIndex=2
  const search=put(tools,'button','查资料'),plan=put(tools,'button','27B 选工具')
+ plan.hidden=true
  if(playback){search.disabled=plan.disabled=true;put(tools,'p','离线回放，在线工具已停用')}
  const output=put(tools,'div','')
  current.planOrbit=()=>{
    const has=id=>r.cards.some(c=>c.id===id||c.rule===id)
-   const task=r.cards.some(c=>c.urgent)||has('EM-001')?2:has('HDI-001')?0:
+   const task=has('EM-001')?2:has('HDI-001')?0:
      facts.some(f=>f.kind==='方案')?1:facts.some(f=>f.kind==='草药')||draft().length?3:-1
    if(task<0)return '无适用主题 · 跳过'
    if(plan.disabled)return
    select.selectedIndex=task
-   return requestTool(true)
+   const tool=select.options[task].text
+   history099.push({revision,result:{choice:{tool},mode:'固定排序'}})
+   return '固定排序 · '+tool
  }
  async function requestTool(llm){
    const data={task:tasks[select.selectedIndex]}
@@ -123,7 +132,7 @@ function render099(t,r){
      output.replaceChildren()
      const action=(result.choice||{}).tool||'retrieve'
      if(action==='review'){details.open=true;put(output,'p','先回查 '+conflicts.map(x=>x.id).join('、')+'，核对主体与时间。')}
-     if(action==='ask')put(output,'button',r.pending[0].text+' ↗').onclick=()=>$('questions').scrollIntoView()
+     if(action==='ask')put(output,'button',r.pending[0].text+' ↗').onclick=()=>orbit.jump('questions')
      put(output,'small',(result.model||'手动检索')+' · '+action+' · '+docs.mode+' · 本地摘要，非全文')
      docs.items.forEach(([id,section,text],i)=>{
        const ref=book.knowledge.references.find(x=>x.id===id)
@@ -145,7 +154,7 @@ function render099(t,r){
    }finally{select.disabled=plan.disabled=search.disabled=false}
  }
  search.onclick=()=>requestTool(false);plan.onclick=()=>requestTool(true)
- if(!playback)tongue099(detail,current)
+ put(detail,'p','基于公开标准与指南的原型草案（待执业专科复核）')
 }
 
 function tongue099(detail,current){

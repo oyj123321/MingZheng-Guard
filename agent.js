@@ -1,6 +1,6 @@
 // Deterministic tool routing. No configuration strings are evaluated as code.
 function runAgent(book, facts, draft, answers, registry=guardTools) {
-  const active=facts.filter(f=>f.state!=='排除' && f.ownerConfirmed!=='家属')
+  const active=facts.filter(f=>!['排除','条件假设','历史已解'].includes(f.state)&&f.subject!=='家属'&&f.ownerConfirmed!=='家属')
     .map(f=>f.ownerPending?{...f,state:'未知'}:f)
   const trace=[], cards=[], questions=[]
   const order=['emergency','interaction','draft','lab']
@@ -22,6 +22,20 @@ function runAgent(book, facts, draft, answers, registry=guardTools) {
     trace.push({tool:rule.tool,id:rule.id,status,refs,output:result.title||'未发现目标线索',
                 questions:ask.map(q=>q.id),ms:+(performance.now()-start).toFixed(3)})
     if(result.title)cards.push({...result,refs,id:rule.id,source:rule.source,review:rule.review})
+  }
+  const bleed=active.filter(f=>['黑便','呕血'].includes(f.name)&&!['否认','既往','计划'].includes(f.state))
+  if(bleed.length){
+    const refs=[],ask=[]
+    for(const f of bleed){
+      const key='OBS-BLEED.'+f.id
+      if((f.state==='当前'&&(f.source!=='模型'||f.edited))||answers[key]==='当前')refs.push(f.id)
+      else ask.push(question({id:'OBS-BLEED'},f.id,f.record+' · 请确认患者是否出现'+f.name+'及发生时间'))
+    }
+    questions.push(...ask)
+    const title=refs.length?'出血线索 · 优先人工核实':'出血线索待补问'
+    if(refs.length||ask.some(q=>!answers[q.id]||answers[q.id]==='未知'))cards.unshift({id:'OBS-BLEED',title,refs:refs.length?refs:bleed.map(f=>f.id),urgent:!!refs.length,
+      cls:refs.length?'':'neutral',msg:'核对原句、主体及时间。仅为原文提示，不能据此判定出血。',source:'症状原文',review:'待执业专科复核'})
+    trace.push({tool:'emergency',id:'OBS-BLEED',status:'完成',output:title,refs:bleed.map(f=>f.id),questions:ask.map(q=>q.id)})
   }
   // Proposed products have a separate identity from recorded administrations.
   const entities=book.knowledge ? book.knowledge.entities : []
@@ -52,6 +66,16 @@ function runAgent(book, facts, draft, answers, registry=guardTools) {
   trace.push({tool:'verify',id:'REV',refs:extra.map(f=>f.id),status:'完成',output:extra.length+' 项待核实'})
   const pending=questions.filter(q=>!answers[q.id]||answers[q.id]==='未知')
   trace.push({tool:'ask',id:'ASK',refs:[],status:'完成',output:pending.length+' 项未明确'})
+  for(const entry of [...cards,...trace]){
+    const matched=plan.find(r=>r.id===(entry.rule||entry.id))
+    if(!matched||!matched.governance)continue
+    entry.governance=matched.governance
+    if(entry.governance.evidence==='E3'){
+      entry.urgent=false
+      entry.cls='neutral'
+      if(entry.title)entry.title='弱证据参考 · '+entry.title
+    }
+  }
   return {cards,trace,questions,pending}
 }
 

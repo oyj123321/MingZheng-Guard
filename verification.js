@@ -112,7 +112,7 @@ function inspectEvidence(book,rows,facts,answers,result){
 function planReview(book,rows,facts,rx,answers,result,dateOf,simulate){
  const audit=inspectEvidence(book,rows,facts,answers,result)
  result.trace.push(...audit.tools)
- const usable=facts.filter(f=>f.state!=='排除'&&(f.source!=='模型'||f.edited)&&!audit.issues.some(x=>x.id===f.id))
+ const usable=facts.filter(f=>!['排除','条件假设','历史已解'].includes(f.state)&&f.subject!=='家属'&&f.ownerConfirmed!=='家属'&&!f.ownerPending&&(f.source!=='模型'||f.edited)&&!audit.issues.some(x=>x.id===f.id))
  const ctx={facts:usable,rows,rx,kb:book.knowledge,anchor:rows.map(r=>r.date).sort().pop(),dateOf}
  const outcomes=[]
  for(const rule of [...book.policy.checks].sort((a,b)=>b.priority-a.priority)){

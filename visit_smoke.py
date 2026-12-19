@@ -12,12 +12,13 @@ if len(sys.argv)==1:
 else:
     url=sys.argv[1]
 with sync_playwright() as pw:
-    b=pw.chromium.launch()
+    b=pw.chromium.launch(args=['--enable-unsafe-swiftshader'])
     p=b.new_page()
     errors=[]
-    p.on('pageerror',lambda e:errors.append(str(e)))
+    p.on('pageerror',lambda e:(print(e),errors.append(str(e))))
     p.set_default_timeout(8000)
-    p.goto(url)
+    p.goto(url.rstrip('/')+'/#professional')
+    p.click('#orb-desk')
     report=b.new_page()
     report.goto(url.rstrip('/')+'/bench')
     report.wait_for_selector('#arms tr')
@@ -35,7 +36,7 @@ with sync_playwright() as pw:
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         if width==1440:
             p.screenshot(path='preview.png',full_page=True)
-        assert '0.8.3' in p.inner_text('#verifyBadge') and 'v0.11.0' in p.text_content('header')
+        assert '0.8.3' in p.inner_text('#verifyBadge') and 'v0.15.0' in p.text_content('header')
         assert '补问' in p.inner_text('#focusPanel')
         p.fill('#herb','贯叶连翘')
         p.click('#insert')
@@ -164,4 +165,4 @@ with sync_playwright() as pw:
     assert '12189228' in p.locator('#assess099 a').first.get_attribute('href')
     assert not errors,errors
     b.close()
-    print('v0.11.0 browser OK')
+    print('v0.15.0 browser OK')
