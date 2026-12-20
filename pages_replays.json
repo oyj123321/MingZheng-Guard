@@ -1,0 +1,1084 @@
+[
+  {
+    "note": "2026-11-02 65岁，胰腺癌治疗中，当前方案含伊立替康。\n2026-11-16 仍在自行服用贯叶连翘，近期乏力。血小板 86×10⁹/L。",
+    "captured": "2026-12-20T05:30:19.936809+00:00",
+    "scan": {
+      "facts": [
+        {
+          "end": 31,
+          "kind": "药物",
+          "name": "伊立替康",
+          "raw": "伊立替康",
+          "record": "R1",
+          "source": "程序",
+          "start": 27,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 18,
+          "kind": "疾病",
+          "name": "胰腺癌",
+          "raw": "胰腺癌",
+          "record": "R1",
+          "source": "程序",
+          "start": 15,
+          "state": "未知",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 14,
+          "kind": "年龄",
+          "name": "65岁",
+          "raw": "65岁",
+          "record": "R1",
+          "source": "程序",
+          "start": 11,
+          "state": "未知",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 21,
+          "kind": "草药",
+          "name": "圣约翰草",
+          "raw": "贯叶连翘",
+          "record": "R2",
+          "source": "程序",
+          "start": 17,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 26,
+          "kind": "症状",
+          "name": "乏力",
+          "raw": "乏力",
+          "record": "R2",
+          "source": "程序",
+          "start": 24,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 39,
+          "kind": "检验",
+          "name": "血小板 86×10⁹/L",
+          "raw": "血小板 86×10⁹/L",
+          "record": "R2",
+          "source": "程序",
+          "start": 27,
+          "state": "未知",
+          "unit": "×10⁹/L",
+          "value": "86"
+        },
+        {
+          "end": 14,
+          "kind": "年龄",
+          "name": "65岁",
+          "raw": "65岁",
+          "record": "R1",
+          "source": "模型",
+          "start": 11,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 18,
+          "kind": "疾病",
+          "name": "胰腺癌",
+          "raw": "胰腺癌",
+          "record": "R1",
+          "source": "模型",
+          "start": 15,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 31,
+          "kind": "药物",
+          "name": "伊立替康",
+          "raw": "伊立替康",
+          "record": "R1",
+          "source": "模型",
+          "start": 27,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 21,
+          "kind": "草药",
+          "name": "圣约翰草",
+          "raw": "贯叶连翘",
+          "record": "R2",
+          "source": "模型",
+          "start": 17,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 26,
+          "kind": "症状",
+          "name": "乏力",
+          "raw": "乏力",
+          "record": "R2",
+          "source": "模型",
+          "start": 24,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 39,
+          "kind": "检验",
+          "name": "血小板 86×10⁹/L",
+          "raw": "血小板 86×10⁹/L",
+          "record": "R2",
+          "source": "模型",
+          "start": 27,
+          "state": "当前",
+          "unit": "×10⁹/L",
+          "value": "86"
+        }
+      ],
+      "failure": null,
+      "origin": {
+        "focus": "",
+        "mode": "完整提取回退",
+        "name": "Qwen3.8-27B",
+        "promptHash": "38869c4421f330461fce4b1014e4a0213ac394be482ba72c5c6c6d1bc67be6a8"
+      },
+      "records": [
+        {
+          "date": "2026-11-02",
+          "id": "R1",
+          "sha256": "902330a91ec20a7e20155a4d1a07d36ae044b5d1898d330904c49a06a3dff0f8",
+          "text": "2026-11-02 65岁，胰腺癌治疗中，当前方案含伊立替康。"
+        },
+        {
+          "date": "2026-11-16",
+          "id": "R2",
+          "sha256": "0c8ee749e6def34b98cd0216f41714be0560b9739d30248b69b498898fc2c4ac",
+          "text": "2026-11-16 仍在自行服用贯叶连翘，近期乏力。血小板 86×10⁹/L。"
+        }
+      ],
+      "status": "完整提取回退 · 模型候选 6 项，丢弃 0 项",
+      "trace": [
+        {
+          "id": "SCAN",
+          "ms": 0.61,
+          "output": "6 项程序候选",
+          "refs": [
+            "R1",
+            "R2"
+          ],
+          "status": "完成",
+          "tool": "scan"
+        },
+        {
+          "id": "Qwen",
+          "ms": 50304.32,
+          "output": "完整提取回退 · 模型候选 6 项，丢弃 0 项",
+          "refs": [
+            "R1",
+            "R2"
+          ],
+          "status": "完成",
+          "tool": "model"
+        }
+      ]
+    }
+  },
+  {
+    "note": "2026-11-02 65岁，胰腺癌治疗中，当前方案含伊立替康。\n2026-11-16 曾服用圣约翰草，停用日期不详。",
+    "captured": "2026-12-20T05:30:26.574154+00:00",
+    "scan": {
+      "facts": [
+        {
+          "end": 31,
+          "kind": "药物",
+          "name": "伊立替康",
+          "raw": "伊立替康",
+          "record": "R1",
+          "source": "程序",
+          "start": 27,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 18,
+          "kind": "疾病",
+          "name": "胰腺癌",
+          "raw": "胰腺癌",
+          "record": "R1",
+          "source": "程序",
+          "start": 15,
+          "state": "未知",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 14,
+          "kind": "年龄",
+          "name": "65岁",
+          "raw": "65岁",
+          "record": "R1",
+          "source": "程序",
+          "start": 11,
+          "state": "未知",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 18,
+          "kind": "草药",
+          "name": "圣约翰草",
+          "raw": "圣约翰草",
+          "record": "R2",
+          "source": "程序",
+          "start": 14,
+          "state": "既往",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 14,
+          "kind": "年龄",
+          "name": "65岁",
+          "raw": "65岁",
+          "record": "R1",
+          "source": "模型",
+          "start": 11,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 18,
+          "kind": "疾病",
+          "name": "胰腺癌",
+          "raw": "胰腺癌",
+          "record": "R1",
+          "source": "模型",
+          "start": 15,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 31,
+          "kind": "药物",
+          "name": "伊立替康",
+          "raw": "伊立替康",
+          "record": "R1",
+          "source": "模型",
+          "start": 27,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 18,
+          "kind": "草药",
+          "name": "圣约翰草",
+          "raw": "圣约翰草",
+          "record": "R2",
+          "source": "模型",
+          "start": 14,
+          "state": "既往",
+          "unit": "",
+          "value": ""
+        }
+      ],
+      "failure": null,
+      "origin": {
+        "focus": "",
+        "mode": "完整提取回退",
+        "name": "Qwen3.8-27B",
+        "promptHash": "fffb96b301097b478c2b6b358410e177f13ab1a0cc8c6e8d59a8d928d3543dfb"
+      },
+      "records": [
+        {
+          "date": "2026-11-02",
+          "id": "R1",
+          "sha256": "902330a91ec20a7e20155a4d1a07d36ae044b5d1898d330904c49a06a3dff0f8",
+          "text": "2026-11-02 65岁，胰腺癌治疗中，当前方案含伊立替康。"
+        },
+        {
+          "date": "2026-11-16",
+          "id": "R2",
+          "sha256": "027fa1c4bd0c94381126fd8cdfceda7ecc4ae4934803c44eff2e68e6befbce92",
+          "text": "2026-11-16 曾服用圣约翰草，停用日期不详。"
+        }
+      ],
+      "status": "完整提取回退 · 模型候选 4 项，丢弃 0 项",
+      "trace": [
+        {
+          "id": "SCAN",
+          "ms": 1.19,
+          "output": "4 项程序候选",
+          "refs": [
+            "R1",
+            "R2"
+          ],
+          "status": "完成",
+          "tool": "scan"
+        },
+        {
+          "id": "Qwen",
+          "ms": 6609.61,
+          "output": "完整提取回退 · 模型候选 4 项，丢弃 0 项",
+          "refs": [
+            "R1",
+            "R2"
+          ],
+          "status": "完成",
+          "tool": "model"
+        }
+      ]
+    }
+  },
+  {
+    "note": "2026-11-02 65岁，胰腺癌治疗中，当前方案含伊立替康。\n2026-11-03 仍在服用圣约翰草。\n2026-11-16 否认服用贯叶连翘。",
+    "captured": "2026-12-20T05:30:34.714105+00:00",
+    "scan": {
+      "facts": [
+        {
+          "end": 31,
+          "kind": "药物",
+          "name": "伊立替康",
+          "raw": "伊立替康",
+          "record": "R1",
+          "source": "程序",
+          "start": 27,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 18,
+          "kind": "疾病",
+          "name": "胰腺癌",
+          "raw": "胰腺癌",
+          "record": "R1",
+          "source": "程序",
+          "start": 15,
+          "state": "未知",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 14,
+          "kind": "年龄",
+          "name": "65岁",
+          "raw": "65岁",
+          "record": "R1",
+          "source": "程序",
+          "start": 11,
+          "state": "未知",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 19,
+          "kind": "草药",
+          "name": "圣约翰草",
+          "raw": "圣约翰草",
+          "record": "R2",
+          "source": "程序",
+          "start": 15,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 19,
+          "kind": "草药",
+          "name": "圣约翰草",
+          "raw": "贯叶连翘",
+          "record": "R3",
+          "source": "程序",
+          "start": 15,
+          "state": "否认",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 14,
+          "kind": "年龄",
+          "name": "65岁",
+          "raw": "65岁",
+          "record": "R1",
+          "source": "模型",
+          "start": 11,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 18,
+          "kind": "疾病",
+          "name": "胰腺癌",
+          "raw": "胰腺癌",
+          "record": "R1",
+          "source": "模型",
+          "start": 15,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 31,
+          "kind": "药物",
+          "name": "伊立替康",
+          "raw": "伊立替康",
+          "record": "R1",
+          "source": "模型",
+          "start": 27,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 19,
+          "kind": "草药",
+          "name": "圣约翰草",
+          "raw": "圣约翰草",
+          "record": "R2",
+          "source": "模型",
+          "start": 15,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 19,
+          "kind": "草药",
+          "name": "圣约翰草",
+          "raw": "贯叶连翘",
+          "record": "R3",
+          "source": "模型",
+          "start": 15,
+          "state": "否认",
+          "unit": "",
+          "value": ""
+        }
+      ],
+      "failure": null,
+      "origin": {
+        "focus": "",
+        "mode": "完整提取回退",
+        "name": "Qwen3.8-27B",
+        "promptHash": "eac8ab5630316e42dc811d850bb6ce2208c168c84bf1205d593692692b6097ad"
+      },
+      "records": [
+        {
+          "date": "2026-11-02",
+          "id": "R1",
+          "sha256": "902330a91ec20a7e20155a4d1a07d36ae044b5d1898d330904c49a06a3dff0f8",
+          "text": "2026-11-02 65岁，胰腺癌治疗中，当前方案含伊立替康。"
+        },
+        {
+          "date": "2026-11-03",
+          "id": "R2",
+          "sha256": "e75168044ee208b368fb5fbc3cb000904e4218a17fcfed9972df0394517aa1ab",
+          "text": "2026-11-03 仍在服用圣约翰草。"
+        },
+        {
+          "date": "2026-11-16",
+          "id": "R3",
+          "sha256": "45932c03eb88ff0687d83fa4b07fff9bcd08a67309961c2c94f3e28b2038815b",
+          "text": "2026-11-16 否认服用贯叶连翘。"
+        }
+      ],
+      "status": "完整提取回退 · 模型候选 5 项，丢弃 0 项",
+      "trace": [
+        {
+          "id": "SCAN",
+          "ms": 1.56,
+          "output": "5 项程序候选",
+          "refs": [
+            "R1",
+            "R2",
+            "R3"
+          ],
+          "status": "完成",
+          "tool": "scan"
+        },
+        {
+          "id": "Qwen",
+          "ms": 8125.22,
+          "output": "完整提取回退 · 模型候选 5 项，丢弃 0 项",
+          "refs": [
+            "R1",
+            "R2",
+            "R3"
+          ],
+          "status": "完成",
+          "tool": "model"
+        }
+      ]
+    }
+  },
+  {
+    "note": "2026-11-12 胆道支架在位。\n2026-11-16 今日发热，出现黄疸。",
+    "captured": "2026-12-20T05:30:38.215456+00:00",
+    "scan": {
+      "facts": [
+        {
+          "end": 15,
+          "kind": "操作",
+          "name": "胆道支架",
+          "raw": "胆道支架",
+          "record": "R1",
+          "source": "程序",
+          "start": 11,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 15,
+          "kind": "症状",
+          "name": "发热",
+          "raw": "发热",
+          "record": "R2",
+          "source": "程序",
+          "start": 13,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 20,
+          "kind": "症状",
+          "name": "黄疸",
+          "raw": "黄疸",
+          "record": "R2",
+          "source": "程序",
+          "start": 18,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 15,
+          "kind": "操作",
+          "name": "胆道支架",
+          "raw": "胆道支架",
+          "record": "R1",
+          "source": "模型",
+          "start": 11,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 15,
+          "kind": "症状",
+          "name": "发热",
+          "raw": "发热",
+          "record": "R2",
+          "source": "模型",
+          "start": 13,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 20,
+          "kind": "症状",
+          "name": "黄疸",
+          "raw": "黄疸",
+          "record": "R2",
+          "source": "模型",
+          "start": 18,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        }
+      ],
+      "failure": null,
+      "origin": {
+        "focus": "",
+        "mode": "完整提取回退",
+        "name": "Qwen3.8-27B",
+        "promptHash": "b48777915a8ae1dc125f6a0123cb67dcd67a31df6b293c0e31ea9334571a185f"
+      },
+      "records": [
+        {
+          "date": "2026-11-12",
+          "id": "R1",
+          "sha256": "b382e83f5a2ecc27cee6bf5fb4ae1d71d892b282ab4c66caa00336a437c49892",
+          "text": "2026-11-12 胆道支架在位。"
+        },
+        {
+          "date": "2026-11-16",
+          "id": "R2",
+          "sha256": "155ca296fa8fb44ae72d5bd9cb5c1090f3d7c6ad1f50db724528d1c6f6c4abad",
+          "text": "2026-11-16 今日发热，出现黄疸。"
+        }
+      ],
+      "status": "完整提取回退 · 模型候选 3 项，丢弃 0 项",
+      "trace": [
+        {
+          "id": "SCAN",
+          "ms": 0.99,
+          "output": "3 项程序候选",
+          "refs": [
+            "R1",
+            "R2"
+          ],
+          "status": "完成",
+          "tool": "scan"
+        },
+        {
+          "id": "Qwen",
+          "ms": 3476.56,
+          "output": "完整提取回退 · 模型候选 3 项，丢弃 0 项",
+          "refs": [
+            "R1",
+            "R2"
+          ],
+          "status": "完成",
+          "tool": "model"
+        }
+      ]
+    }
+  },
+  {
+    "note": "2026-11-02 Current treatment: irinotecan.\n2026-11-16 Denies taking St. John’s wort. ALT 32 U/L.",
+    "captured": "2026-12-20T05:30:43.771489+00:00",
+    "scan": {
+      "facts": [
+        {
+          "end": 40,
+          "kind": "药物",
+          "name": "伊立替康",
+          "raw": "irinotecan",
+          "record": "R1",
+          "source": "程序",
+          "start": 30,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 40,
+          "kind": "草药",
+          "name": "圣约翰草",
+          "raw": "St. John’s wort",
+          "record": "R2",
+          "source": "程序",
+          "start": 25,
+          "state": "否认",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 52,
+          "kind": "检验",
+          "name": "ALT 32 U/L",
+          "raw": "ALT 32 U/L",
+          "record": "R2",
+          "source": "程序",
+          "start": 42,
+          "state": "否认",
+          "unit": "U/L",
+          "value": "32"
+        },
+        {
+          "end": 40,
+          "kind": "药物",
+          "name": "irinotecan",
+          "raw": "irinotecan",
+          "record": "R1",
+          "source": "模型",
+          "start": 30,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 40,
+          "kind": "草药",
+          "name": "圣约翰草",
+          "raw": "St. John’s wort",
+          "record": "R2",
+          "source": "模型",
+          "start": 25,
+          "state": "否认",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 52,
+          "kind": "检验",
+          "name": "ALT 32 U/L",
+          "raw": "ALT 32 U/L",
+          "record": "R2",
+          "source": "模型",
+          "start": 42,
+          "state": "当前",
+          "unit": "U/L",
+          "value": "32"
+        }
+      ],
+      "failure": null,
+      "origin": {
+        "focus": "",
+        "mode": "完整提取回退",
+        "name": "Qwen3.8-27B",
+        "promptHash": "38ba5ae7594e3544ab1faa15e4800e61723a9c733cf017abe8b6ab1b350687e2"
+      },
+      "records": [
+        {
+          "date": "2026-11-02",
+          "id": "R1",
+          "sha256": "db26bfa4398305f93e21f81cc89a5d5afab14e99f2df271f168e19beb7a33f95",
+          "text": "2026-11-02 Current treatment: irinotecan."
+        },
+        {
+          "date": "2026-11-16",
+          "id": "R2",
+          "sha256": "29d0881a6fd3596428b08017d47b4ba39febab0a1a331801f3b4054ff1494d20",
+          "text": "2026-11-16 Denies taking St. John’s wort. ALT 32 U/L."
+        }
+      ],
+      "status": "完整提取回退 · 模型候选 3 项，丢弃 0 项",
+      "trace": [
+        {
+          "id": "SCAN",
+          "ms": 1.38,
+          "output": "3 项程序候选",
+          "refs": [
+            "R1",
+            "R2"
+          ],
+          "status": "完成",
+          "tool": "scan"
+        },
+        {
+          "id": "Qwen",
+          "ms": 5545.52,
+          "output": "完整提取回退 · 模型候选 3 项，丢弃 0 项",
+          "refs": [
+            "R1",
+            "R2"
+          ],
+          "status": "完成",
+          "tool": "model"
+        }
+      ]
+    }
+  },
+  {
+    "note": "2026-11-01 开始使用伊立替康。\n2026-11-06 开始服用贯叶连翘。\n2026-11-10 停用圣约翰草。\n2026-11-12 停用伊立替康。\n2026-11-16 昨日血小板 86×10⁹/L。",
+    "captured": "2026-12-20T05:30:52.517217+00:00",
+    "scan": {
+      "facts": [
+        {
+          "end": 19,
+          "kind": "药物",
+          "name": "伊立替康",
+          "raw": "伊立替康",
+          "record": "R1",
+          "source": "程序",
+          "start": 15,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 19,
+          "kind": "草药",
+          "name": "圣约翰草",
+          "raw": "贯叶连翘",
+          "record": "R2",
+          "source": "程序",
+          "start": 15,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 17,
+          "kind": "草药",
+          "name": "圣约翰草",
+          "raw": "圣约翰草",
+          "record": "R3",
+          "source": "程序",
+          "start": 13,
+          "state": "既往",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 17,
+          "kind": "药物",
+          "name": "伊立替康",
+          "raw": "伊立替康",
+          "record": "R4",
+          "source": "程序",
+          "start": 13,
+          "state": "既往",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 25,
+          "kind": "检验",
+          "name": "血小板 86×10⁹/L",
+          "raw": "血小板 86×10⁹/L",
+          "record": "R5",
+          "source": "程序",
+          "start": 13,
+          "state": "当前",
+          "unit": "×10⁹/L",
+          "value": "86"
+        },
+        {
+          "end": 19,
+          "kind": "药物",
+          "name": "伊立替康",
+          "raw": "伊立替康",
+          "record": "R1",
+          "source": "模型",
+          "start": 15,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 19,
+          "kind": "草药",
+          "name": "圣约翰草",
+          "raw": "贯叶连翘",
+          "record": "R2",
+          "source": "模型",
+          "start": 15,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 17,
+          "kind": "草药",
+          "name": "圣约翰草",
+          "raw": "圣约翰草",
+          "record": "R3",
+          "source": "模型",
+          "start": 13,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 17,
+          "kind": "药物",
+          "name": "伊立替康",
+          "raw": "伊立替康",
+          "record": "R4",
+          "source": "模型",
+          "start": 13,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 25,
+          "kind": "检验",
+          "name": "血小板 86×10⁹/L",
+          "raw": "血小板 86×10⁹/L",
+          "record": "R5",
+          "source": "模型",
+          "start": 13,
+          "state": "当前",
+          "unit": "×10⁹/L",
+          "value": "86"
+        }
+      ],
+      "failure": null,
+      "origin": {
+        "focus": "",
+        "mode": "完整提取回退",
+        "name": "Qwen3.8-27B",
+        "promptHash": "ec9785447c5f9bfbd7f3e604a17614973fd347ca0ae2ad9410a7bd97b33dce1a"
+      },
+      "records": [
+        {
+          "date": "2026-11-01",
+          "id": "R1",
+          "sha256": "c6278b2c9c78ec96a41fea9141101d83a23913a9cd5fa9222cc10e2946287f81",
+          "text": "2026-11-01 开始使用伊立替康。"
+        },
+        {
+          "date": "2026-11-06",
+          "id": "R2",
+          "sha256": "dc811fb1dbbbba206d13db0a00117a081bb88731a9015d0e2cc8a36b69d1a686",
+          "text": "2026-11-06 开始服用贯叶连翘。"
+        },
+        {
+          "date": "2026-11-10",
+          "id": "R3",
+          "sha256": "6f7c096e650b638fdab299704de1b5c2fe8e134e9c0e3b97b884c1f646ba2e73",
+          "text": "2026-11-10 停用圣约翰草。"
+        },
+        {
+          "date": "2026-11-12",
+          "id": "R4",
+          "sha256": "90d39060aab29f2597f60a4b5a9cabacade487a3d7661df0516ae0aecaa44e3a",
+          "text": "2026-11-12 停用伊立替康。"
+        },
+        {
+          "date": "2026-11-16",
+          "id": "R5",
+          "sha256": "3fa82f042b16b6a40ba9f965b908a79e410c1c5c410a99931038e9c54b939e85",
+          "text": "2026-11-16 昨日血小板 86×10⁹/L。"
+        }
+      ],
+      "status": "完整提取回退 · 模型候选 5 项，丢弃 0 项",
+      "trace": [
+        {
+          "id": "SCAN",
+          "ms": 2.17,
+          "output": "5 项程序候选",
+          "refs": [
+            "R1",
+            "R2",
+            "R3",
+            "R4",
+            "R5"
+          ],
+          "status": "完成",
+          "tool": "scan"
+        },
+        {
+          "id": "Qwen",
+          "ms": 8733.42,
+          "output": "完整提取回退 · 模型候选 5 项，丢弃 0 项",
+          "refs": [
+            "R1",
+            "R2",
+            "R3",
+            "R4",
+            "R5"
+          ],
+          "status": "完成",
+          "tool": "model"
+        }
+      ]
+    }
+  },
+  {
+    "note": "2026-11-01 目前治疗方案 FOLFIRINOX。\n2026-11-16 仍在服用贯叶连翘。",
+    "captured": "2026-12-20T05:30:53.417423+00:00",
+    "scan": {
+      "facts": [
+        {
+          "end": 28,
+          "kind": "方案",
+          "name": "FOLFIRINOX",
+          "raw": "FOLFIRINOX",
+          "record": "R1",
+          "source": "程序",
+          "start": 18,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 19,
+          "kind": "草药",
+          "name": "圣约翰草",
+          "raw": "贯叶连翘",
+          "record": "R2",
+          "source": "程序",
+          "start": 15,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 28,
+          "kind": "方案",
+          "name": "FOLFIRINOX",
+          "raw": "FOLFIRINOX",
+          "record": "R1",
+          "source": "模型",
+          "start": 18,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        },
+        {
+          "end": 19,
+          "kind": "草药",
+          "name": "圣约翰草",
+          "raw": "贯叶连翘",
+          "record": "R2",
+          "source": "模型",
+          "start": 15,
+          "state": "当前",
+          "unit": "",
+          "value": ""
+        }
+      ],
+      "failure": null,
+      "origin": {
+        "focus": "",
+        "mode": "候选复核与补漏",
+        "name": "Qwen3.8-27B",
+        "promptHash": "331b1876d4102d6af846dd61f777427bd8a059d505bdf841ae40800002db01a7"
+      },
+      "records": [
+        {
+          "date": "2026-11-01",
+          "id": "R1",
+          "sha256": "34cdad8c68fb276598dbce11f899502a79f4fa34fe7fbc3210f59abdb245de0a",
+          "text": "2026-11-01 目前治疗方案 FOLFIRINOX。"
+        },
+        {
+          "date": "2026-11-16",
+          "id": "R2",
+          "sha256": "a105f79cb03d807a558a42ce55b54d5695c162588e05357529f8d457fcc39d26",
+          "text": "2026-11-16 仍在服用贯叶连翘。"
+        }
+      ],
+      "status": "候选复核与补漏 · 模型候选 2 项，丢弃 0 项",
+      "trace": [
+        {
+          "id": "SCAN",
+          "ms": 1.02,
+          "output": "2 项程序候选",
+          "refs": [
+            "R1",
+            "R2"
+          ],
+          "status": "完成",
+          "tool": "scan"
+        },
+        {
+          "id": "Qwen",
+          "ms": 888.51,
+          "output": "候选复核与补漏 · 模型候选 2 项，丢弃 0 项",
+          "refs": [
+            "R1",
+            "R2"
+          ],
+          "status": "完成",
+          "tool": "model"
+        }
+      ]
+    }
+  }
+]
