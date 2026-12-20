@@ -3,6 +3,7 @@ function orbitLanguage(root,host){
  const toggle=root.getElementById('orb-language')
  const key='guard.orbit.language'
  const dictionary={
+ '当前主诉与症状':'Current symptoms','既往史与肿瘤基线':'History and cancer baseline','在用西药与院外自用':'Medication and supplements','今日中药拟方':'Proposed herbal formula','载入综合陷阱病例':'Load complex case','粘贴完整病历 · 自动分区':'Paste notes · Sort by section','证据工作台':'Evidence desk','返回核查单':'Back to review','查看依据 · 临床规则与循证证据图谱':'Clinical rules and evidence','展开本条证据图':'Open evidence graph','重新分区':'Sort again','确认合成资料并用 AI 分区':'Confirm synthetic notes and sort with AI',
  '▶ 回放本次核查':'▶ Replay review','Ⅱ 暂停回放':'Ⅱ Pause','▶ 继续回放':'▶ Resume','↻ 重新播放':'↻ Replay','要去专业视图查看本次核查依据吗？':'Open the workspace to review this check?','暂时留在这里':'Stay here for now','可以沿证据网络回看病历原文、提取线索和规则。当前病例及补问回答会保留。':'Trace source notes, extracted findings, and rules in the evidence network. Your case and answers will be kept.','同时用 AI 复核病历':'Also review with AI','（耗时较长）':'(takes longer)','正在解析病历并核对规则':'Parsing notes and checking rules','Guard 正在提取病历线索':'Guard is extracting findings','想查看这次核查的依据吗？':'Explore the evidence behind this review?','留在这里':'Stay here','进入专业视图':'Open workspace','本次处理记录':'Processing history','进入专业视图，沿证据网络回看原文和规则。当前病例和回答会保留。':'Explore sources and rules without losing your case or answers.','正在整理核查主题':'Organizing review topics','正在检索医学证据':'Retrieving medical evidence','专业视图':'Workspace','简洁视图':'Guided','01　录入病历':'01　Intake','02　核对风险':'02　Review','03　补问与预览':'03　Follow-up','本次复诊':'Follow-up visit','开始核查 →':'Run checks →','继续补问 →':'Follow-up →','预览核查单 →':'Preview report →','上一步':'Back','为什么提示？':'Why flagged?','本次需要核实的事项':'Items to verify','补充确认':'Follow-up questions','已提供合成示例，可直接核查或替换。请勿输入真实患者信息。':'Use or replace this synthetic example. Never enter real patient information.','确认仅使用合成资料':'Synthetic data only','更多录入方式':'More input options','先核对以下线索。有疑问时，展开查看依据。':'Review these findings. Expand for evidence.',
  '粘贴病历 ↗':'Paste notes ↗','计算与规则 ↗':'Calculations & rules ↗','PDAC 复诊录入 ↗':'PDAC intake ↗','结构化核查 · 仅限合成病例':'Structured review · synthetic only','基于公开标准与指南的原型草案（待执业专科复核）':'Prototype based on public standards and guidelines · specialist review pending',
  '中医肿瘤门诊':'TCM Oncology','复诊工作台':'Follow-up','更多工具':'More tools','患者资料':'Patient','核查':'Review','风险与复核':'Risks','事实修订':'Edit facts','操作记录':'History','完整工作台':'Workspace','快速操作':'Shortcuts',
@@ -932,7 +933,7 @@ function task16(label){
  if(!simple15()&&taskTimer16===null)return
  const running=!!label
  $('task16').hidden=!running
- for(const id of ['next15','back15','switch15','note15','rx15','ok15','ai16','full15','example15'])$(id).disabled=running
+ for(const id of ['next15','back15','switch15','hx20','med20','paste20','aiSort20','combo20','sort20','note15','rx15','ok15','ai16','full15','example15'])$(id).disabled=running
  if(!running){clearInterval(taskTimer16);taskTimer16=null;return}
  text('work16','Guard '+label)
  captureReel('Guard '+label)
@@ -967,12 +968,81 @@ const simple15=()=>host.classList.contains('simple15')
 function mode15(on){
  pauseReel()
  host.classList.toggle('simple15',on)
- text('switch15',on?'专业视图':'简洁视图')
+ text('switch15',on?'证据工作台 ↗':'返回核查单')
  if(on){assessment.close();copy15();render15(ready?1:0)}
  else {requestAnimationFrame(()=>layout(mode));if(!ready&&!extracting&&field('ok').checked)parse(false)}
 }
+const parts20=['note15','hx20','med20']
+let mapped20=null
+function partition20(raw,labels=[]){
+ let idx=0
+ const bins=[[],[],[]]
+ for(const line of raw.split(/\r?\n/)){
+   if(!line.trim())continue
+   const slot=/主诉|症状|瘙痒|肿大|黑便|发热/.test(line)?0:
+     /用药|服用|方案|现用|西药|保健品|利伐沙班|伊立替康|圣约翰草|taking|treatment/i.test(line)?2:
+     /既往|病史|分期|基线|PDAC|胰腺癌|胃炎/i.test(line)?1:0
+   bins[labels[idx++]??slot].push(line)
+ }
+ parts20.forEach((id,i)=>$(id).value=bins[i].join('\n'))
+ mapped20=raw
+}
+function replace20(note,rx,example){
+ if(playback||intake012||taskTimer16!==null)return
+ if(!note.trim()||rx.length>150){text('msg15','请检查病历，拟方限 150 字');return}
+ field('input').value=note;field('input').oninput()
+ field('draft').value=rx;field('ok').checked=example
+ mapped20=null;copy15();render15(0)
+ if(example)$('paste20').value=''
+ else text('msg15','已整理 · 请核对四区内容并确认合成资料')
+}
+$('combo20').onclick=()=>replace20([
+ '2026-12-12 65岁，胰腺癌（PDAC），既往胃炎。',
+ '2026-12-18 今日皮肤瘙痒，近期颈部肿大。',
+ '2026-12-18 当前化疗方案含伊立替康。',
+ '2026-12-18 目前服用利伐沙班。',
+ '2026-12-18 仍在自行服用圣约翰草。'
+].join('\n'),'黄药子、海藻（散剂直服）',true)
+$('aiSort20').onclick=async()=>{
+ const raw=$('paste20').value
+ if(!raw.trim()||playback||intake012||taskTimer16!==null)return
+ const rev=epoch
+ task16('正在按原文整理四区')
+ try{
+   const response=await fetch('/api/partition',{method:'POST',headers:{'Content-Type':'application/json','X-Guard':'synthetic'},body:JSON.stringify({text:raw}),signal:AbortSignal.timeout(195000)})
+   if(!response.ok)throw Error()
+   const {labels}=await response.json()
+   task16('')
+   if(rev===epoch&&raw===$('paste20').value)sort20(labels)
+ }catch{task16('');text('msg15','AI 分区未完成，请核对原文与四格')}
+}
+$('sort20').onclick=()=>sort20([])
+function sort20(labels){
+ const notes=[],rx=[],slots=[]
+ let i=0
+ for(const line of $('paste20').value.split(/\r?\n/)){
+   const m=line.match(/^\s*(?:今日|当日|今日中药)?(?:中药)?拟方\s*[:：]\s*(.+)$/)
+   if(!line.trim())continue
+   const label=labels[i++]
+   if(m)rx.push(m[1])
+   else {notes.push(line);slots.push(label===3?undefined:label)}
+ }
+ const raw=notes.join('\n')
+ if(!raw.trim()||rx.join('、').length>150){text('msg15','病历不能为空，拟方限 150 字');return}
+ replace20(raw,rx.join('、'),false)
+ if(labels.length){partition20(raw,slots);text('msg15','AI 已分区 · 请核对原句与拟方')}
+}
+$('paste20').onpaste=()=>setTimeout(()=>$('sort20').click(),0)
+$('task16').onclick=()=>{
+ const list=put(modal('本次执行轨迹'),'ol','')
+ for(const row of rows17)put(list,'li',row.label)
+ if(!rows17.length)put(list,'li',$('work16').textContent)
+}
+$('task16').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();$('task16').click()}}
 function copy15(){
- $('note15').value=field('input').value
+ if(mapped20!==field('input').value)partition20(field('input').value)
+ $('import20').hidden=!!playback||!!intake012
+ for(const id of parts20)$(id).readOnly=!!playback||!!intake012
  $('rx15').value=field('draft').value
  $('ok15').checked=field('ok').checked
  $('note15').readOnly=$('rx15').readOnly=!!intake012
@@ -995,13 +1065,28 @@ function render15(n,refresh=false){
  const {cards,pending}=lastResult
  const group=(parent,title)=>{const d=put(parent,'details','');put(d,'summary',title);return d}
  const names=c=>[...new Set([...c.refs.map(id=>facts.find(f=>f.id===id)?.name),...(c.rx||[])].filter(Boolean))].join(' × ')
- const priority=c=>c.urgent?0:c.id.includes('HDI')?1:2
+ const priority=c=>c.urgent?0:c.high?0.5:citations20[c.id]?0.8:c.id.includes('HDI')?1:2
  const ordered=[...cards].sort((a,b)=>priority(a)-priority(b))
  function card(c,parent){
-   const el=put(parent,'div','','item15'+(c.urgent?' hot15':''))
+   const el=put(parent,'div','','item15'+(c.urgent||c.high?' hot15':''))
    put(el,'b',[c.title,names(c)].filter(Boolean).join('　'))
    put(el,'p',c.msg)
-   const d=group(el,'为什么提示？')
+   const d=group(el,'查看依据 · 临床规则与循证证据图谱 ↗')
+   const path=put(d,'div','','path20')
+   for(const name of [...new Set([...(c.rx||[]),...c.refs.map(id=>facts.find(f=>f.id===id)?.name)].filter(Boolean))]){
+     put(path,'span',name);put(path,'small','→')
+   }
+   put(path,'span',c.title)
+   const src=citations20[c.rule||c.id]
+   if(src){
+     if(src.quote)put(d,'mark',src.quote)
+     const link=put(d,'a',src.label+' ↗')
+     link.href=src.url;link.target='_blank';link.rel='noopener noreferrer'
+     put(d,'p','境外参考资料 · 待执业专科复核，不代替内地说明书')
+   }
+   put(d,'button','展开本条证据图 ↗','networkAction').onclick=()=>{
+     field('showMap').click();field('filter').value=c.id;draw()
+   }
    put(d,'small','规则编号 · '+c.id)
    const ids=new Set(c.refs.map(id=>facts.find(f=>f.id===id)?.record))
    for(const r of records.filter(r=>ids.has(r.id)))put(d,'p',r.id+'　'+r.text,'quote')
@@ -1013,7 +1098,16 @@ function render15(n,refresh=false){
  if(n===1){
    put(out,'h2',cards.length?'本次需要核实的事项':'未发现匹配的提醒')
    put(out,'p',cards.length?'先核对以下线索。有疑问时，展开查看依据。':'未命中规则不代表安全，请核对资料是否完整。')
+   if(cards.length){
+     const brief=brief20(cards)
+     const lead=put(out,'section','','lead20'+(brief.red?'':' soft'))
+     lead.setAttribute('role','status')
+     put(lead,'small',brief.red?'优先复核 · 处方前':'人工核对 · 未命中不代表安全')
+     put(lead,'b',brief.title)
+     brief.steps.forEach((t,i)=>put(lead,'div','0'+(i+1)+'　'+t))
+   }
    for(const c of ordered)card(c,out)
+   put(out,'button','证据工作台 · 时间线与规则网络 ↗','networkAction').onclick=()=>mode15(false)
  }else{
    put(out,'h2','补充确认')
    put(out,'p','可先跳过不确定的问题。修改回答后系统会重新核查。')
@@ -1039,7 +1133,7 @@ $('back15').onclick=()=>render15(step15-1)
 $('next15').onclick=async()=>{
  if(step15===2)return report()
  if(step15===1)return render15(2)
- if(!$('note15').value.trim()||!$('ok15').checked){text('msg15','请填写病历并确认仅使用合成资料');return}
+ if(!field('input').value.trim()||!$('ok15').checked){text('msg15','请填写病历并确认仅使用合成资料');return}
  const useAI=$('ai16').checked
  clearReel();recording=true;reelStart=performance.now()
  try{
@@ -1061,18 +1155,19 @@ $('next15').onclick=async()=>{
    }else clearReel()
  }
 }
-$('note15').oninput=()=>{
- field('input').value=$('note15').value;field('input').oninput()
+for(const id of parts20)$(id).oninput=()=>{
+ mapped20=parts20.map(k=>$(k).value).filter(Boolean).join('\n')
+ field('input').value=mapped20;field('input').oninput()
  field('draft').value=$('rx15').value;$('ok15').checked=false
 }
 $('rx15').oninput=()=>{field('draft').value=$('rx15').value;field('draft').oninput()}
 $('ok15').onchange=()=>{field('ok').checked=$('ok15').checked}
-$('example15').onclick=()=>{clear();field('sample').selectedIndex=0;field('input').value=samples[0];field('draft').value='黄芪、陈皮';field('ok').checked=true;copy15();render15(0)}
+$('example15').onclick=()=>{$('paste20').value='';mapped20=null;clear();field('sample').selectedIndex=0;field('input').value=samples[0];field('draft').value='黄芪、陈皮';field('ok').checked=true;copy15();render15(0)}
 $('full15').onclick=()=>visit012.open()
 $('switch15').onclick=()=>mode15(!simple15())
 if(!playback&&!['#professional','#ontology','#workspace'].includes(location.hash)){
  host.classList.add('simple15');render15(0)
-}else {text('switch15','简洁视图');$('switch15').hidden=!!playback}
+}else {text('switch15','返回核查单');$('switch15').hidden=!!playback}
 
 orbitLanguage(root,host)
 layout(0)

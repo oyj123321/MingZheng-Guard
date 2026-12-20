@@ -55,6 +55,8 @@ function patientGraph(book,rows,facts,rx,answers,result,ctx,previous={}){
    const config=book.policy.checks.find(r=>r.id===code)
    const path=paths[card.id]={title:card.title,items:[]}
    add(card.id,'提醒',card.title)
+   const citation=typeof citations20==='undefined'?null:citations20[code]
+   if(citation)edge(card.id,'引用',add('ref20:'+code,'文献',citation.label,{url:citation.url,excerpt:citation.quote}))
    if(rule||config)edge(card.id,'触发规则',add('rule:'+code,'规则',code,{
      version:config?book.policy.version:book.version,sha256:config?book.policy.sha256:book.sha256}))
    function item(key,role,text){

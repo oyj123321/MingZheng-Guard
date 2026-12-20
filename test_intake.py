@@ -11,6 +11,16 @@ class Intake(unittest.TestCase):
     def send(self,text,model=False):
         return self.client.post('/api/intake',headers={'X-Guard':'synthetic'},json=dict(text=text,model=model))
 
+    @patch('live.infer')
+    def test_partition(self, infer):
+        def send():
+            return self.client.post('/api/partition',headers={'X-Guard':'synthetic'},json={'text':'既往胃炎\n今日瘙痒'})
+        infer.return_value='[1,0]'
+        self.assertEqual(send().json,{'labels':[1,0]})
+        for raw in ['[true,0]', '[1]', '[1,4]', 'not a list']:
+            infer.return_value=raw
+            self.assertEqual(send().status_code,503)
+
     def test_input(self):
         for s in ['', '2026-02-30 记录', 'x'*1801, 'a\n'*21, 123]:
             self.assertEqual(self.send(s).status_code,400)

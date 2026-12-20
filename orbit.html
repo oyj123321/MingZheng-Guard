@@ -603,12 +603,29 @@ dialog::backdrop{background:#020914bd;backdrop-filter:blur(8px)}
 #orb-reel #orb-seek{padding:0;border:0;box-shadow:none}
 #orb-viewCT #orb-planeCT{height:24px}
 #orb-live:disabled,#orb-next15:disabled{cursor:wait;opacity:.65}
+:host(.simple15) #orb-switch15{display:none}
+#orb-flow{width:min(1010px,100%)}
+#orb-grid20{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px}
+#orb-flow #orb-grid20 label{margin:6px 0;color:#9ce7dc}
+#orb-flow #orb-grid20 textarea{height:clamp(84px,12vh,135px);line-height:1.55;font-size:15px}
+#orb-task16{order:-1;padding:10px 15px;margin:5px 0;cursor:pointer}
+#orb-flow .lead20{border-radius:16px;border:1px solid #80504b;background:linear-gradient(115deg,#421f2b,#191d2d);padding:18px 22px;margin:12px 0;line-height:1.65;color:#ffe7df}
+#orb-flow .lead20 b{font-size:clamp(21px,2.6vw,32px);color:#ff9989;display:block}
+#orb-flow .lead20.soft{background:var(--halo);border-color:#466678;color:#dceaf4}
+#orb-flow .lead20.soft b{color:#9ae3d8}
+#orb-flow .path20{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:10px 0}
+.path20 span{padding:7px 10px;border:1px solid #376474;color:#b7ede5;border-radius:10px}
+#orb-flow mark{display:block;margin:8px 0;padding:10px;background:#373328;color:#ffe0a6;overflow-wrap:anywhere}
+#orb-flow a{color:#93cbff}
+#orb-flow .item15 summary{font-weight:600}
+#orb-task16:focus-visible{outline:2px solid #85eccf}
+@media(max-width:660px){#orb-grid20{grid-template-columns:1fr}#orb-flow #orb-grid20 textarea{height:78px}}
 </style>
 <header>
 <div class="tools">
 <div class="brand"><svg width="27" height="28" viewBox="0 0 28 28" fill="none" stroke="#acbfff" stroke-width="2.5"><path d="M14 2 26 8v12l-12 6L2 20V8zM2 8l12 6 12-6M14 14v12M8 5l12 6v6"/></svg>Guard<span class="seal">证</span></div>
 <div class="crumb hide"><i>/</i>中医肿瘤门诊<i>›</i>复诊工作台</div></div>
-<div class="tools"><button id="orb-switch15">专业视图</button><button id="orb-language" type="button">EN</button><button id="orb-desk" class="hide">更多工具 ↗</button><button id="orb-cmd">快速操作　<kbd>Ctrl K</kbd></button><button id="orb-report">核查摘要 ↗</button>
+<div class="tools"><button id="orb-switch15">证据工作台 ↗</button><button id="orb-language" type="button">EN</button><button id="orb-desk" class="hide">更多工具 ↗</button><button id="orb-cmd">快速操作　<kbd>Ctrl K</kbd></button><button id="orb-report">核查摘要 ↗</button>
 <div class="avatar">医</div></div></header>
 <div id="orb-flow">
 <div class="steps15"><span>01　录入病历</span><span>02　核对风险</span><span>03　补问与预览</span></div>
@@ -616,9 +633,18 @@ dialog::backdrop{background:#020914bd;backdrop-filter:blur(8px)}
 <div id="orb-form15">
 <h2>本次复诊</h2>
 <p>已提供合成示例，可直接核查或替换。请勿输入真实患者信息。</p>
-<label>病历原文<textarea id="orb-note15" class="quote" rows="5" placeholder="每次就诊一行，写明日期、症状和用药"></textarea></label>
+<div id="orb-import20">
+<button id="orb-combo20" class="networkAction">载入综合陷阱病例</button>
+<details><summary>粘贴完整病历 · 自动分区</summary>
+<textarea id="orb-paste20" placeholder="仅限合成资料。按行整理，拟方请另起一行以“今日拟方：”开头。"></textarea>
+<button id="orb-sort20">重新分区</button> <button id="orb-aiSort20">确认合成资料并用 AI 分区</button> <small>按关键词分区，请核对混合语句及时间。分区将替换四格内容。</small></details></div>
+<div id="orb-grid20">
+<label>01　当前主诉与症状<textarea id="orb-note15" class="quote" placeholder="主诉、出现时间及其他记录"></textarea></label>
+<label>02　既往史与肿瘤基线<textarea id="orb-hx20" class="quote" placeholder="诊断、分期、既往史"></textarea></label>
+<label>03　在用西药与院外自用<textarea id="orb-med20" class="quote" placeholder="化疗、伴随用药、保健品"></textarea></label>
+<label>04　今日中药拟方<textarea id="orb-rx15" class="quote" maxlength="150" placeholder="药名、剂型、用法"></textarea></label></div>
 <button id="orb-ct" class="networkAction" hidden>浏览公开 CT 示例 ↗</button>
-<label>今日拟方<input id="orb-rx15" class="quote" placeholder="可留空，缺失信息仍需核实"></label>
+
 <label><input type="checkbox" id="orb-ok15"> 确认仅使用合成资料</label>
 <label><input type="checkbox" id="orb-ai16" checked> 同时用 AI 复核病历 <small>（耗时较长）</small></label>
 <details><summary>更多录入方式</summary><button id="orb-example15">载入合成示例</button> <button id="orb-full15">结构化录入</button></details>
@@ -630,8 +656,8 @@ dialog::backdrop{background:#020914bd;backdrop-filter:blur(8px)}
 <div class="reelRow"><button id="orb-reelPlay" class="ghost">▶ 回放本次核查</button><input id="orb-seek" type="range" min="0" value="0" step="1" aria-label="回放步骤"><small id="orb-reelCount"></small></div>
 <div id="orb-reelFrame" hidden><span id="orb-reelTime"></span> <span id="orb-reelText" class="quote"></span></div>
 </div>
-<div id="orb-task16" hidden><i aria-hidden="true"></i><div class="work17"><strong role="status" id="orb-work16"></strong><div id="orb-detail17" class="quote"></div></div><small id="orb-clock16"></small></div>
-<div id="orb-invite17" hidden><div><strong>要去专业视图查看本次核查依据吗？</strong><div>可以沿证据网络回看病历原文、提取线索和规则。当前病例及补问回答会保留。</div></div><button id="orb-stay17">暂时留在这里</button><button class="networkAction" id="orb-go17">进入专业视图 ↗</button></div>
+<div id="orb-task16" role="button" tabindex="0" title="查看执行轨迹" hidden><i aria-hidden="true"></i><div class="work17"><strong role="status" id="orb-work16"></strong><div id="orb-detail17" class="quote"></div></div><small id="orb-clock16"></small></div>
+<div id="orb-invite17" hidden><div><strong>核查单已预览 · 按需追溯</strong><div>可以沿证据网络回看病历原文、提取线索和规则。当前病例及补问回答会保留。</div></div><button id="orb-stay17">暂时留在这里</button><button class="networkAction" id="orb-go17">打开证据工作台 ↗</button></div>
 <div class="foot15"><button id="orb-back15">上一步</button><span id="orb-msg15" role="status"></span><button id="orb-next15"></button></div>
 </div>
 <div id="orb-mobile"><button data-view="left">患者资料</button><button data-view="main">核查</button><button data-view="right">风险与复核</button></div>
@@ -684,5 +710,5 @@ dialog::backdrop{background:#020914bd;backdrop-filter:blur(8px)}
 <dialog id="orb-source17" aria-label="病历原文">
 <div class="flex"><h2 id="orb-sourceHead17"></h2><button class="icon" id="orb-sourceClose17" type="button">✕</button></div>
 <div id="orb-sourceBody17" class="stack"></div>
-<div class="srcActions"><button id="orb-sourceOpen17" class="networkAction" type="button">在专业视图中打开 ↗</button></div>
+<div class="srcActions"><button id="orb-sourceOpen17" class="networkAction" type="button">在证据工作台中打开 ↗</button></div>
 </dialog>

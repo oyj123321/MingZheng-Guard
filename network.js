@@ -57,11 +57,21 @@ function draw(){
    add(f.id,f.name+' · '+f.state,1,()=>locate(f))
  }
  for(const a of selected)if(!date||a.refs.some(id=>positions.has(id))){
-   add(a.id,a.id+' · '+a.title,2,()=>openKB(a.rule||a.id))
+   add(a.id,a.id+' · '+a.title,2,()=>{
+     const ref=citations20[a.rule||a.id]
+     if(ref)window.open(ref.url,'_blank','noopener,noreferrer')
+     else openKB(a.rule||a.id)
+   })
  }
  const drawn=edges.filter(([,k])=>k!=='关联'&&k!=='补问')
  for(const card of selected){
    if(!positions.has(card.id))continue
+   const source=citations20[card.rule||card.id]
+   if(source){
+     const ref='ref20:'+card.id
+     add(ref,source.label+' ↗',3,()=>window.open(source.url,'_blank','noopener,noreferrer'))
+     drawn.push([card.id,'参考',ref])
+   }
    for(const item of context.patient.paths[card.id].items){
      if(item.key.startsWith('q:')){
        add(item.key,item.role+' · '+item.text,1,()=>{

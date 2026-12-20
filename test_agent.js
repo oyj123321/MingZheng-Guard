@@ -84,3 +84,15 @@ assert.equal(plan.queue[0].action,'inspect')
 assert.equal(result.cards[0].title,before)
 assert(plan.queue.some(t=>t.impact))
 console.log('conditional checks, provenance and planning OK')
+
+{
+ const combo=run(['利伐沙班','圣约翰草','伊立替康','皮肤瘙痒','颈部肿大'],{},['黄药子','海藻'])
+ assert.deepEqual(combo.cards.filter(c=>c.high).map(c=>c.id),['HDI-001','HDI-020'])
+ assert.equal(combo.cards.find(c=>c.id==='RX-HYZ').urgent,undefined)
+ for(const state of ['既往','否认','未知','计划','排除']){
+   const r=runAgent(book,[{name:'利伐沙班',state:'当前',id:'d'},{name:'圣约翰草',state,id:'h'}],[],{})
+   assert(!r.cards.some(c=>c.high))
+ }
+ assert(!run(['利伐沙班','圣约翰草'],{'HDI-020.left':'否认'}).cards.some(c=>c.high))
+ assert(!run([],{},['海藻']).cards.some(c=>c.id==='RX-HYZ'))
+}

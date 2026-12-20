@@ -80,12 +80,21 @@ html,body{height:100%;margin:0!important;padding:0!important;overflow:hidden!imp
 #drawer14 textarea,#drawer14 input,#drawer14 select{max-width:100%;box-sizing:border-box}
 #drawer14 #input{min-height:185px}
 }
+#content .audit20,#sheet .audit20{border-top:1px solid #456;margin-top:20px}
+@page{size:A4;margin:17mm}
+@media print{
+ body > :not(#paper){display:none!important}
+ body,html,#paper,#sheet{height:auto!important;overflow:visible!important;width:auto!important;padding:0!important;margin:0!important;background:white!important}
+ #sheet *{color:#10232d!important;overflow-wrap:anywhere;white-space:pre-line}
+ #sheet .audit20{break-before:page;margin:0;font-size:11px;line-height:1.35}
+ #sheet p{line-height:1.5}
+}
 </style>
 <div id="orbit"></div><template id="orbitTemplate">__ORBIT__</template>
 <dialog id="drawer14" aria-label="复诊操作">
 <div class="dock14"><strong id="section14">复诊操作</strong><button id="back14" type="button">返回工作台 ×</button></div>
 <div id="switch14"></div><div id="scroll14">
-<header><button onclick="document.getElementById('orbit').scrollIntoView()">↑ Orbit III</button><strong>明证 Guard</strong><span>v0.15.5　 /　 中医肿瘤门诊</span><div class="spacer"></div><button id="openKB">医学知识库</button><a href="/demo">固定病例演示</a>　<a href="/bench">评测报告</a>　<a href="/lab">模型实验室</a></header>
+<header><button onclick="document.getElementById('orbit').scrollIntoView()">↑ Orbit III</button><strong>明证 Guard</strong><span>v0.20.6　 /　 中医肿瘤门诊</span><div class="spacer"></div><button id="openKB">医学知识库</button><a href="/demo">固定病例演示</a>　<a href="/bench">评测报告</a>　<a href="/lab">模型实验室</a></header>
 <main>
 <div class="bar"><div><h1>复诊 · 处方前核查</h1><small>从就诊记录提取事实，核对来源与实际用药，生成待复核清单。</small></div><button id="atlasOpen" class="atlasEntry">规则网络 ↗</button><button id="preview" class="primary">预览核查单 ↗</button></div>
 <div class="line" id="top"><select id="sample" aria-label="载入情景"><option>01　合用线索</option><option>02　停用日期未知</option><option>03　跨次矛盾</option><option>04　支架急症</option><option>05　英文复诊</option><option>06　跨次用药区间</option><option>07　方案待确认</option><option>空白 · 自拟病例</option></select><button id="reset">重新载入</button><small>切换将重置编辑</small><div class="spacer"></div><span class="badge" id="mode">快速核查</span><button id="openCompare">同病例 AI 对照</button><button id="tour" class="primary">60 秒演示</button></div>
@@ -110,7 +119,7 @@ html,body{height:100%;margin:0!important;padding:0!important;overflow:hidden!imp
 <footer>仅限合成病例演示，规则未完成临床审核。只核查指定药对、支架线索和资料完整性。未命中、未知或已排除均不代表安全。意见仅在当前页面保留，不实际发送。</footer></main></div></dialog>
 <dialog id="evidence"><div class="bar"><h2>原文与依据</h2><button onclick="this.closest('dialog').close()">关闭</button></div><div id="audit"></div><hr>
 <div id="sources"></div></dialog>
-<dialog id="report"><div class="bar"><button onclick="this.closest('dialog').close()">返回</button><button id="print" class="primary">打印 / 保存 PDF</button></div><div id="content"></div></dialog>
+<dialog id="report"><div class="bar"><button onclick="this.closest('dialog').close()">返回</button><label><input type="checkbox" id="append20">附第 2 页 · 依据与覆盖清单</label><button id="print" class="primary">打印 / 保存 PDF</button></div><div id="content"></div></dialog>
 <div id="paper" hidden><div id="sheet"></div></div>
 <dialog id="library"><div class="bar"><h2>医学知识库 · 演示草案</h2><button onclick="this.closest('dialog').close()">关闭</button></div><details class="rag010" ontoggle="inventory010(this)"><summary>原始资料 · 制剂与版本</summary><div id="sourceList010"></div></details><input id="search"  placeholder="查标准名、别名、编号或来源"><select id="type"></select><div id="catalog"></div></dialog>
 <dialog id="fast13" style="width:min(700px,94vw);background:#102331;color:#d9ecec;border:1px solid #37606b;border-radius:18px;padding:24px">
@@ -306,7 +315,7 @@ $('add').onclick=()=>{
  facts.push({id:'F'+(facts.length+1),raw,name:raw,kind:$('kind').value,record:r.id,start,end,state:'未知',original:'未知',source:'补录'})
  $('term').value='';$('addMsg').textContent='已补录，请核实状态。';changed('补录 '+r.id+' '+raw)
 }
-function draft(){return [...new Set($('draft').value.split(/[，,、;；]+/).map(s=>s.trim()).filter(Boolean))]}
+function draft(){return [...new Set($('draft').value.split(/[，,、;；\n]+/).map(s=>s.trim()).filter(Boolean))]}
 for(const t of ['白术','组成不详','清空']){
  put($('rx'),'button',t).onclick=()=>{const a=draft();$('draft').value=t==='清空'?'':(a.includes(t)?a.filter(x=>x!==t):a.concat(t)).join('、');$('draft').oninput()}
 }
@@ -318,33 +327,50 @@ $('save').onclick=()=>{
  review=[$('who').value,$('action').value,$('why').value].join(' · ')
  log(review);$('status').textContent=review;sheet()
 }
+function brief20(cards){
+ const urgent=cards.filter(c=>c.urgent)
+ const pairs=cards.filter(c=>c.high).map(c=>c.id==='HDI-020'?'利伐沙班':'伊立替康')
+ const red=!!(urgent.length||pairs.length)
+ const liver=cards.some(c=>['RX-HYZ','OBS-SKIN'].includes(c.id))
+ const title=urgent.length?urgent.map(c=>c.title).join('、'):pairs.length?'圣约翰草 × '+pairs.join('、'):'核对用药与症状'
+ return {red,title,steps:[
+  urgent.length?'优先核查急症线索，交医师及时评估。':pairs.length?'核实圣约翰草合用时间，按说明书复核相互作用。':'核对用药起止、剂量及拟方成分。',
+  liver?'核对近期肝功能、胆红素及报告日期。':'核对当前治疗阶段所需检验与报告日期。',
+  pairs.length&&urgent.length?'同时复核圣约翰草与'+pairs.join('、')+'的合用。':cards.some(c=>c.id==='RX-HYZ')?'黄药子需复核肝损伤风险，不自动放行。':'资料不全交医师确认，不自动开方或放行。'
+ ]}
+}
 function sheet(){
  const out=$('sheet');out.replaceChildren()
- put(out,'h2','明证 Guard　 /　 处方前核查单 · v0.15.5')
- put(out,'small','仅限合成演示 · 不用于诊疗 · 规则 '+book.version+' / 条件 '+book.policy.version+' · 第 '+revision+' 次核查 · '+modelStatus)
- for(const [title,value] of [
- ['本轮循证资料',history099.filter(x=>x.revision===revision&&x.result?.snapshot).map(x=>x.data.query+' · '+x.result.status+' '+x.result.items.map(d=>d.title+' '+d.version+' '+d.section+' '+d.review).join(' / ')).join('\n')||'未检索或已更新病例'],
- ['五项核查',context.assessments.map(x=>x.join(' · ')).join('\n')],
- ['结构化复诊',visit012.report()],
- ['主体复核',context.timeline099.map(t=>t.id+' '+t.name+' · '+t.owner+' · '+t.date).join('\n')],
- ['就诊来源',records.map(r=>r.id+'　'+r.text).join('\n')],
- ['候选事实',facts.map(f=>f.record+' '+f.name+'（'+f.state+'）').join('、')||'未提取'],
- ['今日拟方',draft().join('、')||'未录入'],
- ['提醒与待办',alerts.map(a=>a.id+'　'+a.title+'　'+a.msg).join('\n')],
- ['逐项处置',alerts.map(a=>a.id+'　'+(decisions[a.id]||'尚未记录')).join('\n')],
- ['证据待核',context.review.issues.map(i=>i.id+' '+i.reason).join('\n')||'未发现结构异常，未作医学验证'],
- ['公开标签查证 · 未审核，不判定实际合用',runs.at(-1)?.lookup.map(h=>h.id+' '+h.label+' · '+h.status+' · §'+h.section+' '+h.prompts.join(' ')).join('\n')||'未匹配，不能推定安全'],
- ['核验队列',context.review.queue.map(t=>t.text).join('\n')||'无自动任务'],
- ['条件核查',context.notes.join('\n')||'无额外线索'],['补问记录',answersText()],['本次复核',review||'尚未记录'],
- ['范围与来源',book.rules.filter(r=>r.url).map(r=>r.id+' · '+r.source).join(' / ')+'。规则草案，未命中不代表安全，转交仅模拟。']]){
- put(out,'h3',title);put(out,'p',value)}
- $('content').textContent=out.textContent
+ const brief=brief20(alerts)
+ put(out,'h2','明证 Guard　 /　 处方前核查单')
+ put(out,'small','仅限合成演示 · 待执业专科复核 · 未命中不代表安全')
+ const section=(title,value)=>{put(out,'h3',title);put(out,'p',value)}
+ section(brief.red?'优先复核':'复核摘要',brief.title)
+ const risks=alerts.filter(a=>a.urgent||a.high||citations20[a.id]||a.rule||a.id==='OBS-BLEED'||a.title.includes('失败'))
+ section('风险与用药核对',risks.map(a=>a.title+(a.rx?' · '+a.rx.join('、'):'')).join('\n')||'未确认高危组合，仍需人工核对。')
+ section('待核对事项',brief.steps.join('\n'))
+ section('医师处理确认',review||'待确认　　签名 __________　日期 __________')
+ if($('append20').checked){
+   const audit=put(out,'section','','audit20')
+   put(audit,'h2','附录　/　溯源与规则覆盖')
+   put(audit,'small','规则 '+book.version+' · 第 '+revision+' 次核查 · 完整逐项记录见工作台 JSON 导出')
+   for(const [title,items] of [
+    ['规则覆盖',book.rules.map(r=>r.id+' '+(alerts.find(c=>c.id===r.id)?.title||'无对应提醒')+' · '+r.source)],
+    ['关联证据',alerts.map(a=>a.id+' ← '+[...new Set(a.refs.map(id=>facts.find(f=>f.id===id)?.record))].join(' / ')+' '+(citations20[a.id]?.label||a.source||'人工复核'))],
+    ['核查范围',context.assessments.map(x=>x.join(' · '))],
+    ['补问与处理', [answersText(),...Object.values(decisions)]]
+   ]){
+    put(audit,'h3',title)
+    put(audit,'p',items.join('\n')||'未记录')
+   }
+ }
 }
 $('export').onclick=()=>{
- const json=JSON.stringify({version:'0.15.5',intake012,history099,visual099,decisions,context,records,facts,edges,alerts,answers,runs,rulebook:book,draft:draft(),review,events,modelStatus},null,2)
+ const json=JSON.stringify({version:'0.20.6',intake012,history099,visual099,decisions,context,records,facts,edges,alerts,answers,runs,rulebook:book,draft:draft(),review,events,modelStatus},null,2)
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download='guard-synthetic.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
-$('preview').onclick=()=>{sheet();const copy=$('sheet').cloneNode(true);copy.removeAttribute('id');$('content').replaceChildren(copy);$('report').showModal()}
+$('append20').onchange=()=>{sheet();const copy=$('sheet').cloneNode(true);copy.removeAttribute('id');$('content').replaceChildren(copy)}
+$('preview').onclick=()=>{$('append20').checked=false;$('append20').onchange();$('report').showModal()}
 $('print').onclick=()=>{$('report').close();window.print()}
 $('example13').onclick=()=>{$('note13').value='2026-12-10 当前使用伊立替康，胆道支架在位。\n2026-12-18 目前服用圣约翰草。患者否认呕血，但昨夜黑便。';$('rx13').value='黄芪'}
 $('fast13').onclose=()=>$('fastForm13').reset()

@@ -60,6 +60,7 @@ function runAgent(book, facts, draft, answers, registry=guardTools) {
       msg:involved.join('、')+' 仅为拟用。'+(match?r.message:'未确认共同使用，不能推定安全。')})
     trace.push({tool:'draft',id,status:'完成',refs:refs.map(f=>f.id),output:title})
   }
+  review20(active,draft,answers,cards,trace,questions)
   const extra=active.filter(f=>!f.edited&&(f.source==='模型'||(f.model&&f.model!==f.state)))
   if(extra.length)cards.push({id:'REV',title:'模型独有或分歧线索',msg:'逐项回查原句，修订或排除。',
     refs:extra.map(f=>f.id),cls:'neutral'})
@@ -122,7 +123,7 @@ const guardTools={
     else if(hit){title=r.title;msg=r.message}
     else if(right.length||get('right')){title='时间关系待核实';msg='核对实际使用及末次停用日期。'}
     if(disputed){title='证据分歧 · '+title;msg='原始陈述与其他记录或补问不一致。'+msg}
-    return {refs,ask,title,msg,cls:hit||disputed?'':'neutral'}
+    return {refs,ask,title,msg,high:hit&&!disputed&&r.id==='HDI-001'&&left.length>0&&right.length>0,cls:hit||disputed?'':'neutral'}
   },
   draft(r,facts,rx){
     const incomplete=rx.some(x=>r.unknown.some(k=>x.includes(k)))
@@ -138,3 +139,40 @@ const guardTools={
   }
 }
 if(typeof module!=='undefined')module.exports={runAgent,guardTools}
+
+// Additional, jurisdiction-specific review prompts. No treatment decisions.
+function review20(active,rx,answers,cards,trace,questions){
+  const usable=active.filter(f=>f.source!=='模型'||f.edited)
+  function emit(id,title,msg,items,props={}){
+    const refs=items.map(f=>f.id)
+    cards.push({id,title,msg,refs,cls:'neutral',review:'待执业专科复核',source:citations20[id].label,...props})
+    trace.push({id,tool:props.rx?'draft':id==='HDI-020'?'interaction':'verify',status:'完成',refs,output:title})
+  }
+  const drug=usable.filter(f=>f.name==='利伐沙班')
+  const herb=usable.filter(f=>f.name==='圣约翰草')
+  const possible=f=>!['否认','既往','计划'].includes(f.state)
+  if(drug.some(possible)&&herb.some(possible)){
+    const pair=drug.concat(herb)
+    const high=pair.every(f=>f.state==='当前'&&(f.edited||!f.model||f.model===f.state))&&
+      [answers['HDI-001.right'],answers['HDI-020.left']].every(v=>!v||v==='当前')
+    questions.push(question({id:'HDI-020'},'left','请核对利伐沙班是否仍在使用及末次用药时间'))
+    emit('HDI-020',high?'利伐沙班与圣约翰草 · 避免合用':'利伐沙班与圣约翰草 · 时间待核',
+      high?'美国说明书提示避免合用，可能降低利伐沙班暴露。请核实实际用药并交处方医师复核，勿自行停药。':'核对双方实际用药、否认或停用记录，不能据此认定合用。',pair,{high})
+  }
+  for(const [name,id,msg] of [
+    ['皮肤瘙痒','OBS-SKIN','核对黄疸、尿色及近期胆红素资料。瘙痒不能单独判定胆道梗阻。'],
+    ['颈部肿大','OBS-NECK','核实部位、持续时间及既有检查，交医师评估性质，不推断转移。']
+  ]){
+    const list=usable.filter(f=>f.name===name&&possible(f))
+    if(list.length)emit(id,name+' · 需核实',msg,list)
+  }
+  const found=rx.filter(t=>/[黄黃][药藥]子/.test(t)&&!/去掉|去除|减去|不用|不含|停用|未用|删除/.test(t))
+  if(found.length)emit('RX-HYZ','黄药子 · 肝损伤风险复核','核对药材、剂量、疗程、肝肾功能及其他用药。不能仅凭散剂认定禁用。',[],{rx:found})
+}
+const citations20={
+ 'HDI-001':{label:'美国 CAMPTOSAR 说明书 · §7.2',url:'https://www.dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=e518dfc6-7e93-4fee-a66c-51e1ab71c056&type=display',quote:'Exposure to irinotecan or its active metabolite SN-38 is substantially reduced'},
+ 'HDI-020':{label:'美国 XARELTO 说明书 · §7.3',url:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=10db92f9-2300-4a80-836b-673e1ae91610',quote:"Avoid concomitant use of XARELTO with drugs that are combined P-gp and strong CYP3A inducers (e.g., carbamazepine, phenytoin, rifampin, St. John's wort)"},
+ 'RX-HYZ':{label:'香港卫生署 · 黄药子 · 使用注意',url:'https://www.cmro.gov.hk/files/b5/useful_information/public_health/publication/AdverseEvents_tc_pp.pdf#page=52',quote:'服藥期間定期檢查肝功能，避免與其他有肝毒性藥合用，避免酗酒。'},
+ 'OBS-SKIN':{label:'美国癌症协会 · 症状参考',url:'https://www.cancer.org/cancer/types/pancreatic-cancer/detection-diagnosis-staging/signs-and-symptoms.html'},
+ 'OBS-NECK':{label:'英国 NICE NG12 · 颈部肿块评估参考',url:'https://www.nice.org.uk/guidance/ng12/chapter/Recommendations-organised-by-site-of-cancer'}
+}

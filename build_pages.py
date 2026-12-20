@@ -8,7 +8,7 @@ setup="""
 const sel=field('sample').cloneNode(true)
 sel.id='orb-publicCases';sel.removeChild(sel.lastElementChild)
 const label=put($('form15'),'label','选择合成病例')
-label.append(sel);$('note15').parentElement.before(label)
+label.append(sel);$('grid20').before(label)
 sel.onchange=()=>{
  clear();field('sample').selectedIndex=sel.selectedIndex
  field('input').value=samples[sel.selectedIndex];field('draft').value='黄芪、陈皮';field('ok').checked=true
