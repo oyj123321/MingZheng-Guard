@@ -43,8 +43,10 @@ function evidenceSearch010(host,current,timeline){
    q.disabled=find.disabled=ask.disabled=true;tags.hidden=true
    out.textContent=generate?'检索并核对逐字选引…':'正在检索本地资料…'
    try{
-     const res=await (!generate&&current.prefetch?.query===query?current.prefetch.response:fetch('/api/rag',{method:'POST',headers:{'Content-Type':'application/json','X-Guard':'assist'},
-       body:JSON.stringify(data),signal:AbortSignal.timeout(218000)}))
+     const cached=!generate&&current.prefetch?.query===query?await current.prefetch.response:null
+     if(context!==current)return
+     const res=cached?.ok?cached:await fetch('/api/rag',{method:'POST',headers:{'Content-Type':'application/json','X-Guard':'assist'},
+       body:JSON.stringify(data),signal:AbortSignal.timeout(218000)})
      current.prefetch=null
      if(!res.ok)throw Error()
      const d=await res.json()

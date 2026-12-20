@@ -93,6 +93,11 @@ with sync_playwright() as pw:
         p.click('#orb-back15')
         p.check('#orb-ai16')
         if len(sys.argv)==1:
+            rag_calls=[]
+            def rag_fail(route):
+                rag_calls.append(1)
+                route.fulfill(status=503,body='{}')
+            p.route('**/api/rag',rag_fail)
             attempts=[]
             def fail_ai(route):
                 if route.request.post_data_json.get('model'):
@@ -112,7 +117,7 @@ with sync_playwright() as pw:
         expect(p.locator('#orb-task16')).to_be_hidden(timeout=240000 if len(sys.argv)>1 else 15000)
         expect(p.locator('#orb-next15')).to_contain_text('继续补问')
         if len(sys.argv)==1:
-            assert len(attempts)==2
+            assert len(attempts)==2 and len(rag_calls)==2,(attempts,rag_calls)
             expect(p.locator('#orb-reason')).to_contain_text('HTTP 503')
             expect(p.locator('#orb-output15')).to_contain_text('黑便')
             calls.clear()

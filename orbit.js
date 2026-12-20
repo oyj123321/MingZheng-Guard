@@ -657,7 +657,7 @@ async function live(){
  $('progress').style.width='12%'
  const duration=t=>((performance.now()-t)/1000).toFixed(1)+'s'
  const query=context.queryOrbit?.()
- const prefetch=query?{query,response:fetch('/api/rag',{method:'POST',headers:{'Content-Type':'application/json','X-Guard':'assist'},body:JSON.stringify({query,generate:false}),signal:AbortSignal.timeout(30000)}).catch(()=>null)}:null
+ const prefetch=query?{query,response:fetch('/api/rag',{method:'POST',headers:{'Content-Type':'application/json','X-Guard':'assist'},body:JSON.stringify({query,generate:false}),signal:AbortSignal.timeout(90000)}).catch(()=>null)}:null
  if(prefetch&&taskTimer16!==null){
    const log=rows17
    prefetch.response.then(response=>{
