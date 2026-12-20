@@ -46,10 +46,22 @@ with sync_playwright() as pw:
         # Quick check: evidence follows risk cards.
         p.uncheck('#orb-ai16')
         p.fill('#orb-note15','2026-12-10 当前使用伊立替康，胆道支架在位。\n2026-12-18 目前服用圣约翰草。患者否认呕血，但昨夜黑便。')
+        expect(p.locator('#orb-reel')).to_be_hidden()
         p.check('#orb-ok15')
         p.click('#orb-next15')
         expect(p.locator("#orb-task16")).to_be_hidden(timeout=240000 if len(sys.argv)>1 else 6000)
         expect(p.locator('#orb-next15')).to_contain_text('继续补问')
+        expect(p.locator('#orb-reel')).to_be_visible()
+        calls=[]
+        p.on('request',lambda req:calls.append(req.url) if '/api/' in req.url else None)
+        p.click('#orb-reelPlay')
+        expect(p.locator('#orb-reelFrame')).to_be_visible()
+        p.click('#orb-reelPlay')
+        p.locator('#orb-seek').press('End')
+        expect(p.locator('#orb-reelPlay')).to_contain_text('重新播放')
+        p.locator('#orb-seek').press('Home')
+        expect(p.locator('#orb-reelCount')).to_contain_text('1 /')
+        assert not calls,calls
         det=p.locator('details:has(> #orb-history17)')
         assert det.get_attribute('open') is None
         assert p.locator('#orb-output15').evaluate("x=>x.firstElementChild.tagName==='H2' && x.lastElementChild.tagName==='DETAILS'")
@@ -75,13 +87,22 @@ with sync_playwright() as pw:
         expect(p.locator('#atlas')).to_be_visible()
         p.keyboard.press('Escape')
         expect(p.locator('#atlas')).to_be_hidden()
+        expect(p.locator('#orb-output15')).not_to_contain_text('更多核查工具')
+        expect(p.locator('#orb-output15 .item15 summary').first).to_be_visible()
         # 3) default AI path: history survives the re-render and stays traceable
         p.click('#orb-back15')
         p.check('#orb-ai16')
         if len(sys.argv)==1:
+            attempts=[]
             def fail_ai(route):
                 if route.request.post_data_json.get('model'):
-                    time.sleep(.8)
+                    attempts.append(1)
+                    if len(attempts)==3:
+                        data=dict(facts=[],trace=[],origin=None)
+                        data.update(status='模型候选 0 项，丢弃 0 项',failure=None)
+                        route.fulfill(json=data)
+                        return
+                    time.sleep(.3)
                     route.fulfill(status=503,body='{}')
                 else:route.continue_()
             p.route('**/api/intake',fail_ai)
@@ -90,6 +111,15 @@ with sync_playwright() as pw:
             expect(p.locator('#orb-task16')).to_be_visible(timeout=10000)
         expect(p.locator('#orb-task16')).to_be_hidden(timeout=240000 if len(sys.argv)>1 else 15000)
         expect(p.locator('#orb-next15')).to_contain_text('继续补问')
+        if len(sys.argv)==1:
+            assert len(attempts)==2
+            expect(p.locator('#orb-reason')).to_contain_text('HTTP 503')
+            expect(p.locator('#orb-output15')).to_contain_text('黑便')
+            calls.clear()
+            p.click('#orb-retry')
+            expect(p.locator('#orb-retry')).to_be_hidden()
+            assert len(attempts)==3 and not any('/rag' in u for u in calls)
+            expect(p.locator('#orb-output15')).to_contain_text('黑便')
         det=p.locator('details:has(> #orb-history17)')
         assert det.get_attribute('open') is None
         assert p.locator('#orb-output15').evaluate("x=>x.firstElementChild.tagName==='H2' && x.lastElementChild.tagName==='DETAILS'")

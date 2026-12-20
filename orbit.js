@@ -3,7 +3,7 @@ function orbitLanguage(root,host){
  const toggle=root.getElementById('orb-language')
  const key='guard.orbit.language'
  const dictionary={
- '要去专业视图查看本次核查依据吗？':'Open the workspace to review this check?','暂时留在这里':'Stay here for now','可以沿证据网络回看病历原文、提取线索和规则。当前病例及补问回答会保留。':'Trace source notes, extracted findings, and rules in the evidence network. Your case and answers will be kept.','同时用 AI 复核病历':'Also review with AI','（可选，耗时较长）':'(optional, slower)','正在解析病历并核对规则':'Parsing notes and checking rules','Guard 正在提取病历线索':'Guard is extracting findings','想查看这次核查的依据吗？':'Explore the evidence behind this review?','留在这里':'Stay here','进入专业视图':'Open workspace','本次处理记录':'Processing history','进入专业视图，沿证据网络回看原文和规则。当前病例和回答会保留。':'Explore sources and rules without losing your case or answers.','正在整理核查主题':'Organizing review topics','正在检索医学证据':'Retrieving medical evidence','专业视图':'Workspace','简洁视图':'Guided','01　录入病历':'01　Intake','02　核对风险':'02　Review','03　补问与预览':'03　Follow-up','本次复诊':'Follow-up visit','开始核查 →':'Run checks →','继续补问 →':'Follow-up →','预览核查单 →':'Preview report →','上一步':'Back','为什么提示？':'Why flagged?','本次需要核实的事项':'Items to verify','更多核查工具':'More tools','补充确认':'Follow-up questions','已提供合成示例，可直接核查或替换。请勿输入真实患者信息。':'Use or replace this synthetic example. Never enter real patient information.','确认仅使用合成资料':'Synthetic data only','更多录入方式':'More input options','先核对以下线索。有疑问时，展开查看依据。':'Review these findings. Expand for evidence.',
+ '▶ 回放本次核查':'▶ Replay review','Ⅱ 暂停回放':'Ⅱ Pause','▶ 继续回放':'▶ Resume','↻ 重新播放':'↻ Replay','要去专业视图查看本次核查依据吗？':'Open the workspace to review this check?','暂时留在这里':'Stay here for now','可以沿证据网络回看病历原文、提取线索和规则。当前病例及补问回答会保留。':'Trace source notes, extracted findings, and rules in the evidence network. Your case and answers will be kept.','同时用 AI 复核病历':'Also review with AI','（耗时较长）':'(takes longer)','正在解析病历并核对规则':'Parsing notes and checking rules','Guard 正在提取病历线索':'Guard is extracting findings','想查看这次核查的依据吗？':'Explore the evidence behind this review?','留在这里':'Stay here','进入专业视图':'Open workspace','本次处理记录':'Processing history','进入专业视图，沿证据网络回看原文和规则。当前病例和回答会保留。':'Explore sources and rules without losing your case or answers.','正在整理核查主题':'Organizing review topics','正在检索医学证据':'Retrieving medical evidence','专业视图':'Workspace','简洁视图':'Guided','01　录入病历':'01　Intake','02　核对风险':'02　Review','03　补问与预览':'03　Follow-up','本次复诊':'Follow-up visit','开始核查 →':'Run checks →','继续补问 →':'Follow-up →','预览核查单 →':'Preview report →','上一步':'Back','为什么提示？':'Why flagged?','本次需要核实的事项':'Items to verify','补充确认':'Follow-up questions','已提供合成示例，可直接核查或替换。请勿输入真实患者信息。':'Use or replace this synthetic example. Never enter real patient information.','确认仅使用合成资料':'Synthetic data only','更多录入方式':'More input options','先核对以下线索。有疑问时，展开查看依据。':'Review these findings. Expand for evidence.',
  '粘贴病历 ↗':'Paste notes ↗','计算与规则 ↗':'Calculations & rules ↗','PDAC 复诊录入 ↗':'PDAC intake ↗','结构化核查 · 仅限合成病例':'Structured review · synthetic only','基于公开标准与指南的原型草案（待执业专科复核）':'Prototype based on public standards and guidelines · specialist review pending',
  '中医肿瘤门诊':'TCM Oncology','复诊工作台':'Follow-up','更多工具':'More tools','患者资料':'Patient','核查':'Review','风险与复核':'Risks','事实修订':'Edit facts','操作记录':'History','完整工作台':'Workspace','快速操作':'Shortcuts',
  '核查摘要':'Summary','合成演示':'SYNTHETIC DEMO','复诊 · 处方前核查':'Pre-prescription review',
@@ -528,6 +528,8 @@ function logStep(id,label,detail=''){
 }
 function stopReplay(){clearTimeout(timer);text('play','▷ 轨迹回放')}
 function reset(){
+ failures=[];$('failed').hidden=true
+ if(!recording)clearReel()
  rows17=[]
  assessment.reset()
  $('mobile').lastElementChild.classList.remove('warn')
@@ -564,6 +566,7 @@ function finish(){
  $('live').disabled=!!playback;$('play').disabled=false
 }
 function sync(result,round){
+ if(!recording){clearReel();rows17=[]}
  stopReplay();++runId;busy=false;lastResult=result
  switch14("main")
  assessment.sync(result,round)
@@ -613,9 +616,43 @@ function sync(result,round){
  setPhase(urgent?'error':answer?'idle':'review',urgent?'优先复核':answer?'待复核':'待补问','REVIEW · '+round.revision)
  $('progress').style.width='100%'
 }
+let failures=[]
+function failurePanel(){
+ $('failed').hidden=step15!==1||!failures.length
+ $('retry').hidden=!failures.some(f=>f.stage==='ai')
+ text('reason',failures.map(f=>f.message).join('。')+'。')
+}
+function retrying(code){
+ const label=code==='busy'?'推理服务正忙':code==='worker'?'推理连接中断':'请求暂时失败'
+ if(taskTimer16!==null)task16('准备重试 · '+label+'（1/1）')
+ text('liveState',label+' · 自动重试 1/1')
+}
+$('retry').onclick=async()=>{
+ if(busy||extracting||!ready||taskTimer16!==null)return
+ $('retry').disabled=true
+ const ticket=epoch+1
+ recording=true
+ if(!reel.length)reelStart=performance.now()
+ pauseReel();$('reel').hidden=true
+ task16('重新提取病历线索')
+ try{
+   await parse(true,'',true)
+   if(ticket!==epoch||!ready)return
+   failures=failures.filter(f=>f.stage!=='ai')
+   if(!modelStatus.includes('模型候选'))failures.unshift({stage:'ai',message:modelStatus})
+   log17(modelStatus.replace('模型候选','复核候选'))
+   log17('重新核对规则 · '+alerts.length+' 条提醒')
+   render15(1,true)
+   text('msg15',failures.length?'部分完成 · 请人工复核':'AI 复核完成 · 检索未重跑')
+ }finally{
+   recording=false;task16('');$('retry').disabled=false
+   if(ready&&reel.length){$('seek').max=reel.length-1;frameReel();pauseReel();$('reel').hidden=false}
+ }
+}
 async function live(){
  if(!ready||busy||extracting||playback)return
  if(!field('ok').checked){jump('ok');return}
+ failures=[];failurePanel()
  const before=epoch,begin=performance.now()
  $('progress').style.width='12%'
  const duration=t=>((performance.now()-t)/1000).toFixed(1)+'s'
@@ -633,7 +670,7 @@ async function live(){
  if(epoch!==before+1||!ready)return
  if(taskTimer16!==null){
    cycle17=Infinity
-   log17(modelStatus.includes('模型候选')?'Guard 复核 · '+modelStatus.replace('模型候选','候选线索'):'Guard 提取未完成 · 保留快速核查结果')
+   log17(modelStatus.includes('模型候选')?'Guard 复核 · '+modelStatus.replace('模型候选','候选线索'):modelStatus)
 
    log17('更新结果 · '+alerts.length+' 条提醒')
  }
@@ -641,6 +678,7 @@ async function live(){
  current.prefetch=prefetch
  busy=true;$('live').disabled=$('play').disabled=true
  let partial=!modelStatus.includes('模型候选')
+ if(partial)failures.push({stage:'ai',message:modelStatus})
  $('liveState').textContent=modelStatus+' · '+duration(begin)
  try{
    for(const [stage,label,fn,width] of [['plan','固定主题排序',current.planOrbit,50],['retrieve','动态检索',current.searchOrbit,78]]){
@@ -649,7 +687,7 @@ async function live(){
      let value
      try{value=await fn?.()}catch{}
      if(id!==runId||current!==context)return
-     if(value==null)partial=true
+     if(value==null){partial=true;failures.push({stage,message:label+'未完成，需人工核验'})}
      const event={id:stage==='plan'?'AGENT':'RAG',tool:label,status:value==null?'未完成':'完成',refs:[],
        output:value==null?'转人工核验':String(value),ms:Math.round(performance.now()-t)}
      const latest=runs.at(-1)
@@ -663,7 +701,8 @@ async function live(){
    }
    const urgent=alerts.some(a=>a.urgent)
    setPhase(urgent||partial?'error':'done',urgent?'优先复核':partial?'部分完成':'待复核','REVIEW')
-   const summary=(partial?'部分完成 · 请人工复核':'执行完成')+' · '+duration(begin)
+   failurePanel()
+   const summary=(partial?'部分完成 · '+failures.map(f=>f.stage==='ai'?'AI 提取':f.stage==='plan'?'主题排序':'医学检索').join('、')+'未完成':'执行完成')+' · '+duration(begin)
    text('liveState',summary)
    $('progress').style.width='100%'
    return summary
@@ -718,6 +757,77 @@ document.addEventListener('keydown',e=>{
  if(e.key===' ')put(modal('就诊原文'),'p',records[index].text,'quote')
  else pick((index+(e.key==='ArrowUp'?-1:1)+records.length)%records.length)
 })
+if(!playback&&location.protocol.startsWith('http')){
+ const plane=$('planeCT'),box=$('viewCT'),ctx=$('axial').getContext('2d')
+ let request,buffer,delay
+ function paintCT(){
+   if(!buffer)return
+   const pixels=ctx.createImageData(512,512),data=pixels.data,hu=new Int16Array(buffer,0,262144),mask=new Uint8Array(buffer,524288)
+   for(let i=0;i<hu.length;i++){
+     const g=(hu[i]+150)*255/400,hot=$('maskCT').checked&&(mask[i>>3]&(128>>(i%8)))
+     data[i*4]=hot?255:g;data[i*4+1]=hot?g*.55:g;data[i*4+2]=hot?g*.4:g;data[i*4+3]=255
+   }
+   ctx.putImageData(pixels,0,0)
+ }
+ function loadCT(z){
+   plane.value=z;request?.abort();clearTimeout(delay)
+   buffer=null;ctx.clearRect(0,0,512,512)
+   const num=plane.value
+   text('sliceCT','读取第 '+num+' 层…')
+   delay=setTimeout(async()=>{
+     request=new AbortController()
+     const signal=request.signal
+     try{
+       const res=await fetch('/demo-ct/'+num,{signal})
+       if(!res.ok)throw Error()
+       const bytes=await res.arrayBuffer()
+       if(signal.aborted)return
+       if(bytes.byteLength!==557056)throw Error()
+       buffer=bytes;paintCT();text('sliceCT',num+' / 561')
+     }catch{if(!signal.aborted)text('sliceCT','影像暂不可用')}
+   },90)
+ }
+ $('ct').hidden=!host.hasAttribute('data-ct')
+ $('ct').onclick=()=>{box.showModal();loadCT(312)}
+ $('closeCT').onclick=()=>box.close()
+ box.onclose=()=>{clearTimeout(delay);request?.abort()}
+ plane.oninput=()=>loadCT(plane.value)
+ $('maskCT').onchange=paintCT
+ $('prevCT').onclick=()=>loadCT(+plane.value-1)
+ $('nextCT').onclick=()=>loadCT(+plane.value+1)
+ $('homeCT').onclick=()=>loadCT(312)
+}
+let reel=[],reelTimer=null,recording=false,reelStart=0
+function pauseReel(){
+ clearInterval(reelTimer);reelTimer=null
+ text('reelPlay',$('reelFrame').hidden?'▶ 回放本次核查':+$('seek').value===reel.length-1?'↻ 重新播放':'▶ 继续回放')
+}
+function clearReel(){
+ $('reel').hidden=$('reelFrame').hidden=true
+ pauseReel();reel=[];$('seek').value=0
+}
+function frameReel(){
+ const i=+$('seek').value,frame=reel[i]
+ if(!frame)return
+ $('reelFrame').hidden=false
+ $('seek').style.setProperty('--played',(100*i/Math.max(1,reel.length-1))+'%')
+ text('reelTime','回放 · +'+frame.at+'s')
+ text('reelText',frame.label)
+ text('reelCount',(i+1)+' / '+reel.length)
+ $('seek').setAttribute('aria-valuetext',(i+1)+' / '+reel.length+' '+frame.label)
+ if(i===reel.length-1)pauseReel()
+}
+function captureReel(label){
+ if(recording)reel.push({at:((performance.now()-reelStart)/1000).toFixed(1),label})
+}
+$('seek').oninput=()=>{frameReel();pauseReel()}
+$('reelPlay').onclick=()=>{
+ if(reelTimer!==null)return pauseReel()
+ if(+$('seek').value>=reel.length-1)$('seek').value=0
+ text('reelPlay','Ⅱ 暂停回放')
+ reelTimer=setInterval(()=>{$('seek').stepUp();frameReel()},1500)
+ frameReel()
+}
 let step15=0,taskTimer16=null,rows17=[],cycle17=0
 function historySummary17(){
  const d=$('history17')?.closest('details')
@@ -733,6 +843,7 @@ function log17(line){
  if(!line)return
  const row=typeof line==='string'?{label:line}:line
  rows17.push(row)
+ captureReel(row.label)
  text('detail17',row.label)
  const list=$('history17')
  if(list){historyItem17(list,row);historySummary17()}
@@ -824,6 +935,7 @@ function task16(label){
  for(const id of ['next15','back15','switch15','note15','rx15','ok15','ai16','full15','example15'])$(id).disabled=running
  if(!running){clearInterval(taskTimer16);taskTimer16=null;return}
  text('work16','Guard '+label)
+ captureReel('Guard '+label)
  if(taskTimer16===null){
    const start=performance.now()
    const tick=()=>{
@@ -853,6 +965,7 @@ async function ai16(continueTask=false){
 }
 const simple15=()=>host.classList.contains('simple15')
 function mode15(on){
+ pauseReel()
  host.classList.toggle('simple15',on)
  text('switch15',on?'专业视图':'简洁视图')
  if(on){assessment.close();copy15();render15(ready?1:0)}
@@ -867,6 +980,8 @@ function copy15(){
 }
 function render15(n,refresh=false){
  step15=n
+ failurePanel()
+ pauseReel();$('reel').hidden=!reel.length||recording||n===2
  invite17(false)
  const out=$('output15'),scroll=$('scroll15'),pos=refresh?scroll.scrollTop:0
  out.replaceChildren()
@@ -899,8 +1014,6 @@ function render15(n,refresh=false){
    put(out,'h2',cards.length?'本次需要核实的事项':'未发现匹配的提醒')
    put(out,'p',cards.length?'先核对以下线索。有疑问时，展开查看依据。':'未命中规则不代表安全，请核对资料是否完整。')
    for(const c of ordered)card(c,out)
-   const more=group(out,'更多核查工具')
-   for(const [label,fn] of [['核对提取结果',()=>jump('facts')],['医学资料',reference],['执行轨迹',()=>{field('trace').open=true;jump('trace')}],['追加 AI 提取',()=>ai16()]])put(more,'button',label).onclick=fn
  }else{
    put(out,'h2','补充确认')
    put(out,'p','可先跳过不确定的问题。修改回答后系统会重新核查。')
@@ -928,6 +1041,7 @@ $('next15').onclick=async()=>{
  if(step15===1)return render15(2)
  if(!$('note15').value.trim()||!$('ok15').checked){text('msg15','请填写病历并确认仅使用合成资料');return}
  const useAI=$('ai16').checked
+ clearReel();recording=true;reelStart=performance.now()
  try{
    if(!ready){
      rows17=[];cycle17=0;text('detail17','正在读取就诊记录和拟方');task16('正在解析病历并核对规则')
@@ -935,8 +1049,17 @@ $('next15').onclick=async()=>{
    }
    if(!ready){text('msg15',field('state').textContent);return}
    if(useAI)await ai16(true)
-   else {collect17();render15(1)}
- }finally{task16('')}
+   else {failures=[];collect17();render15(1)}
+ }finally{
+   task16('');recording=false
+   if(ready&&reel.length){
+     $('seek').max=reel.length-1;$('seek').value=0
+     $('seek').style.removeProperty('--played')
+     $('seek').removeAttribute('aria-valuetext')
+     text('reelCount','1 / '+reel.length)
+     $('reel').hidden=false
+   }else clearReel()
+ }
 }
 $('note15').oninput=()=>{
  field('input').value=$('note15').value;field('input').oninput()
@@ -953,7 +1076,7 @@ if(!playback&&!['#professional','#ontology','#workspace'].includes(location.hash
 
 orbitLanguage(root,host)
 layout(0)
-return {jump,findings17(items){
+return {jump,retrying,findings17(items){
  if(taskTimer16===null)return
  for(const f of items.filter(f=>f.source==='模型')){
    const match=facts.find(x=>x.record===f.record&&x.start===f.start&&x.end===f.end)

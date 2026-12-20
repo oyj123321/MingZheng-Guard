@@ -1,4 +1,5 @@
 import json
+import os
 import re
 from pathlib import Path
 from flask import Flask, jsonify, abort, request
@@ -8,6 +9,26 @@ from cases import NOTES, fingerprint
 
 app=Flask(__name__,static_folder=None)
 ROOT=Path(__file__).parent
+@app.get('/demo-ct/<int:z>')
+def demo_ct(z):
+    import os
+    folder=os.getenv('GUARD_CT_DEMO')
+    if not folder or not 1<=z<=561:
+        abort(404)
+    import numpy as np
+    def plane(name,dtype):
+        with (Path(folder)/name).open('rb') as stream:
+            stream.seek(352+(z-1)*512*512*np.dtype(dtype).itemsize)
+            data=np.fromfile(stream,dtype,count=512*512)
+            if data.size!=512*512:
+                abort(503)
+            return data.reshape(512,512)
+    # PANORAMA 100002_00001 only. Raw axial plane, identity scaling, no header.
+    image=plane('ct.nii','<i2')
+    mask=plane('mask.nii','<f8')==1
+    return app.response_class(image.tobytes()+np.packbits(mask).tobytes(),
+        mimetype='application/octet-stream',headers={'Cache-Control':'private, max-age=3600'})
+
 RULE='HDI-001@0.1'
 ALIASES=[r'camptosar|irinotecan|伊立替康',r"st\. john['’]s wort|圣约翰草|贯叶连翘"]
 LABELS=['伊立替康','圣约翰草']
@@ -73,7 +94,7 @@ def home():
     agent='\n'.join((ROOT/n).read_text(encoding='utf-8-sig') for n in ['ontology.js','agent.js','router.js','verification.js','patient.js','review099.js','evidence010.js'])
     workflow='\n'.join((ROOT/n).read_text(encoding='utf-8-sig') for n in ['atlas.js','network.js','workflow.js','clinic.js','clinical013.js','visit012.js','audit013.js'])
     css = (ROOT/'desk.html').read_text(encoding='utf8').split('<style>')[1].split('</style>')[0] + (ROOT/'atlas.css').read_text(encoding='utf8')
-    return themed((ROOT/'visit.html').read_text(encoding='utf-8-sig'), 'visit').replace('__ORBIT__',(ROOT/'orbit.html').read_text(encoding='utf8')).replace('__ORBIT_JS__',(ROOT/'orbit.js').read_text(encoding='utf8')).replace('__STYLE__',css).replace('__ENGINE__',agent).replace('__WORKFLOW__',workflow).replace('__CONFIG__',config), {'Cache-Control':'no-store'}
+    return themed((ROOT/'visit.html').read_text(encoding='utf-8-sig'), 'visit').replace('<div id="orbit">','<div id="orbit" data-ct>' if os.getenv('GUARD_CT_DEMO') else '<div id="orbit">').replace('__ORBIT__',(ROOT/'orbit.html').read_text(encoding='utf8')).replace('__ORBIT_JS__',(ROOT/'orbit.js').read_text(encoding='utf8')).replace('__STYLE__',css).replace('__ENGINE__',agent).replace('__WORKFLOW__',workflow).replace('__CONFIG__',config), {'Cache-Control':'no-store'}
 
 
 @app.get('/api/atlas/label/<int:index>')

@@ -85,7 +85,7 @@ html,body{height:100%;margin:0!important;padding:0!important;overflow:hidden!imp
 <dialog id="drawer14" aria-label="复诊操作">
 <div class="dock14"><strong id="section14">复诊操作</strong><button id="back14" type="button">返回工作台 ×</button></div>
 <div id="switch14"></div><div id="scroll14">
-<header><button onclick="document.getElementById('orbit').scrollIntoView()">↑ Orbit III</button><strong>明证 Guard</strong><span>v0.15.4　 /　 中医肿瘤门诊</span><div class="spacer"></div><button id="openKB">医学知识库</button><a href="/demo">固定病例演示</a>　<a href="/bench">评测报告</a>　<a href="/lab">模型实验室</a></header>
+<header><button onclick="document.getElementById('orbit').scrollIntoView()">↑ Orbit III</button><strong>明证 Guard</strong><span>v0.15.5　 /　 中医肿瘤门诊</span><div class="spacer"></div><button id="openKB">医学知识库</button><a href="/demo">固定病例演示</a>　<a href="/bench">评测报告</a>　<a href="/lab">模型实验室</a></header>
 <main>
 <div class="bar"><div><h1>复诊 · 处方前核查</h1><small>从就诊记录提取事实，核对来源与实际用药，生成待复核清单。</small></div><button id="atlasOpen" class="atlasEntry">规则网络 ↗</button><button id="preview" class="primary">预览核查单 ↗</button></div>
 <div class="line" id="top"><select id="sample" aria-label="载入情景"><option>01　合用线索</option><option>02　停用日期未知</option><option>03　跨次矛盾</option><option>04　支架急症</option><option>05　英文复诊</option><option>06　跨次用药区间</option><option>07　方案待确认</option><option>空白 · 自拟病例</option></select><button id="reset">重新载入</button><small>切换将重置编辑</small><div class="spacer"></div><span class="badge" id="mode">快速核查</span><button id="openCompare">同病例 AI 对照</button><button id="tour" class="primary">60 秒演示</button></div>
@@ -208,9 +208,26 @@ async function parse(model,focus='',fast=false){
    d=playback.scans[$('sample').selectedIndex]
    if(!d||model)throw Error()
  }else{
- const r=await fetch('/api/intake',{method:'POST',headers:{'Content-Type':'application/json','X-Guard':'synthetic'},body:JSON.stringify({text:$('input').value,model,...(fast?{fast:true}:{}),...(focus?{focus}:{})}),signal:AbortSignal.timeout(195000)})
- if(!r.ok)throw Error()
+ const deadline=AbortSignal.timeout(195000)
+ for(let attempt=0;attempt<2;attempt++){
+ let transient=false
+ try{
+ const r=await fetch('/api/intake',{method:'POST',headers:{'Content-Type':'application/json','X-Guard':'synthetic'},body:JSON.stringify({text:$('input').value,model,...(fast?{fast:true}:{}),...(focus?{focus}:{})}),signal:deadline})
+ if(!r.ok){
+   transient=[429,502,503,504].includes(r.status)
+   throw Error('HTTP '+r.status)
+ }
  d=await r.json()
+ transient=['busy','worker'].includes(d.failure)
+ }catch(err){
+   if(!model||!fast||attempt||deadline.aborted||!(transient||err instanceof TypeError))throw err
+   transient=true
+ }
+ if(!model||!fast||attempt||!transient||ticket!==epoch)break
+ orbit.retrying(d?.failure)
+ await new Promise(resolve=>setTimeout(resolve,1500))
+ if(ticket!==epoch)return
+ }
  }
 
  if(ticket!==epoch)return
@@ -226,9 +243,10 @@ async function parse(model,focus='',fast=false){
  $('state').textContent=playback?modelStatus:(model?'Qwen · '+d.status:'程序扫描完成，可追加 Qwen 提取。')
  if(updated)invalidate()
  log($('state').textContent);render()
- }catch{
+ }catch(err){
  if(model&&ticket===epoch){
-   modelStatus='模型请求失败，程序结果保留'
+   const why=err.name==='TimeoutError'?'请求超时':/^HTTP [0-9]{3}$/.test(err.message)?err.message:err instanceof TypeError?'网络连接失败':'响应处理异常'
+   modelStatus='AI 提取未完成 · '+why+'，保留程序结果'
    extraction=extraction.filter(t=>t.tool!=='model').concat({id:'Qwen',tool:'model',refs:[],output:modelStatus,status:'降级'})
    check('模型请求失败')
  }
@@ -302,7 +320,7 @@ $('save').onclick=()=>{
 }
 function sheet(){
  const out=$('sheet');out.replaceChildren()
- put(out,'h2','明证 Guard　 /　 处方前核查单 · v0.15.4')
+ put(out,'h2','明证 Guard　 /　 处方前核查单 · v0.15.5')
  put(out,'small','仅限合成演示 · 不用于诊疗 · 规则 '+book.version+' / 条件 '+book.policy.version+' · 第 '+revision+' 次核查 · '+modelStatus)
  for(const [title,value] of [
  ['本轮循证资料',history099.filter(x=>x.revision===revision&&x.result?.snapshot).map(x=>x.data.query+' · '+x.result.status+' '+x.result.items.map(d=>d.title+' '+d.version+' '+d.section+' '+d.review).join(' / ')).join('\n')||'未检索或已更新病例'],
@@ -323,7 +341,7 @@ function sheet(){
  $('content').textContent=out.textContent
 }
 $('export').onclick=()=>{
- const json=JSON.stringify({version:'0.15.4',intake012,history099,visual099,decisions,context,records,facts,edges,alerts,answers,runs,rulebook:book,draft:draft(),review,events,modelStatus},null,2)
+ const json=JSON.stringify({version:'0.15.5',intake012,history099,visual099,decisions,context,records,facts,edges,alerts,answers,runs,rulebook:book,draft:draft(),review,events,modelStatus},null,2)
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download='guard-synthetic.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 $('preview').onclick=()=>{sheet();const copy=$('sheet').cloneNode(true);copy.removeAttribute('id');$('content').replaceChildren(copy);$('report').showModal()}

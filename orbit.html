@@ -421,7 +421,7 @@ header{flex:none;height:54px}
 #orb-flow h2{font-size:clamp(21px,3vw,28px);margin:6px 0}
 #orb-flow p{color:#bfcbdc;margin:6px 0 12px;line-height:1.65}
 #orb-flow label{display:block;margin:16px 0}
-#orb-flow :is(textarea,input:not([type=checkbox]),select){display:block;width:100%;background:#101824;color:white;border:1px solid #37465e;border-radius:11px;padding:12px;margin-top:7px;font:inherit;line-height:1.7;resize:vertical}
+#orb-flow :is(textarea,input:not([type=checkbox],[type=range]),select){display:block;width:100%;background:#101824;color:white;border:1px solid #37465e;border-radius:11px;padding:12px;margin-top:7px;font:inherit;line-height:1.7;resize:vertical}
 #orb-flow summary{cursor:pointer;color:#9cbfff;padding:6px 0;font-size:14px}
 #orb-flow .item15{background:#121b28;border:1px solid #273447;border-left:3px solid #eab86d;border-radius:12px;margin:10px 0;padding:14px 18px}
 #orb-flow .hot15{border-left-color:#ff927f}
@@ -433,9 +433,6 @@ header{flex:none;height:54px}
 #orb-next15{background:#88edda;color:#042826;padding:12px 24px;font-weight:700;font-size:16px}
 #orb-next15:disabled{opacity:.55}
 @media(max-width:600px){.steps15,.foot15{font-size:12px;padding:9px 0;gap:4px}#orb-flow{font-size:14px}#orb-next15,#orb-switch15{padding:8px;font-size:13px}#orb-msg15{font-size:11px}}
-#orb-task16{display:flex;gap:11px;align-items:center;flex:none;color:#d1d9e8;font-size:14px;padding:12px 14px;background:linear-gradient(115deg,#18243b,#111927);border:1px solid #303e59;border-left:3px solid #74e6d3;border-radius:11px;box-shadow:0 8px 22px #0003;margin:8px 0}
-#orb-task16 i{width:15px;height:15px;border:2px solid #34435a;border-top-color:#74e6d3;border-radius:50%;animation:turn16 .95s linear infinite}
-#orb-task16 small{font-variant-numeric:tabular-nums;margin-left:auto}
 @keyframes turn16{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#orb-task16 i{animation:none}}
 /* Network opens a separate interactive view. */
@@ -457,10 +454,8 @@ button.networkAction{margin:5px 6px 5px 0}
 #orb-atlas:focus-visible,button.networkAction:focus-visible{outline:2px solid #93ffeb;outline-offset:2px}
 #orb-atlas:active,button.networkAction:active{background:#0e292f;box-shadow:inset 0 2px 5px #0006}
 @media(max-width:580px){.app .tabs button{white-space:nowrap;flex:1 0 auto}.app .tabs #orb-atlas{flex-basis:100%}#orb-atlas{padding:6px 8px;font-size:12px;gap:4px;margin-right:0}}
-#orb-task16 i,#orb-task16 small{flex:none}
 .work17{min-width:0}
 #orb-work16,#orb-invite17 strong{color:#9cead9;font-weight:600}
-#orb-detail17{color:#c1ccdc;font-size:13px;line-height:1.6;max-height:3.2em;overflow:auto;overflow-wrap:anywhere}
 #orb-invite17{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:14px 16px;background:linear-gradient(115deg,#18243b,#111927);border:1px solid #3c5369;border-left:3px solid #74e6d3;border-radius:11px;margin:10px 0;font-size:13px;color:#d1d9e8;box-shadow:0 10px 28px #0004;scroll-margin:12px}
 #orb-invite17>div{flex:1 1 265px}
 #orb-invite17 strong{font-size:16px}
@@ -480,6 +475,134 @@ button.networkAction{margin:5px 6px 5px 0}
 #orb-source17 .srcQuote{padding:14px 16px;background:#101824;border-left:3px solid #74e6d3;border-radius:0 10px 10px 0;line-height:1.9;color:#dbe6f5;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 15px;font-size:15px}
 #orb-source17 mark{background:#f5d36b;color:#1a1608;padding:1px 3px;border-radius:4px}
 #orb-source17 .srcActions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+#orb-task16,#orb-reel{
+ flex:none;position:relative;isolation:isolate;margin:8px 0 12px;border:1px solid #2a4455;border-radius:16px;
+ background:radial-gradient(ellipse 240px 140px at 0% 40%,#16454677,transparent),linear-gradient(105deg,#111f2d,#101826);
+ box-shadow:inset 0 1px #ffffff08,0 6px 20px #0002;color:#e3edf5
+}
+#orb-task16{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:16px;padding:18px 20px;overflow:hidden}
+#orb-task16:after{content:'';position:absolute;bottom:0;left:0;height:1px;width:42%;background:linear-gradient(90deg,transparent,#6decd7,transparent);animation:scan18 3.6s ease-in-out infinite alternate}
+@keyframes scan18{to{transform:translateX(140%)}}
+#orb-task16 i{width:40px;height:40px;position:relative;border-radius:50%;border:1px solid #6ffbe336;background:radial-gradient(circle,#defff9 0 7%,#68f6db 9%,#4ae1c948 22%,transparent 56%);box-shadow:0 0 18px #4fefd71a}
+#orb-task16 i:before,#orb-task16 i:after{content:'';position:absolute;border-radius:50%;inset:-1px;border:2px solid transparent;border-top-color:#70ead7;animation:turn16 2s linear infinite}
+#orb-task16 i:after{inset:6px;border:1px solid #79b9ff42;border-bottom-color:#a3ceff;animation:turn16 1.4s linear infinite reverse}
+#orb-work16{display:block;color:#e6fbf8;font-size:15px;line-height:1.5;font-weight:600}
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none){
+ @supports (background-clip:text) or (-webkit-background-clip:text){
+  #orb-task16:not([hidden]) #orb-work16{
+   width:fit-content;max-width:100%;
+   background:linear-gradient(105deg,#a4c6d1 35%,#91e7da 44%,#f5fffe 49%,#fff 51%,#b1f7ec 56%,#a4c6d1 65%) 100% 50% / 260% 100% no-repeat;
+   -webkit-background-clip:text;background-clip:text;color:transparent;
+   animation:guardSweep 2.6s linear infinite
+  }
+ }
+}
+@keyframes guardSweep{0%{background-position:100% 50%}85%,100%{background-position:0% 50%}}
+
+#orb-detail17,#orb-reelText{background:none;border:0;padding:0;margin:0;color:#aec2d4;font:13px/1.6 'Segoe UI','Microsoft YaHei',sans-serif;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#orb-detail17{margin-top:4px}
+#orb-clock16,#orb-reelCount,#orb-reelTime{font:12px/1.5 Consolas,monospace;color:#9de3da;white-space:nowrap}
+#orb-clock16{padding:3px 10px;background:#67dcd90c;border:1px solid #78e7da24;border-radius:20px}
+#orb-clock16:before{content:'';display:inline-block;width:6px;height:6px;margin:0 7px 2px 0;background:#71e6cf;border-radius:50%;box-shadow:0 0 8px #71e6cf88}
+#orb-reel{padding:12px 16px}
+.reelRow,#orb-reelFrame{display:flex;align-items:center;gap:14px}
+#orb-reelPlay{color:#a7f3e5;background:#1b4048;border-color:#366067;white-space:nowrap;padding:7px 11px;border-radius:9px}
+#orb-reelPlay:hover{background:#23555b;color:white}
+#orb-seek{flex:1;min-width:40px;height:26px;margin:0;appearance:none;background:linear-gradient(90deg,#76e5d3 var(--played,0%),#344759 var(--played,0%)) center/100% 4px no-repeat;cursor:ew-resize}
+#orb-seek::-webkit-slider-thumb{appearance:none;width:12px;height:12px;border:2px solid #adfff1;background:#63d6c3;border-radius:50%;box-shadow:0 0 0 4px #73e5d51c}
+#orb-seek::-moz-range-thumb{width:10px;height:10px;border:2px solid #adfff1;background:#63d6c3;border-radius:50%}
+#orb-reelFrame{padding-top:10px;margin-top:10px;border-top:1px solid #8cabb426}
+@media(max-width:520px){#orb-task16{gap:10px;grid-template-columns:32px minmax(0,1fr) auto;padding:13px 11px}#orb-task16 i{width:32px;height:32px}#orb-work16{font-size:14px}#orb-reel{padding:10px}.reelRow,#orb-reelFrame{gap:8px}#orb-clock16{padding:2px 7px}}
+@media(prefers-reduced-motion:reduce){#orb-task16 i:before,#orb-task16 i:after,#orb-task16:after{animation:none}}
+
+/* Shared Orbit surfaces */
+:host{
+ --line:#253a4b;--mut:#9db2c5;--a:#95c6df;--accent:#78e8d5;
+ --glass:linear-gradient(120deg,#112332,#0e1928 75%);
+ --halo:radial-gradient(ellipse 250px 155px at 0 0,#16525459,transparent),var(--glass);
+ --edge:inset 0 1px #ffffff08,0 8px 26px #02070e26;
+ accent-color:var(--accent);scrollbar-color:#355164 transparent
+}
+:host,:host(.simple15){background:radial-gradient(ellipse at 30% -30%,#143440,transparent 64%),#080f19}
+*{scrollbar-width:thin;scrollbar-color:#345063 transparent}
+header{background:linear-gradient(105deg,#0f222e,#0b1421 64%);border-bottom:1px solid var(--line);box-shadow:0 4px 24px #02071126}
+.brand svg{stroke:var(--accent);filter:drop-shadow(0 0 7px #50dfcd42)}
+.avatar{background:linear-gradient(135deg,#276361,#18344b);border:1px solid #437674}
+button,input,textarea,select,summary{transition:background-color .18s,border-color .18s,box-shadow .18s,color .18s}
+button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #78e8d5;outline-offset:2px}
+.tools button,.ghost,.actions14 button,#orb-back15,#orb-flow details button:not(.networkAction),.app select{
+ border:1px solid #30485b;background:#142535;color:#c7dae9;border-radius:9px
+}
+#orb-back15,#orb-flow details button:not(.networkAction){padding:8px 12px}
+.tools button:hover,.ghost:hover,.actions14 button:hover,#orb-back15:hover,#orb-flow details button:hover{color:#bafff4;background:#1a3c45;border-color:#447b80}
+#orb-switch15,#orb-language{color:#a8ebdf;background:#123139;border-color:#2f565e}
+#orb-flow{width:min(890px,100%)}
+.steps15{gap:6px;padding:16px 0}
+.steps15 span{position:relative;text-align:center;padding:10px 2px;border:1px solid transparent;border-radius:11px;background:#101c2b;color:#9bb1c3;font-size:14px}
+.steps15 span[aria-current]{background:linear-gradient(110deg,#164144,#122c39);border-color:#337073;color:#a3f8e7;box-shadow:var(--edge);font-weight:600}
+.steps15 span[aria-current]:before,.app .top .mono:before,#orb-invite17 strong:before{
+ content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#82f2da;margin:0 9px 2px 0;box-shadow:0 0 0 4px #59e4cf13,0 0 12px #64fbd994
+}
+#orb-scroll15{padding:2px 5px 12px 2px;scrollbar-gutter:stable}
+#orb-form15{background:var(--halo);border:1px solid #284557;border-radius:19px;box-shadow:var(--edge);padding:clamp(16px,2.2vw,26px)}
+#orb-flow h2{font-size:clamp(21px,2vw,26px);letter-spacing:.02em;margin:0 0 5px;color:#f0f9ff}
+#orb-flow p{color:#adc3d5;font-size:14px}
+#orb-flow label{margin:13px 0;color:#dbe9f3;font-size:14px}
+#orb-flow :is(textarea,input:not([type=checkbox],[type=range]),select){border-color:#2b4659;background:#091522;color:#e2eef7;box-shadow:inset 0 2px 8px #0002;font-size:15px;padding:10px 13px;margin:7px 0 0}
+#orb-flow :is(textarea,input:not([type=checkbox],[type=range]),select):focus{outline:0;border-color:#58b9ac;box-shadow:0 0 0 3px #60e2c412}
+#orb-flow textarea{height:clamp(104px,15vh,160px)}
+#orb-flow input[type=checkbox]{width:16px;height:16px;vertical-align:-3px;margin:0 6px 0 0;cursor:pointer}
+#orb-form15 label:has(#orb-ai16){background:#14313788;border:1px solid #244952;padding:11px 12px;border-radius:11px;color:#b3f3e6}
+#orb-form15 label:has(#orb-ok15){padding-left:13px}
+#orb-flow #orb-ct{margin:0 0 4px}
+#orb-flow #orb-ct:before{background:radial-gradient(circle,#a6fff3 14%,transparent 18% 41%,#6ed4c8 45% 51%,transparent 55%);border:1px solid #77cfca;border-radius:5px}
+#orb-flow summary{color:#8fdfd7;width:fit-content;font-size:13px;padding:5px 0}
+#orb-flow summary:hover{color:#d3fffa}
+#orb-output15>details,#orb-form15>details{padding:7px 0;border-top:1px solid #263c4e}
+#orb-flow .item15{--tone:#ffd08c;background:radial-gradient(ellipse 300px 150px at 0 0,#a165261f,transparent),var(--glass);border:1px solid #4d443c;border-radius:15px;box-shadow:var(--edge);padding:16px 19px;margin:12px 0}
+#orb-flow .hot15{--tone:#ff9e91;background:radial-gradient(ellipse 320px 170px at 0 0,#ae49302e,transparent),var(--glass);border-color:#664345}
+#orb-flow .item15 b{font-size:16px;color:var(--tone)}
+.item15 b:before{content:'';display:inline-block;width:8px;height:8px;margin:0 11px 2px 2px;border-radius:50%;background:var(--tone);box-shadow:0 0 11px var(--tone)}
+#orb-flow .item15 p{margin-bottom:4px;color:#c8d6e1}
+#orb-flow .item15 details[open]{margin-top:9px;border-top:1px solid #ffffff12;padding-top:6px}
+#orb-output15>label,#orb-invite17{background:var(--halo);border:1px solid #2c4959;border-radius:14px;padding:14px 17px}
+.foot15{padding:14px 0;border-color:#273b4b}
+#orb-next15,.app .cta,#orb-live{background:linear-gradient(110deg,#8eefd8,#65d5d5);color:#05282c;border:1px solid #94eddf;border-radius:11px;box-shadow:0 4px 22px #36d5bd1a,inset 0 1px #ffffff48;font-weight:650}
+#orb-next15:hover,.app .cta:hover,#orb-live:hover{filter:brightness(1.07);box-shadow:0 0 20px #57e2c735}
+#orb-next15:disabled{box-shadow:none}
+.app nav,.app aside,.app .lower,.app .top,#orb-mobile{background:#0c1623;border-color:var(--line)}
+.app .top .mono,.assessLabel small:first-child,.rail14>small{color:#83ddce;letter-spacing:.08em}
+.app .tabs,.app .bottom,.app .rail14,.app .rule{border-color:var(--line)}
+.app .tabs{background:#0a1420;border-radius:11px}
+.app .tabs .on,#orb-mobile button.on,.app nav button.on{background:#18393e;color:#abf7e9;box-shadow:inset 0 0 0 1px #326263}
+.app .intake14,#orb-proof,.app .rule:first-child{background:var(--halo)!important;border-color:#2a4557!important}
+.app .meter:not(.urgent):not(.warn){background:var(--glass);border-color:#2e475b;border-radius:11px}
+.app .meter:hover{box-shadow:inset 0 0 0 1px #6fcbbd}
+#orb-stage{background:radial-gradient(ellipse at 50% 46%,#133345 0%,#0c1b2c 46%,#080f19 85%);border-color:#274052}
+#orb-progress{background:linear-gradient(90deg,#388a97,#85f1d6);box-shadow:0 0 9px #69dfce54}
+#orb-list button.active{background:var(--halo);border-color:#428282}
+#orb-modal,#orb-viewCT,#orb-source17{border:1px solid #365a65!important;background:var(--halo)!important;color:#e0edf6;box-shadow:0 28px 100px #0009,inset 0 1px #ffffff0b;border-radius:18px}
+dialog::backdrop{background:#020914bd;backdrop-filter:blur(8px)}
+#orb-axial{border:1px solid #284655;border-radius:12px}
+#orb-viewCT a{color:#91e3d5}
+#orb-viewCT strong,#orb-sourceHead17{color:#b4f8e9}
+#orb-viewCT #orb-homeCT{color:#98f5df;border-color:#326962;background:#13373d}
+@media(max-width:570px){
+ .steps15{padding:9px 0;gap:4px}.steps15 span{font-size:12px;padding:8px 0}.steps15 span[aria-current]:before{display:none}
+ #orb-scroll15{padding:1px 0 9px;scrollbar-gutter:auto}
+ #orb-form15,#orb-flow .item15{padding:14px}
+ #orb-flow label{margin:12px 0}#orb-flow #orb-next15{font-size:14px;padding:10px 12px}
+ .foot15{padding:10px 0}#orb-back15{padding:7px}
+}
+@media(max-height:780px){.steps15{padding:8px 0}#orb-form15{padding:13px 18px}#orb-flow label{margin:10px 0}#orb-flow textarea{height:103px}.foot15{padding:10px 0}}
+@media(prefers-reduced-motion:no-preference){#orb-form15,#orb-output15>.item15{animation:surface19 .23s ease-out}@keyframes surface19{from{opacity:.92;transform:translateY(3px)}}}
+#orb-stage .pin{background:linear-gradient(125deg,#142a38f5,#0f1929f7);border-color:#325063;box-shadow:0 5px 22px #03081255}
+#orb-stage .pin.active,#orb-stage .pin:hover{border-color:#6fcdbd;box-shadow:0 0 16px #50dfc620}
+.app aside .quote{background:#101f2e;border-left:2px solid #57968e;border-radius:0 11px 11px 0;color:#dce9f3}
+#orb-logbook>*{background-color:#122331;border-radius:7px}
+#orb-reel #orb-seek{padding:0;border:0;box-shadow:none}
+#orb-viewCT #orb-planeCT{height:24px}
+#orb-live:disabled,#orb-next15:disabled{cursor:wait;opacity:.65}
 </style>
 <header>
 <div class="tools">
@@ -494,12 +617,18 @@ button.networkAction{margin:5px 6px 5px 0}
 <h2>本次复诊</h2>
 <p>已提供合成示例，可直接核查或替换。请勿输入真实患者信息。</p>
 <label>病历原文<textarea id="orb-note15" class="quote" rows="5" placeholder="每次就诊一行，写明日期、症状和用药"></textarea></label>
+<button id="orb-ct" class="networkAction" hidden>浏览公开 CT 示例 ↗</button>
 <label>今日拟方<input id="orb-rx15" class="quote" placeholder="可留空，缺失信息仍需核实"></label>
 <label><input type="checkbox" id="orb-ok15"> 确认仅使用合成资料</label>
-<label><input type="checkbox" id="orb-ai16" checked> 同时用 AI 复核病历 <small>（默认开启，可取消，耗时较长）</small></label>
+<label><input type="checkbox" id="orb-ai16" checked> 同时用 AI 复核病历 <small>（耗时较长）</small></label>
 <details><summary>更多录入方式</summary><button id="orb-example15">载入合成示例</button> <button id="orb-full15">结构化录入</button></details>
 </div>
+<div id="orb-failed" hidden role="status" class="item15"><span id="orb-reason"></span> <button class="ghost" id="orb-retry">仅重试 AI 提取</button></div>
 <div id="orb-output15"></div>
+</div>
+<div id="orb-reel" hidden>
+<div class="reelRow"><button id="orb-reelPlay" class="ghost">▶ 回放本次核查</button><input id="orb-seek" type="range" min="0" value="0" step="1" aria-label="回放步骤"><small id="orb-reelCount"></small></div>
+<div id="orb-reelFrame" hidden><span id="orb-reelTime"></span> <span id="orb-reelText" class="quote"></span></div>
 </div>
 <div id="orb-task16" hidden><i aria-hidden="true"></i><div class="work17"><strong role="status" id="orb-work16"></strong><div id="orb-detail17" class="quote"></div></div><small id="orb-clock16"></small></div>
 <div id="orb-invite17" hidden><div><strong>要去专业视图查看本次核查依据吗？</strong><div>可以沿证据网络回看病历原文、提取线索和规则。当前病例及补问回答会保留。</div></div><button id="orb-stay17">暂时留在这里</button><button class="networkAction" id="orb-go17">进入专业视图 ↗</button></div>
@@ -540,6 +669,15 @@ button.networkAction{margin:5px 6px 5px 0}
 <div class="rule"><small>下一步</small><h3 id="orb-next"></h3><p id="orb-question"></p><button class="cta" id="orb-ask"></button></div>
 <div class="rule"><small>医学资料　 /　 RAG</small><button class="ref" id="orb-ref"></button>
 <small>仅限合成演示 · 未命中不代表安全。粒子表示执行阶段，不代表置信度。规则待临床复核。</small></div></aside></div>
+<dialog id="orb-viewCT" style="width:min(590px,95vw);max-height:94dvh;overflow:auto;background:#0c1623;color:#dcebff;border:1px solid #375266;border-radius:16px;padding:18px">
+<button id="orb-closeCT" class="ghost" style="float:right">关闭 ×</button><strong>增强 CT　/　PDAC 教学示例</strong>
+<p style="color:#ffd296">独立公开病例，与录入病历无关，不参与核查。</p>
+<canvas id="orb-axial" width="512" height="512" style="display:block;margin:auto;width:min(100%,54vh);background:black"></canvas>
+<div style="display:flex;justify-content:space-between;margin:10px 0"><span id="orb-sliceCT" role="status"></span><label><input id="orb-maskCT" type="checkbox"> 显示病灶标注</label></div>
+<input id="orb-planeCT" aria-label="轴位层号" type="range" min="1" max="561" value="312" style="width:100%;accent-color:#7fffe1">
+<div style="display:flex;gap:8px;margin:10px 0"><button class="ghost" id="orb-prevCT">上一层</button><button class="ghost" id="orb-homeCT">定位病灶</button><button class="ghost" id="orb-nextCT">下一层</button></div>
+<small>轴位 · 层距 1 mm · 窗宽 400 / 窗位 50 · 非诊断用途<br>Alves 等 · PANORAMA 100002_00001 · 窗显及可选叠加<br>
+<a href="https://doi.org/10.5281/zenodo.13715870" target="_blank" rel="noopener">数据来源</a>　<a href="https://github.com/DIAGNijmegen/panorama_labels" target="_blank" rel="noopener">专家标注</a>　<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></small></dialog>
 <dialog id="orb-modal">
 <div class="flex"><h2 id="orb-heading"></h2><button class="icon" id="orb-close">✕</button></div>
 <div id="orb-content" class="stack"></div></dialog>

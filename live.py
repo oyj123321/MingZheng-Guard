@@ -13,7 +13,8 @@ def run(pipe):
     from transformers import AutoTokenizer, AutoModelForImageTextToText
     torch.set_num_threads(2)
     if torch.cuda.mem_get_info()[0] < 59*1024**3:
-        raise RuntimeError('GPU busy')
+        pipe.send({'failure':'capacity'})
+        return
     path = os.environ['MZ_PLANNER_PATH']
     tok = AutoTokenizer.from_pretrained(path,local_files_only=True)
     model = AutoModelForImageTextToText.from_pretrained(path,local_files_only=True,
@@ -46,7 +47,9 @@ def run(pipe):
 
 def infer(key):
     global worker, channel
-    if not os.getenv('MZ_PLANNER_PATH') or not lock.acquire(False):
+    if not os.getenv('MZ_PLANNER_PATH'):
+        raise RuntimeError('model offline')
+    if not lock.acquire(False):
         raise RuntimeError('offline or busy')
     try:
         if worker is None or not worker.is_alive():
@@ -58,9 +61,12 @@ def infer(key):
         channel.send(key)
         if not channel.poll(180):
             raise TimeoutError()
+        result=channel.recv()
+        if isinstance(result,dict) and result.get('failure')=='capacity':
+            raise RuntimeError('GPU busy')
         if isinstance(key,dict):
-            return channel.recv()
-        return dict(compare(key,channel.recv()),model=Path(os.environ['MZ_PLANNER_PATH']).name)
+            return result
+        return dict(compare(key,result),model=Path(os.environ['MZ_PLANNER_PATH']).name)
     except Exception:
         if worker and worker.is_alive():
             worker.terminate()

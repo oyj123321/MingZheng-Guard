@@ -42,3 +42,18 @@
 #atlas #atZoom #atScale{font-size:12px;color:#9af1de}
 #atStatus{right:145px}
 @media(max-width:520px){#atlas #atZoom button{padding:4px 7px}#atStatus{right:108px}#atZoom{bottom:8px;right:7px}}
+
+@media screen{
+ #atlas{border-color:#345765;background:#0b1623;box-shadow:0 24px 100px #0009}
+ #atlas .atHead{background:linear-gradient(110deg,#11303a,#0d1826 60%)}
+ #atlas .atHead strong{color:#bbf7ec}
+ #atlas .atHead strong:before{content:'';display:inline-block;width:8px;height:8px;margin:0 10px 2px 0;border-radius:50%;background:#88f6dd;box-shadow:0 0 11px #6cf4d4}
+ #atlas .atTools,#atlas .atFoot{background:#0e1b29;border-color:#263e51}
+ #atPanel{background:var(--panel);border-color:#284555}
+ #atlas button,#atOmit,#atlas #atSearch{border-radius:9px;border:1px solid #2b4558;background-color:#122435}
+ #atlas .atTools button.on,#atlas #atRun{background:#164047;border-color:#397673;color:#a3f7e8}
+ #atlas button:hover{border-color:#589d99}
+ #atStage{background:#070f1a}
+ #atZoom{background:#102330ee;border-color:#315564}
+ #atlas #atZoom button:hover{background:#1c4548;color:#b8fff1}
+}

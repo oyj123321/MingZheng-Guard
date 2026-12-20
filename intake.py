@@ -154,6 +154,22 @@ def decode_compact(rows, items, raw):
     return [dict(f,state=states[c],source='模型') for f,c in zip(items,codes)]+more,lost
 
 
+def failure_reason(exc):
+    if isinstance(exc, TimeoutError):
+        return 'timeout', '推理超时'
+    if isinstance(exc, (EOFError, BrokenPipeError, ConnectionError)):
+        return 'worker', '推理进程连接中断'
+    if isinstance(exc, (ValueError, TypeError)):
+        return 'format', '提取结果未通过校验'
+    if isinstance(exc, RuntimeError):
+        known={'model offline':('offline','未配置推理服务'),
+               'offline or busy':('busy','推理服务正忙'),
+               'GPU busy':('capacity','可用显存不足')}
+        if str(exc) in known:
+            return known[str(exc)]
+    return 'internal','提取服务异常'
+
+
 def register_intake(app):
     @app.post('/api/intake')
     def intake():
@@ -177,6 +193,7 @@ def register_intake(app):
                     output=f'{len(facts)} 项程序候选',ms=round((time.perf_counter()-start)*1000,2))]
         status='未调用'
         origin=None
+        failure=None
         if obj['model']:
             from live import infer
             start=time.perf_counter()
@@ -200,12 +217,15 @@ def register_intake(app):
                     more,lost=validate(target,infer({'prompt':task}))
                 facts.extend(more)
                 status=(origin['mode']+' · ' if 'mode' in origin else '')+f'模型候选 {len(more)} 项，丢弃 {lost} 项'
-            except Exception:
-                status='模型未完成或格式无效，保留程序结果'
+            except Exception as exc:
+                failure,reason=failure_reason(exc)
+                status='AI 提取未完成 · '+reason+'，保留程序结果'
+                app.logger.warning('intake failure=%s type=%s elapsed_ms=%d',
+                                   failure,type(exc).__name__,round((time.perf_counter()-start)*1000))
             trace.append(dict(tool='model',id='Qwen',status='降级' if '未完成' in status else '完成',
                               refs=[r['id'] for r in target],output=(focus+' 二次核验 ' if focus else '')+status,
                               ms=round((time.perf_counter()-start)*1000,2)))
-        response=jsonify(records=rows,facts=facts,origin=origin,status=status,trace=trace)
+        response=jsonify(records=rows,facts=facts,origin=origin,status=status,trace=trace,failure=failure)
         response.headers['Cache-Control']='no-store'
         return response
 
