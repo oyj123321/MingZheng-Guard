@@ -1,4 +1,4 @@
-import sys,threading
+import sys,threading,time
 from playwright.sync_api import sync_playwright, expect
 if len(sys.argv)>1:
     url=sys.argv[1]
@@ -11,34 +11,123 @@ else:
 with sync_playwright() as pw:
     b=pw.chromium.launch(args=['--enable-unsafe-swiftshader'])
     p=b.new_page(viewport={'width':1366,'height':768})
-    p.set_default_timeout(3500)
+    p.set_default_timeout(7000)
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.goto(url)
-    p.set_default_timeout(7000)
     try:
+        p.route('**/api/intake',lambda r:r.fulfill(status=503,body='{}'),times=1)
+        p.click('#orb-next15')
+        expect(p.locator('#orb-msg15')).to_contain_text('解析失败')
+        expect(p.locator('#orb-task16')).to_be_hidden()
+        expect(p.locator('#orb-note15')).to_be_enabled()
+        expect(p.locator('#orb-ai16')).to_be_checked()
+        p.uncheck('#orb-ai16')
+        # 1) three-step guided flow and the workspace invitation, across widths
         for w in [700,390,1366]:
             p.set_viewport_size(dict(width=w,height=720))
             p.click('#orb-next15')
-            expect(p.locator('#orb-output15 .item15').first).to_be_visible()
-            p.locator('#orb-output15 summary').first.click()
-            expect(p.locator('#orb-output15 details small').first).to_be_visible()
-            if w==700:p.screenshot(path='Guard15.png')
+            expect(p.locator('#orb-next15')).to_contain_text('继续补问')
+            expect(p.locator("#orb-task16")).to_be_hidden(timeout=240000 if len(sys.argv)>1 else 6000)
+            expect(p.locator('#orb-invite17')).to_be_hidden()
             p.click('#orb-next15')
             expect(p.locator('#orb-next15')).to_contain_text('预览')
+
+
+
+            expect(p.locator('#orb-invite17')).to_be_hidden()
             opts=p.locator('#orb-output15 select')
             if opts.count():
                 opts.first.select_option(index=1)
                 assert opts.first.evaluate('s=>s.selectedIndex')==1
+                expect(p.locator('#orb-invite17')).to_be_hidden()
             p.click('#orb-back15')
             p.click('#orb-back15')
+        # Quick check: evidence follows risk cards.
+        p.uncheck('#orb-ai16')
         p.fill('#orb-note15','2026-12-10 当前使用伊立替康，胆道支架在位。\n2026-12-18 目前服用圣约翰草。患者否认呕血，但昨夜黑便。')
         p.check('#orb-ok15')
         p.click('#orb-next15')
-        expect(p.locator('#orb-output15')).to_contain_text('黑便')
+        expect(p.locator("#orb-task16")).to_be_hidden(timeout=240000 if len(sys.argv)>1 else 6000)
+        expect(p.locator('#orb-next15')).to_contain_text('继续补问')
+        det=p.locator('details:has(> #orb-history17)')
+        assert det.get_attribute('open') is None
+        assert p.locator('#orb-output15').evaluate("x=>x.firstElementChild.tagName==='H2' && x.lastElementChild.tagName==='DETAILS'")
+        det.locator('summary').click()
+
+
+
+        links=p.locator('#orb-output15 button.historyLink')
+        labels=[links.nth(i).inner_text() for i in range(links.count())]
+        fidx=next(i for i,l in enumerate(labels) if l.startswith('快速提取'))
+        links.nth(fidx).click()
+        expect(p.locator('#orb-source17')).to_be_visible()
+        expect(p.locator('#orb-source17')).to_contain_text('病历原文')
+        expect(p.locator('#orb-source17 mark')).to_be_visible()
+        expect(p.locator('#orbit')).to_be_attached()
+        assert p.evaluate("document.getElementById('orbit').classList.contains('simple15')")
+        p.click('#orb-sourceClose17')
+        expect(p.locator('#orb-source17')).to_be_hidden()
+        ridx=next(i for i,l in enumerate(labels) if l.startswith('规则核查'))
+        links.nth(ridx).click()
+        expect(p.locator('#orb-modal')).to_contain_text(labels[ridx].split(' · ')[1])
+        p.click('#orb-modal .networkAction')
+        expect(p.locator('#atlas')).to_be_visible()
+        p.keyboard.press('Escape')
+        expect(p.locator('#atlas')).to_be_hidden()
+        # 3) default AI path: history survives the re-render and stays traceable
+        p.click('#orb-back15')
+        p.check('#orb-ai16')
+        if len(sys.argv)==1:
+            def fail_ai(route):
+                if route.request.post_data_json.get('model'):
+                    time.sleep(.8)
+                    route.fulfill(status=503,body='{}')
+                else:route.continue_()
+            p.route('**/api/intake',fail_ai)
         p.click('#orb-next15')
+        if len(sys.argv)>1:
+            expect(p.locator('#orb-task16')).to_be_visible(timeout=10000)
+        expect(p.locator('#orb-task16')).to_be_hidden(timeout=240000 if len(sys.argv)>1 else 15000)
+        expect(p.locator('#orb-next15')).to_contain_text('继续补问')
+        det=p.locator('details:has(> #orb-history17)')
+        assert det.get_attribute('open') is None
+        assert p.locator('#orb-output15').evaluate("x=>x.firstElementChild.tagName==='H2' && x.lastElementChild.tagName==='DETAILS'")
+        det.locator('summary').click()
+
+
+
+        links=p.locator('#orb-output15 button.historyLink')
+        labels=[links.nth(i).inner_text() for i in range(links.count())]
+        assert labels and any(l.startswith('规则核查') for l in labels)
+        fidx=next(i for i,l in enumerate(labels) if l.startswith('快速提取'))
+        links.nth(fidx).click()
+        expect(p.locator('#orb-source17')).to_be_visible()
+        expect(p.locator('#orb-source17 mark')).to_be_visible()
+        p.click('#orb-sourceOpen17')
+        expect(p.locator('#orb-source17')).to_be_hidden()
+        expect(p.locator('#orb-atlas')).to_be_visible()
+        p.click('#orb-switch15')
+        # 4) preview -> invitation -> report -> invitation returns
+        p.click('#orb-next15')
+        expect(p.locator('#orb-next15')).to_contain_text('预览')
+        expect(p.locator('#orb-invite17')).to_be_hidden()
+
         p.click('#orb-next15')
         expect(p.locator('#report #content')).to_be_visible()
+        p.keyboard.press('Escape')
+        expect(p.locator('#orb-invite17')).to_be_visible()
+        p.click('#orb-stay17')
+        p.click('#orb-back15')
+        p.click('#orb-back15')
+        expect(p.locator('#orb-ai16')).to_be_checked()
+        p.uncheck('#orb-ai16')
+        p.click('#orb-next15')
+        p.click('#orb-next15')
+        p.click('#orb-next15')
+        p.keyboard.press('Escape')
+        p.click('#orb-go17')
+        expect(p.locator('#orb-atlas')).to_be_visible()
     finally:
         print(errors)
     assert not errors

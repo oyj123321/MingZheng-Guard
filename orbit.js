@@ -1,9 +1,9 @@
-/* Localize only the Orbit presentation. Source records, evidence spans and workflow values stay intact. */
+﻿/* Localize only the Orbit presentation. Source records, evidence spans and workflow values stay intact. */
 function orbitLanguage(root,host){
  const toggle=root.getElementById('orb-language')
  const key='guard.orbit.language'
  const dictionary={
- '专业视图':'Workspace','简洁视图':'Guided','01　录入病历':'01　Intake','02　核对风险':'02　Review','03　补问与预览':'03　Follow-up','本次复诊':'Follow-up visit','开始核查 →':'Run checks →','继续补问 →':'Follow-up →','预览核查单 →':'Preview report →','上一步':'Back','为什么提示？':'Why flagged?','本次需要核实的事项':'Items to verify','更多核查工具':'More tools','补充确认':'Follow-up questions','已提供合成示例，可直接核查或替换。请勿输入真实患者信息。':'Use or replace this synthetic example. Never enter real patient information.','确认仅使用合成资料':'Synthetic data only','更多录入方式':'More input options','先核对以下线索。有疑问时，展开查看依据。':'Review these findings. Expand for evidence.',
+ '要去专业视图查看本次核查依据吗？':'Open the workspace to review this check?','暂时留在这里':'Stay here for now','可以沿证据网络回看病历原文、提取线索和规则。当前病例及补问回答会保留。':'Trace source notes, extracted findings, and rules in the evidence network. Your case and answers will be kept.','同时用 AI 复核病历':'Also review with AI','（可选，耗时较长）':'(optional, slower)','正在解析病历并核对规则':'Parsing notes and checking rules','Guard 正在提取病历线索':'Guard is extracting findings','想查看这次核查的依据吗？':'Explore the evidence behind this review?','留在这里':'Stay here','进入专业视图':'Open workspace','本次处理记录':'Processing history','进入专业视图，沿证据网络回看原文和规则。当前病例和回答会保留。':'Explore sources and rules without losing your case or answers.','正在整理核查主题':'Organizing review topics','正在检索医学证据':'Retrieving medical evidence','专业视图':'Workspace','简洁视图':'Guided','01　录入病历':'01　Intake','02　核对风险':'02　Review','03　补问与预览':'03　Follow-up','本次复诊':'Follow-up visit','开始核查 →':'Run checks →','继续补问 →':'Follow-up →','预览核查单 →':'Preview report →','上一步':'Back','为什么提示？':'Why flagged?','本次需要核实的事项':'Items to verify','更多核查工具':'More tools','补充确认':'Follow-up questions','已提供合成示例，可直接核查或替换。请勿输入真实患者信息。':'Use or replace this synthetic example. Never enter real patient information.','确认仅使用合成资料':'Synthetic data only','更多录入方式':'More input options','先核对以下线索。有疑问时，展开查看依据。':'Review these findings. Expand for evidence.',
  '粘贴病历 ↗':'Paste notes ↗','计算与规则 ↗':'Calculations & rules ↗','PDAC 复诊录入 ↗':'PDAC intake ↗','结构化核查 · 仅限合成病例':'Structured review · synthetic only','基于公开标准与指南的原型草案（待执业专科复核）':'Prototype based on public standards and guidelines · specialist review pending',
  '中医肿瘤门诊':'TCM Oncology','复诊工作台':'Follow-up','更多工具':'More tools','患者资料':'Patient','核查':'Review','风险与复核':'Risks','事实修订':'Edit facts','操作记录':'History','完整工作台':'Workspace','快速操作':'Shortcuts',
  '核查摘要':'Summary','合成演示':'SYNTHETIC DEMO','复诊 · 处方前核查':'Pre-prescription review',
@@ -320,7 +320,7 @@ function assessmentView(){
    const head=put(pane,'div','','flex')
    put(head,'b',label+'　 /　 评估溯源')
    put(head,'small','ASSESSMENT　·　#'+round.revision)
-   put(head,'button',id+' 规则路径 ↗','ghost').onclick=()=>atlas.focusCase(id)
+   put(head,'button',id+' 规则路径 ↗','ghost networkAction').onclick=()=>atlas.focusCase(id)
    put(head,'button','返回粒子环 ×','ghost').onclick=()=>{layout(0);buttons[id].focus({preventScroll:true})}
    const flow=put(pane,'div','','chain')
    const col=title=>{const c=put(flow,'div','','lane');put(c,'small',title);return c}
@@ -501,6 +501,19 @@ function pick(n,peek=false){
  }
  if(peek&&(innerWidth<=960||host.classList.contains('focus')))put(modal(r.id+' · 就诊原文'),'p',r.text,'quote')
 }
+function locate(f){
+ const recordIndex=records.findIndex(r=>r.id===f.record)
+ if(recordIndex<0)return
+ if(simple15())mode15(false)
+ switch14('left')
+ pick(recordIndex,true)
+ const row=rows[recordIndex]
+ if(row){
+   row.scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'})
+   row.classList.add('historyTarget')
+   setTimeout(()=>row.classList.remove('historyTarget'),1800)
+ }
+}
 function setPhase(id,label,code){
  atlas.phase(id,label,code)
  stageId=id;text('center',label);text('code',code)
@@ -515,6 +528,7 @@ function logStep(id,label,detail=''){
 }
 function stopReplay(){clearTimeout(timer);text('play','▷ 轨迹回放')}
 function reset(){
+ rows17=[]
  assessment.reset()
  $('mobile').lastElementChild.classList.remove('warn')
  $('critical13').replaceChildren()
@@ -607,8 +621,22 @@ async function live(){
  const duration=t=>((performance.now()-t)/1000).toFixed(1)+'s'
  const query=context.queryOrbit?.()
  const prefetch=query?{query,response:fetch('/api/rag',{method:'POST',headers:{'Content-Type':'application/json','X-Guard':'assist'},body:JSON.stringify({query,generate:false}),signal:AbortSignal.timeout(30000)}).catch(()=>null)}:null
+ if(prefetch&&taskTimer16!==null){
+   const log=rows17
+   prefetch.response.then(response=>{
+     if(rows17===log&&taskTimer16!==null&&cycle17!==Infinity){
+       log17(response?.ok?'医学资料已返回 · 等待核对相关性':'医学资料预检索未完成')
+     }
+   })
+ }
  await parse(true,'',true)
  if(epoch!==before+1||!ready)return
+ if(taskTimer16!==null){
+   cycle17=Infinity
+   log17(modelStatus.includes('模型候选')?'Guard 复核 · '+modelStatus.replace('模型候选','候选线索'):'Guard 提取未完成 · 保留快速核查结果')
+
+   log17('更新结果 · '+alerts.length+' 条提醒')
+ }
  const id=++runId,current=context
  current.prefetch=prefetch
  busy=true;$('live').disabled=$('play').disabled=true
@@ -617,7 +645,7 @@ async function live(){
  try{
    for(const [stage,label,fn,width] of [['plan','固定主题排序',current.planOrbit,50],['retrieve','动态检索',current.searchOrbit,78]]){
      const t=performance.now()
-     setPhase(stage,label,'RUNNING');text('liveState',label+'中');$('progress').style.width=width+'%'
+     if(taskTimer16!==null)task16(stage==='plan'?'正在整理核查主题':'正在检索医学证据');setPhase(stage,label,'RUNNING');text('liveState',label+'中');$('progress').style.width=width+'%'
      let value
      try{value=await fn?.()}catch{}
      if(id!==runId||current!==context)return
@@ -626,6 +654,7 @@ async function live(){
        output:value==null?'转人工核验':String(value),ms:Math.round(performance.now()-t)}
      const latest=runs.at(-1)
      latest.trace.push(event)
+     if(taskTimer16!==null)log17(label+' · '+(value==null?'未完成，需人工核验':typeof value==='number'?value+' 条':'完成'))
      field('runCount').textContent='第 '+revision+' 次核查 · '+latest.trace.length+' 步'
      atlas.sync(latest)
      if(field('round').selectedIndex===0)showTrace()
@@ -634,8 +663,10 @@ async function live(){
    }
    const urgent=alerts.some(a=>a.urgent)
    setPhase(urgent||partial?'error':'done',urgent?'优先复核':partial?'部分完成':'待复核','REVIEW')
-   text('liveState',(partial?'部分完成 · 请人工复核':'执行完成')+' · '+duration(begin))
+   const summary=(partial?'部分完成 · 请人工复核':'执行完成')+' · '+duration(begin)
+   text('liveState',summary)
    $('progress').style.width='100%'
+   return summary
  }finally{
    if(id===runId){busy=false;$('live').disabled=$('play').disabled=false;atlas.ready()}
  }
@@ -687,7 +718,139 @@ document.addEventListener('keydown',e=>{
  if(e.key===' ')put(modal('就诊原文'),'p',records[index].text,'quote')
  else pick((index+(e.key==='ArrowUp'?-1:1)+records.length)%records.length)
 })
-let step15=0
+let step15=0,taskTimer16=null,rows17=[],cycle17=0
+function historySummary17(){
+ const d=$('history17')?.closest('details')
+ if(d)d.querySelector('summary').textContent='本次处理记录 · '+rows17.length+' 条 · 点击高亮条目查看依据'
+}
+function historyItem17(list,row){
+ const li=put(list,'li','')
+ if(!row.target){li.textContent=row.label;return}
+ const link=put(li,'button',row.label,'historyLink')
+ link.type='button';link.onclick=row.target
+}
+function log17(line){
+ if(!line)return
+ const row=typeof line==='string'?{label:line}:line
+ rows17.push(row)
+ text('detail17',row.label)
+ const list=$('history17')
+ if(list){historyItem17(list,row);historySummary17()}
+}
+function ruleSource17(c){
+ const body=modal(c.id+' · '+c.title)
+ put(body,'p',c.msg)
+ const ids=new Set(c.refs.map(id=>facts.find(f=>f.id===id)?.record))
+ for(const r of records.filter(r=>ids.has(r.id)))put(body,'p',r.id+' · '+r.text,'quote')
+ if(c.rx?.length)put(body,'p','拟方 · '+c.rx.join('、'),'quote')
+ const lane=c.urgent?'A2':c.id.includes('HDI')||c.id==='D1'?'A3':c.id==='L1'?'A4':null
+ if(lane)put(body,'button','查看规则网络 ↗','networkAction').onclick=()=>{$('modal').close();atlas.focusCase(lane)}
+}
+function collect17(){
+ rows17=[];cycle17=0
+ log17({label:'已读取 '+records.length+' 条就诊记录 · 快速提取 '+facts.length+' 条候选线索',target:()=>jump('facts')})
+ for(const f of facts){
+   const row=records.find(r=>r.id===f.record)
+   const target=()=>trace17(f)
+   log17({label:[f.edited?'人工修订':f.source==='程序'?'快速提取':'已有线索',f.record,row?.date,f.name,f.state,f.subject].filter(Boolean).join(' · '),target})
+ }
+ for(const c of lastResult.cards){
+   log17({label:'规则核查 · '+c.id+' · '+c.title,target:()=>ruleSource17(c)})
+ }
+ log17({label:'待补问 '+lastResult.pending.length+' 项 · 请由医师确认',target:()=>jump('questions')})
+ text('detail17',typeof rows17[0]==='string'?rows17[0]:rows17[0]?.label||'')
+}
+function show17(){
+ if(!rows17.length||!step15)return
+ const out=$('output15')
+ const d=put(out,'details','')
+ put(d,'summary','本次处理记录 · '+rows17.length+' 条 · 点击高亮条目查看依据')
+ const list=put(d,'ol','');list.id='orb-history17'
+ for(const row of rows17)historyItem17(list,row)
+}
+function openSource17(f){
+ const idx=records.findIndex(r=>r.id===f.record)
+ if(idx<0){jump('facts');return}
+ const r=records[idx],raw=r.text||''
+ text('sourceHead17','病历原文 · '+r.id+(r.date?'　/　'+r.date:''))
+ const body=$('sourceBody17');body.replaceChildren()
+ if(f.name){
+   const meta=document.createElement('div');meta.className='srcMeta'
+   meta.textContent=[f.name,f.state,f.source,f.edited?'人工修订':''].filter(Boolean).join(' · ')
+   body.append(meta)
+ }
+ const p=document.createElement('p');p.className='srcQuote'
+ const a=f.start,b=f.end
+ if(Number.isInteger(a)&&Number.isInteger(b)&&a>=0&&b>a&&b<=raw.length){
+   p.append(raw.slice(0,a))
+   const mark=document.createElement('mark');mark.textContent=raw.slice(a,b);p.append(mark)
+   p.append(raw.slice(b))
+ }else p.textContent=raw
+ body.append(p)
+ $('sourceOpen17').onclick=()=>{
+   $('source17').close()
+   mode15(false);switch14('left');pick(idx,true)
+   const row=rows[idx]
+   if(row){row.scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'});row.classList.add('historyTarget');setTimeout(()=>row.classList.remove('historyTarget'),1800)}
+ }
+ $('source17').showModal()
+}
+function trace17(f){
+ if(!f||!f.record)return
+ if(simple15())return openSource17(f)
+ locate(f)
+}
+function invite17(show){
+ const invite=$('invite17')
+ invite.hidden=!show
+ if(show){
+   requestAnimationFrame(()=>{
+     invite.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})
+     $('stay17').focus({preventScroll:true})
+   })
+ }
+}
+field('report').addEventListener('close',()=>{
+ if(simple15()&&step15===2&&ready)invite17(true)
+})
+$('stay17').onclick=()=>{invite17(false);$('next15').focus()}
+$('go17').onclick=()=>{invite17(false);mode15(false)}
+$('sourceClose17').onclick=()=>$('source17').close()
+
+function task16(label){
+ if(!simple15()&&taskTimer16===null)return
+ const running=!!label
+ $('task16').hidden=!running
+ for(const id of ['next15','back15','switch15','note15','rx15','ok15','ai16','full15','example15'])$(id).disabled=running
+ if(!running){clearInterval(taskTimer16);taskTimer16=null;return}
+ text('work16','Guard '+label)
+ if(taskTimer16===null){
+   const start=performance.now()
+   const tick=()=>{
+     const seconds=Math.floor((performance.now()-start)/1000)
+     text('clock16',seconds+'s')
+     if(cycle17+1<rows17.length&&seconds>=2&&seconds%2===0){
+       cycle17++
+       const row=rows17[cycle17]
+       text('detail17',typeof row==='string'?row:row.label)
+       if(!reduce)$('detail17').animate([{opacity:.25,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:260})
+     }
+   }
+   tick();taskTimer16=setInterval(tick,1000)
+ }
+}
+async function ai16(continueTask=false){
+ if((taskTimer16!==null&&!continueTask)||busy||extracting||!ready)return
+ collect17()
+ render15(1,step15===1)
+ task16('正在提取病历线索')
+ try{
+   const summary=(await live())||'核查未完成 · 请人工复核'
+   log17(summary)
+   text('msg15',summary)
+ }catch{ text('msg15','AI 核查未完成，请人工复核') }
+ finally{task16('')}
+}
 const simple15=()=>host.classList.contains('simple15')
 function mode15(on){
  host.classList.toggle('simple15',on)
@@ -704,6 +867,7 @@ function copy15(){
 }
 function render15(n,refresh=false){
  step15=n
+ invite17(false)
  const out=$('output15'),scroll=$('scroll15'),pos=refresh?scroll.scrollTop:0
  out.replaceChildren()
  $('form15').hidden=!!n
@@ -728,15 +892,15 @@ function render15(n,refresh=false){
    for(const r of records.filter(r=>ids.has(r.id)))put(d,'p',r.id+'　'+r.text,'quote')
    if(c.rx?.length)put(d,'p','拟方 · '+c.rx.join('、'),'quote')
    const lane=c.urgent?'A2':c.id.includes('HDI')||c.id==='D1'?'A3':c.id==='L1'?'A4':null
-   if(lane)put(d,'button','查看规则网络 ↗').onclick=()=>atlas.focusCase(lane)
-   else put(d,'button','核查明细 ↗').onclick=()=>jump('results')
+   if(lane)put(d,'button','查看规则网络 ↗','networkAction').onclick=()=>atlas.focusCase(lane)
+   else put(d,'button','核查明细 ↗').onclick=()=>ruleSource17(c)
  }
  if(n===1){
    put(out,'h2',cards.length?'本次需要核实的事项':'未发现匹配的提醒')
    put(out,'p',cards.length?'先核对以下线索。有疑问时，展开查看依据。':'未命中规则不代表安全，请核对资料是否完整。')
    for(const c of ordered)card(c,out)
    const more=group(out,'更多核查工具')
-   for(const [label,fn] of [['核对提取结果',()=>jump('facts')],['医学资料',reference],['执行轨迹',()=>{field('trace').open=true;jump('trace')}],['追加 AI 提取',async()=>{text('msg15','AI 提取中…');await live();text('msg15',field('state').textContent)}]])put(more,'button',label).onclick=fn
+   for(const [label,fn] of [['核对提取结果',()=>jump('facts')],['医学资料',reference],['执行轨迹',()=>{field('trace').open=true;jump('trace')}],['追加 AI 提取',()=>ai16()]])put(more,'button',label).onclick=fn
  }else{
    put(out,'h2','补充确认')
    put(out,'p','可先跳过不确定的问题。修改回答后系统会重新核查。')
@@ -755,6 +919,7 @@ function render15(n,refresh=false){
    const extra=group(out,'填写医师复核意见')
    put(extra,'button','医师复核 ↗').onclick=()=>jump('who')
  }
+ show17()
  scroll.scrollTop=pos
 }
 $('back15').onclick=()=>render15(step15-1)
@@ -762,12 +927,16 @@ $('next15').onclick=async()=>{
  if(step15===2)return report()
  if(step15===1)return render15(2)
  if(!$('note15').value.trim()||!$('ok15').checked){text('msg15','请填写病历并确认仅使用合成资料');return}
- if(!ready){
-   $('next15').disabled=true;text('msg15','正在核查…')
-   try{await parse(false)}finally{$('next15').disabled=false}
- }
- if(ready)render15(1)
- else text('msg15',field('state').textContent)
+ const useAI=$('ai16').checked
+ try{
+   if(!ready){
+     rows17=[];cycle17=0;text('detail17','正在读取就诊记录和拟方');task16('正在解析病历并核对规则')
+     await parse(false)
+   }
+   if(!ready){text('msg15',field('state').textContent);return}
+   if(useAI)await ai16(true)
+   else {collect17();render15(1)}
+ }finally{task16('')}
 }
 $('note15').oninput=()=>{
  field('input').value=$('note15').value;field('input').oninput()
@@ -784,5 +953,13 @@ if(!playback&&!['#professional','#ontology','#workspace'].includes(location.hash
 
 orbitLanguage(root,host)
 layout(0)
-return {jump,init15:()=>{if(simple15())copy15()},structured15:()=>{if(simple15()){copy15();render15(ready?1:0)}},showAssessment:id=>{if(simple15())mode15(false);assessment.show(id)},reset,start,finish,sync,live,available:()=>ready&&!busy&&!extracting&&!playback}
+return {jump,findings17(items){
+ if(taskTimer16===null)return
+ for(const f of items.filter(f=>f.source==='模型')){
+   const match=facts.find(x=>x.record===f.record&&x.start===f.start&&x.end===f.end)
+   const row=records.find(r=>r.id===f.record)
+   const target=()=>row?trace17({record:row.id,start:f.start,end:f.end,name:f.name,state:f.state,source:'模型'}):jump('facts')
+   log17({label:[!match?'新增候选':match.state!==f.state?'状态分歧，待核实':'复核线索',f.record,row?.date,f.name,f.state,f.subject].filter(Boolean).join(' · '),target})
+ }
+},init15:()=>{if(simple15())copy15()},structured15:()=>{if(simple15()){copy15();render15(ready?1:0)}},showAssessment:id=>{if(simple15())mode15(false);assessment.show(id)},reset,start,finish,sync,live,available:()=>ready&&!busy&&!extracting&&!playback}
 })()

@@ -336,6 +336,7 @@ button.proofCard:hover,.sourceLink:hover{border-color:#72ddd5;background:#1a2a40
 @media(max-width:370px){.brand svg{display:none}header{padding:0 6px}#orb-cmd,#orb-report{padding:3px;font-size:11px}}
 .app .lower .record span{display:none}
 .app .record b{min-width:0}
+.app .record.historyTarget{outline:2px solid #74e6d3;outline-offset:2px;background:#193039;transition:background-color .2s}
 .app .lower .record i{grid-column:3;grid-row:1}
 .app .lower .record{gap:5px}
 .app #orb-critical13 button{font-size:13px;overflow-wrap:anywhere}
@@ -432,6 +433,53 @@ header{flex:none;height:54px}
 #orb-next15{background:#88edda;color:#042826;padding:12px 24px;font-weight:700;font-size:16px}
 #orb-next15:disabled{opacity:.55}
 @media(max-width:600px){.steps15,.foot15{font-size:12px;padding:9px 0;gap:4px}#orb-flow{font-size:14px}#orb-next15,#orb-switch15{padding:8px;font-size:13px}#orb-msg15{font-size:11px}}
+#orb-task16{display:flex;gap:11px;align-items:center;flex:none;color:#d1d9e8;font-size:14px;padding:12px 14px;background:linear-gradient(115deg,#18243b,#111927);border:1px solid #303e59;border-left:3px solid #74e6d3;border-radius:11px;box-shadow:0 8px 22px #0003;margin:8px 0}
+#orb-task16 i{width:15px;height:15px;border:2px solid #34435a;border-top-color:#74e6d3;border-radius:50%;animation:turn16 .95s linear infinite}
+#orb-task16 small{font-variant-numeric:tabular-nums;margin-left:auto}
+@keyframes turn16{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#orb-task16 i{animation:none}}
+/* Network opens a separate interactive view. */
+#orb-atlas,button.networkAction{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ min-height:36px;padding:7px 12px;border-radius:9px;border:1px solid #418e91;
+ color:#9cfff0;background:linear-gradient(120deg,#143c43,#122932);
+ box-shadow:inset 0 1px #ffffff12,0 2px 6px #0003;
+ cursor:pointer;font-size:13px;font-weight:600;line-height:1.4;white-space:nowrap;
+ transition:background-color .16s,border-color .16s,box-shadow .16s
+}
+#orb-atlas{margin-right:5px;flex:0 0 auto}
+button.networkAction{margin:5px 6px 5px 0}
+#orb-atlas::before,button.networkAction::before{
+ content:'';width:17px;height:17px;flex:none;
+ background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23173137' stroke='%238af7df' stroke-width='1.6'%3E%3Cpath d='M4 12L10 4L16 14Z'/%3E%3Ccircle cx='4' cy='12' r='2.6'/%3E%3Ccircle cx='10' cy='4' r='2.6'/%3E%3Ccircle cx='16' cy='14' r='2.6'/%3E%3C/svg%3E")
+}
+#orb-atlas:hover,button.networkAction:hover{background:#205258;border-color:#85f4dd;color:white;box-shadow:0 0 14px #5afadd22}
+#orb-atlas:focus-visible,button.networkAction:focus-visible{outline:2px solid #93ffeb;outline-offset:2px}
+#orb-atlas:active,button.networkAction:active{background:#0e292f;box-shadow:inset 0 2px 5px #0006}
+@media(max-width:580px){.app .tabs button{white-space:nowrap;flex:1 0 auto}.app .tabs #orb-atlas{flex-basis:100%}#orb-atlas{padding:6px 8px;font-size:12px;gap:4px;margin-right:0}}
+#orb-task16 i,#orb-task16 small{flex:none}
+.work17{min-width:0}
+#orb-work16,#orb-invite17 strong{color:#9cead9;font-weight:600}
+#orb-detail17{color:#c1ccdc;font-size:13px;line-height:1.6;max-height:3.2em;overflow:auto;overflow-wrap:anywhere}
+#orb-invite17{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:14px 16px;background:linear-gradient(115deg,#18243b,#111927);border:1px solid #3c5369;border-left:3px solid #74e6d3;border-radius:11px;margin:10px 0;font-size:13px;color:#d1d9e8;box-shadow:0 10px 28px #0004;scroll-margin:12px}
+#orb-invite17>div{flex:1 1 265px}
+#orb-invite17 strong{font-size:16px}
+#orb-stay17{padding:8px 12px;color:#c6d1e0;background:#171f2d;border:1px solid #33405a;border-radius:8px}
+#orb-history17{margin:6px 0;max-height:190px;overflow:auto;padding-right:6px}
+#orb-history17 li{font-size:13px;color:#c1ccdc;overflow-wrap:anywhere;padding:2px 0}
+#orb-history17 li{margin:3px 0}
+#orb-history17 .historyLink{padding:2px 4px;border:0;background:transparent;color:#a9d9ff;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit}
+#orb-history17 .historyLinkMuted{color:#c1ccdc;text-decoration:none;cursor:default}
+#orb-history17 .historyLinkMuted[aria-disabled="true"]{opacity:1}
+#orb-history17 .historyLink:hover{color:#d8f4ff}
+#orb-history17 .historyLink:focus-visible{outline:2px solid #93ffeb;outline-offset:2px;border-radius:4px}
+#orb-invite17:not([hidden]){box-shadow:0 0 0 2px #4ce5cb22,0 8px 24px #0004}
+#orb-source17{width:min(620px,94vw);max-height:86vh;overflow:auto}
+#orb-source17 h2{font-size:16px;color:#9cead9}
+#orb-source17 .srcMeta{font-size:12px;color:#9cbfff;margin-bottom:9px}
+#orb-source17 .srcQuote{padding:14px 16px;background:#101824;border-left:3px solid #74e6d3;border-radius:0 10px 10px 0;line-height:1.9;color:#dbe6f5;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 15px;font-size:15px}
+#orb-source17 mark{background:#f5d36b;color:#1a1608;padding:1px 3px;border-radius:4px}
+#orb-source17 .srcActions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
 </style>
 <header>
 <div class="tools">
@@ -448,10 +496,13 @@ header{flex:none;height:54px}
 <label>病历原文<textarea id="orb-note15" class="quote" rows="5" placeholder="每次就诊一行，写明日期、症状和用药"></textarea></label>
 <label>今日拟方<input id="orb-rx15" class="quote" placeholder="可留空，缺失信息仍需核实"></label>
 <label><input type="checkbox" id="orb-ok15"> 确认仅使用合成资料</label>
+<label><input type="checkbox" id="orb-ai16" checked> 同时用 AI 复核病历 <small>（默认开启，可取消，耗时较长）</small></label>
 <details><summary>更多录入方式</summary><button id="orb-example15">载入合成示例</button> <button id="orb-full15">结构化录入</button></details>
 </div>
 <div id="orb-output15"></div>
 </div>
+<div id="orb-task16" hidden><i aria-hidden="true"></i><div class="work17"><strong role="status" id="orb-work16"></strong><div id="orb-detail17" class="quote"></div></div><small id="orb-clock16"></small></div>
+<div id="orb-invite17" hidden><div><strong>要去专业视图查看本次核查依据吗？</strong><div>可以沿证据网络回看病历原文、提取线索和规则。当前病例及补问回答会保留。</div></div><button id="orb-stay17">暂时留在这里</button><button class="networkAction" id="orb-go17">进入专业视图 ↗</button></div>
 <div class="foot15"><button id="orb-back15">上一步</button><span id="orb-msg15" role="status"></span><button id="orb-next15"></button></div>
 </div>
 <div id="orb-mobile"><button data-view="left">患者资料</button><button data-view="main">核查</button><button data-view="right">风险与复核</button></div>
@@ -492,3 +543,8 @@ header{flex:none;height:54px}
 <dialog id="orb-modal">
 <div class="flex"><h2 id="orb-heading"></h2><button class="icon" id="orb-close">✕</button></div>
 <div id="orb-content" class="stack"></div></dialog>
+<dialog id="orb-source17" aria-label="病历原文">
+<div class="flex"><h2 id="orb-sourceHead17"></h2><button class="icon" id="orb-sourceClose17" type="button">✕</button></div>
+<div id="orb-sourceBody17" class="stack"></div>
+<div class="srcActions"><button id="orb-sourceOpen17" class="networkAction" type="button">在专业视图中打开 ↗</button></div>
+</dialog>

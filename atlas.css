@@ -35,7 +35,7 @@
  #atlas button,#atOmit{padding:5px 7px}
 }
 }
-#atStage{background:radial-gradient(ellipse 53% 42% at 50% 50%,#182b4b 0%,#0e172b 60%,#060a14 100%)}
+#atStage{background:#080e19}
 #atZoom{display:flex;position:absolute;right:14px;bottom:14px;z-index:1;background:#0d1524df;border:1px solid #31415d;border-radius:10px}
 #atlas #atZoom button{background:none;border:0;padding:6px 10px;color:#d4e2ff;font:15px/1.5 Consolas,monospace}
 #atlas #atZoom button:hover{background:#233657}

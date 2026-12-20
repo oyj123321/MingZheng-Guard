@@ -1,7 +1,7 @@
 // Project a clustered 3D graph into a WebGL point/line layer with a readable text overlay.
 function createAtlasRenderer(onSelect){
  const surface=$('atGL'),overlay=$('atLabels'),ctx=overlay.getContext('2d')
- const home=.76
+ const home=1
  let dx=0,dy=0
  let gl,program,buffer,w,h,dpr,zoom=home,angle=-.16,tilt=.15,drag,selection,hover,activeOnly=false
  let points=[],links=[],frame=0,playing=false
@@ -29,34 +29,11 @@ function createAtlasRenderer(onSelect){
  init()
  surface.onwebglcontextlost=e=>{e.preventDefault();gl=null;paint()}
  surface.onwebglcontextrestored=()=>{init();resize()}
- // Decorative dust lives on a separate, non-interactive layer, outside the data model.
- function sky(){
-   const c=$('atSky'),g=c.getContext('2d')
-   c.width=w*dpr;c.height=h*dpr
-   g.setTransform(dpr,0,0,dpr,w*dpr/2,h*dpr/2)
-   let seed=8428
-   const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
-   for(let i=0;i<w*h/480;i++){
-     g.fillStyle='rgba(165,200,255,'+(.06+rand()*.36)+')'
-     const r=.45+rand()*.95
-     g.fillRect((rand()-.5)*w,(rand()-.5)*h,r,r)
-   }
-   const size=Math.min(w*.41,h*.59)
-   g.rotate(-.31)
-   g.scale(1,.53)
-   g.globalCompositeOperation='lighter'
-   for(let i=0;i<24500;i++){
-     const t=rand(),a=t*4.7+(i%3)*2.094+(rand()+rand()-1)*.85
-     const r=size*t,noise=()=>size*(rand()+rand()-1)*.17
-     g.fillStyle='rgba(114,153,244,'+(.03+rand()*.27*(1-t))+')'
-     g.fillRect(Math.cos(a)*r+noise(),Math.sin(a)*r+noise(),1.4,1.6)
-   }
- }
  function resize(){
    if(!$('atlas').open)return
    w=overlay.clientWidth;h=overlay.clientHeight;dpr=Math.min(2,devicePixelRatio)
    for(const c of [surface,overlay]){c.width=w*dpr;c.height=h*dpr}
-   sky()
+
    ctx.setTransform(dpr,0,0,dpr,0,0)
    if(gl)gl.viewport(0,0,surface.width,surface.height)
    paint()
@@ -86,7 +63,7 @@ function createAtlasRenderer(onSelect){
      const theta=i*2.4
      const radius=group==='评估'?0:.41+.41*Math.sqrt(i/groups.length)
      members.forEach((n,j)=>{
-       const r=j===0?0:(.13+.21*Math.sqrt(members.length/100))*Math.sqrt(j/members.length)
+       const r=j===0?0:(only?.13+.21*Math.sqrt(members.length/100):Math.min(.52,.15+.32*Math.sqrt(members.length/100)))*Math.sqrt(j/members.length)
        n.x=radius*Math.cos(theta)*1.24+r*Math.cos(j*2.4)
        n.y=radius*Math.sin(theta)+r*Math.sin(j*2.4)
        if(centers[group]){
@@ -120,13 +97,23 @@ function createAtlasRenderer(onSelect){
    const focus=hover||selection
    const near=new Set([focus])
    const lines=[],dots=[]
-   const distant=!activeOnly&&zoom<.99
+   const distant=!activeOnly&&zoom<=1.1
    const radius=Math.min(w*.345,h*.395)*zoom*(activeOnly?1.1:1)
    $('atScale').textContent=Math.round(zoom*100)+'%'
    for(const p of points){
      const z=p.x*Math.sin(angle)+p.z*Math.cos(angle)
      p.u=w/2+w*dx+radius*(p.x*Math.cos(angle)-p.z*Math.sin(angle))
      p.v=h/2+h*dy+radius*(p.y*Math.cos(tilt)-z*Math.sin(tilt))
+   }
+   // Fit the projected data, keeping room for controls and labels.
+   if(!activeOnly&&points.length){
+     const xs=points.map(p=>p.u),ys=points.map(p=>p.v)
+     const left=Math.min(...xs),top=Math.min(...ys),width=Math.max(...xs)-left,height=Math.max(...ys)-top
+     const sx=w*.91/Math.max(1,width),sy=h*.8/Math.max(1,height)
+     for(const p of points){
+       p.u=w*(.5+dx)+(p.u-left-width/2)*sx*zoom
+       p.v=h*(.5+dy)+(p.v-top-height/2)*sy*zoom
+     }
    }
    for(const e of links){
      const hot=focus===e.a||focus===e.b
@@ -144,8 +131,8 @@ function createAtlasRenderer(onSelect){
      }
    }
    for(const p of points){
-     const hot=near.has(p.id),size=p.id===focus?30:hot?19:distant?(p.hub?19:p.active?13:8):p.hub?23:p.active?17:10
-     const a=hot||p.active?1:focus?.4:.83,color=p.id===focus?'#ffffff':p.color
+     const hot=near.has(p.id),size=p.id===focus?30:hot?19:distant?(p.hub?24:p.active?17:13):p.hub?23:p.active?17:10
+     const a=hot||p.active?1:focus?.58:.96,color=p.id===focus?'#ffffff':p.color
      if(gl)vertex(dots,p,size,color,a)
      else{ctx.globalAlpha=a;ctx.fillStyle=color;ctx.beginPath();ctx.arc(p.u,p.v,size*.2,0,Math.PI*2);ctx.fill()}
    }
@@ -362,7 +349,9 @@ const atlas=(()=>{
    else overview()
    status()
  }
+ let openedByHash=false
  function open(which='all'){
+   openedByHash=location.hash==='#ontology'
    selection="";view=which
    if(!panel.open)panel.showModal()
    renderer??=createAtlasRenderer(select)
@@ -373,8 +362,9 @@ const atlas=(()=>{
  $('atlasOpen').onclick=()=>open()
  $('atClose').onclick=()=>panel.close()
  panel.onclose=()=>{
+   if(panel.open)return
    renderer?.play(false)
-   if(location.hash==='#ontology')history.replaceState(null,'',location.pathname+location.search)
+   if(openedByHash&&location.hash==='#ontology')history.replaceState(null,'',location.pathname+location.search)
  }
  $('atFit').onclick=()=>{renderer.fit();open(view)}
  $('atSearch').oninput=search

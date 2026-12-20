@@ -85,7 +85,7 @@ html,body{height:100%;margin:0!important;padding:0!important;overflow:hidden!imp
 <dialog id="drawer14" aria-label="复诊操作">
 <div class="dock14"><strong id="section14">复诊操作</strong><button id="back14" type="button">返回工作台 ×</button></div>
 <div id="switch14"></div><div id="scroll14">
-<header><button onclick="document.getElementById('orbit').scrollIntoView()">↑ Orbit III</button><strong>明证 Guard</strong><span>v0.15.0　 /　 中医肿瘤门诊</span><div class="spacer"></div><button id="openKB">医学知识库</button><a href="/demo">固定病例演示</a>　<a href="/bench">评测报告</a>　<a href="/lab">模型实验室</a></header>
+<header><button onclick="document.getElementById('orbit').scrollIntoView()">↑ Orbit III</button><strong>明证 Guard</strong><span>v0.15.4　 /　 中医肿瘤门诊</span><div class="spacer"></div><button id="openKB">医学知识库</button><a href="/demo">固定病例演示</a>　<a href="/bench">评测报告</a>　<a href="/lab">模型实验室</a></header>
 <main>
 <div class="bar"><div><h1>复诊 · 处方前核查</h1><small>从就诊记录提取事实，核对来源与实际用药，生成待复核清单。</small></div><button id="atlasOpen" class="atlasEntry">规则网络 ↗</button><button id="preview" class="primary">预览核查单 ↗</button></div>
 <div class="line" id="top"><select id="sample" aria-label="载入情景"><option>01　合用线索</option><option>02　停用日期未知</option><option>03　跨次矛盾</option><option>04　支架急症</option><option>05　英文复诊</option><option>06　跨次用药区间</option><option>07　方案待确认</option><option>空白 · 自拟病例</option></select><button id="reset">重新载入</button><small>切换将重置编辑</small><div class="spacer"></div><span class="badge" id="mode">快速核查</span><button id="openCompare">同病例 AI 对照</button><button id="tour" class="primary">60 秒演示</button></div>
@@ -133,7 +133,7 @@ html,body{height:100%;margin:0!important;padding:0!important;overflow:hidden!imp
 <div class="atHead"><strong>Guard　<span> /　知识与规则网络</span></strong><span id="atCounts"></span><button id="atClose">关闭 ×</button></div>
 <div class="atTools"><button id="atAll">全局关系</button><button id="atCase">本次核查</button><button id="atHits">标签查证</button>
 <input id="atSearch" placeholder="搜索药名、机制或规则 ID" aria-label="搜索规则网络"><button id="atFit">复位</button><button id="atReplay">轨迹回放</button><button id="atRun">实时核查</button></div>
-<div class="atGrid"><div id="atStage"><canvas id="atSky" aria-hidden="true"></canvas><canvas id="atGL"></canvas><canvas id="atLabels" aria-label="拖动旋转，滚轮缩放，点击节点"></canvas>
+<div class="atGrid"><div id="atStage"><canvas id="atGL"></canvas><canvas id="atLabels" aria-label="拖动旋转，滚轮缩放，点击节点"></canvas>
 <div id="atZoom"><button id="atOut" aria-label="拉远">−</button><button id="atScale" title="恢复默认距离" aria-label="恢复默认距离">76%</button><button id="atIn" aria-label="拉近">＋</button></div>
 <div id="atLegend">● 评估　 <span>● 标签查证</span>　 <i>● 机制</i>　 <span style="color:#ffca87">● 本次证据</span>　<span style="color:#ffafca">● 执行</span></div>
 <div id="atStatus" role="status"></div></div>
@@ -219,6 +219,7 @@ async function parse(model,focus='',fast=false){
  records=d.records;ready=true
  opts($('ref'),records.map(r=>r.id))
  }
+ if(model)orbit.findings17(d.facts)
  const updated=mergeCandidates(facts,d.facts,model,d.origin)
  extraction=d.trace;modelStatus=playback?'离线回放 · 固定程序扫描':d.status
  $('mode').textContent=playback?'离线回放':model&&d.status.includes('模型候选')?'实时提取 + 规则':'快速核查'
@@ -301,7 +302,7 @@ $('save').onclick=()=>{
 }
 function sheet(){
  const out=$('sheet');out.replaceChildren()
- put(out,'h2','明证 Guard　 /　 处方前核查单 · v0.15.0')
+ put(out,'h2','明证 Guard　 /　 处方前核查单 · v0.15.4')
  put(out,'small','仅限合成演示 · 不用于诊疗 · 规则 '+book.version+' / 条件 '+book.policy.version+' · 第 '+revision+' 次核查 · '+modelStatus)
  for(const [title,value] of [
  ['本轮循证资料',history099.filter(x=>x.revision===revision&&x.result?.snapshot).map(x=>x.data.query+' · '+x.result.status+' '+x.result.items.map(d=>d.title+' '+d.version+' '+d.section+' '+d.review).join(' / ')).join('\n')||'未检索或已更新病例'],
@@ -322,7 +323,7 @@ function sheet(){
  $('content').textContent=out.textContent
 }
 $('export').onclick=()=>{
- const json=JSON.stringify({version:'0.15.0',intake012,history099,visual099,decisions,context,records,facts,edges,alerts,answers,runs,rulebook:book,draft:draft(),review,events,modelStatus},null,2)
+ const json=JSON.stringify({version:'0.15.4',intake012,history099,visual099,decisions,context,records,facts,edges,alerts,answers,runs,rulebook:book,draft:draft(),review,events,modelStatus},null,2)
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download='guard-synthetic.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 $('preview').onclick=()=>{sheet();const copy=$('sheet').cloneNode(true);copy.removeAttribute('id');$('content').replaceChildren(copy);$('report').showModal()}
