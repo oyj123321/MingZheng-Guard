@@ -56,6 +56,29 @@ def ranker():
     return models
 
 
+def bounded_ranker(wait=15):
+    # Called with LOCK held. A blocked network mount must not hold a request.
+    # Cold CPU load takes about 8-10 s; the first prefetch can wait for it while
+    # the 27B planner loads in parallel. A failed load returns immediately.
+    global loader
+    if models is not None:
+        return models
+    if loader is None or not loader.is_alive():
+        def load():
+            try:
+                ranker()
+            except Exception:
+                import logging
+                logging.getLogger(__name__).warning('Retrieval model unavailable')
+        loader=threading.Thread(target=load,daemon=True)
+        loader.start()
+    loader.join(wait)
+    return models
+
+
+loader=None
+
+
 def search(root,q):
     start=time.monotonic()
     terms=parse(q)
@@ -77,7 +100,9 @@ def search(root,q):
     if os.getenv('GUARD_MODELS') and all(v for _,_,v in rows.values()):
         if LOCK.acquire(False):
             try:
-                engine=ranker()
+                engine=bounded_ranker()
+                if engine is None:
+                    raise TimeoutError
                 query=q+' / '+' '.join(terms).replace('hypericum',"St. John's wort")
                 dense=engine.dense(query,rows)
                 pool=set(ids)|{i for i in dense if eligible(i)}
@@ -87,6 +112,8 @@ def search(root,q):
                     order=engine.order(query,[rows[i][0]['title']+' '+rows[i][1] for i in top])
                     ids=[top[j] for j in order]
                 result['mode']='FTS5 + Qwen3-Embedding-0.6B + Qwen3-Reranker-0.6B'
+            except TimeoutError:
+                result['fallback']='向量检索未就绪，仅用关键词'
             except Exception:
                 result['fallback']='向量或重排失败，仅用关键词'
             finally:

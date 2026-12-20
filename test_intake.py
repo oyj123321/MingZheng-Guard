@@ -21,6 +21,22 @@ class Intake(unittest.TestCase):
             infer.return_value=raw
             self.assertEqual(send().status_code,503)
 
+    @patch('live.infer')
+    def test_fast_count_and_fallback(self, infer):
+        def check():
+            return self.client.post('/api/intake',headers={'X-Guard':'synthetic'},
+                json=dict(text='当前使用伊立替康，否认服用圣约翰草。',model=True,fast=True)).json
+        infer.return_value='[[0,1],[]]'
+        result=check()
+        self.assertEqual(infer.call_count,1)
+        self.assertIn('恰好2个整数',infer.call_args.args[0]['prompt'])
+        self.assertEqual([f['state'] for f in result['facts'] if f['source']=='模型'],['当前','否认'])
+        infer.return_value='[0,1,[]]'
+        self.assertEqual(check()['origin']['mode'],'候选复核与补漏')
+        infer.side_effect=['[[0],[]]','[["R1","药物","伊立替康","当前"]]']
+        self.assertEqual(check()['origin']['mode'],'完整提取回退')
+        self.assertEqual(infer.call_count,4)
+
     def test_input(self):
         for s in ['', '2026-02-30 记录', 'x'*1801, 'a\n'*21, 123]:
             self.assertEqual(self.send(s).status_code,400)

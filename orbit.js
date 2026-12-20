@@ -691,6 +691,10 @@ async function live(){
      if(value==null){partial=true;failures.push({stage,message:label+'未完成，需人工核验'})}
      const event={id:stage==='plan'?'AGENT':'RAG',tool:label,status:value==null?'未完成':'完成',refs:[],
        output:value==null?'转人工核验':String(value),ms:Math.round(performance.now()-t)}
+     if(stage==='retrieve'&&current.keywordOnly&&value!=null){
+       event.output+=' · 仅关键词检索'
+       if(taskTimer16!==null)log17('向量检索未使用 · 本次仅关键词检索')
+     }
      const latest=runs.at(-1)
      latest.trace.push(event)
      if(taskTimer16!==null)log17(label+' · '+(value==null?'未完成，需人工核验':typeof value==='number'?value+' 条':'完成'))
@@ -703,7 +707,7 @@ async function live(){
    const urgent=alerts.some(a=>a.urgent)
    setPhase(urgent||partial?'error':'done',urgent?'优先复核':partial?'部分完成':'待复核','REVIEW')
    failurePanel()
-   const summary=(partial?'部分完成 · '+failures.map(f=>f.stage==='ai'?'AI 提取':f.stage==='plan'?'主题排序':'医学检索').join('、')+'未完成':'执行完成')+' · '+duration(begin)
+   const summary=(partial?'部分完成 · '+failures.map(f=>f.stage==='ai'?'AI 提取':f.stage==='plan'?'主题排序':'医学检索').join('、')+'未完成':current.keywordOnly?'核查完成 · 仅关键词检索':'执行完成')+' · '+duration(begin)
    text('liveState',summary)
    $('progress').style.width='100%'
    return summary

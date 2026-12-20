@@ -18,7 +18,7 @@
 
 ~~~sh
 export GUARD_KB=/slow_share2/yangjian/exp/guard/v0102
-export GUARD_MODELS=/slow_share/models
+export GUARD_MODELS=/slow_share2/yangjian/exp/guard/models
 export TMPDIR="$GUARD_KB"
 mkdir -p "$GUARD_KB/pdf"
 python fetch_labels.py

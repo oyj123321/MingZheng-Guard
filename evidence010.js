@@ -50,6 +50,7 @@ function evidenceSearch010(host,current,timeline){
      current.prefetch=null
      if(!res.ok)throw Error()
      const d=await res.json()
+     current.keywordOnly=d.mode==='FTS5'
      if(context!==current)return
      history099.push({revision,data,result:d})
      const round=runs.at(-1)

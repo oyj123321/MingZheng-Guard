@@ -43,7 +43,7 @@ python -m flask --app guard run --host 127.0.0.1 --port 5192 --with-threads
 
 打开 [本地工作台](http://127.0.0.1:5192/)。此地址仅供运行服务的电脑使用。另有固定演示 `/demo`、工程评测 `/bench` 和模型实验室 `/lab`。
 
-基础界面和程序核查不依赖 GPU。实时提取需另配本地模型和推理环境，知识库需单独构建。运行 `python -m unittest` 检查后端，安装 Playwright 和 Chromium 后运行 `python flow15_smoke.py` 验证交互。详见[部署、知识库和历次实验说明](MAINTENANCE.md)。
+基础界面和程序核查不依赖 GPU。实时提取需另配本地模型和推理环境，知识库需单独构建。部署后先运行 `python warmup.py`，同时预热 27B 提取模型、Embedding 与 Reranker，避免现场首例冷启动等待；向量检索未就绪时页面会标明「仅关键词检索」。运行 `python -m unittest` 检查后端，安装 Playwright 和 Chromium 后运行 `python flow15_smoke.py` 验证交互。详见[部署、知识库和历次实验说明](MAINTENANCE.md)。
 
 ## 结果怎么看
 

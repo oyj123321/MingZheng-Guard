@@ -8,6 +8,18 @@ from intake import records,scan
 
 
 class LibraryTests(unittest.TestCase):
+    def test_blocked_mount_single_loader(self):
+        import threading,rag010
+        release=threading.Event()
+        with patch.object(rag010,'loader',None),patch.object(rag010,'models',None),patch.object(rag010,'ranker',side_effect=lambda:release.wait(2)) as load:
+            try:
+                self.assertIsNone(rag010.bounded_ranker(0.01))
+                self.assertIsNone(rag010.bounded_ranker(0.01))
+            finally:
+                release.set()
+                rag010.loader.join(1)
+            self.assertEqual(load.call_count,1)
+
     def setUp(self):
         self.dir=tempfile.TemporaryDirectory()
         self.addCleanup(self.dir.cleanup)
