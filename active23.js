@@ -51,7 +51,7 @@ function exact23(doc,m){
 function document23(box,doc,m){
  const row=put(box,'div','','ref23')
  link23(row,doc.title,doc.url)
- put(row,'small',[doc.version,doc.section,'段落 '+doc.start+'–'+doc.end].join(' · '))
+ put(row,'small',[doc.kind||'资料',doc.version,doc.section,'段落 '+doc.start+'–'+doc.end].join(' · '))
  const p=put(row,'p','','quote'),chars=Array.from(doc.body)
  if(exact23(doc,m)){
    p.append(chars.slice(0,m.start-doc.start).join(''))
@@ -178,14 +178,15 @@ function mount23(el,c,previous){
  if(!query)return
  function report(){
    const count=result?.items.length||0
-   const label=count?'检索到 '+count+' 段 · '+(result.mode==='FTS5'?'仅关键词':result.mode==='本地'?'本地快照':'混合检索'):
+   const guides=result?.items.filter(d=>d.guide).length||0
+   const label=count&&guides===count?'仅有导读 · 请核对出处':count?'检索到 '+(count-guides)+' 段原文'+(guides?'、'+guides+' 条导读':'')+' · '+(result.mode==='FTS5'?'仅关键词':result.mode==='本地'?'本地快照':'混合检索'):
      failed?'检索未完成':'未命中动态资料'
    status.textContent=label+(cited?'　｜　规则出处 · '+cited.label:' · 证据不足')
    if(!panel.hidden&&panel.querySelector('strong')?.textContent==='原文与出处')originals()
    if(round){
      round.evidence23??={}
      round.evidence23[c.id]={query,label,failed,mode:result?.mode,source:cited?.url,snapshot:result?.snapshot,
-       items:(result?.items||[]).map(({key,section,version,url,match})=>({key,section,version,url,match}))}
+       items:(result?.items||[]).map(({key,section,version,url,match,guide,kind,rights})=>({key,section,version,url,match,guide,kind,rights}))}
    }
    if(taskTimer16!==null&&!w.logged.has(query)){
      w.logged.add(query)

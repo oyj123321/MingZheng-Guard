@@ -55,7 +55,10 @@ with sync_playwright() as pw:
         for label in ('为什么提示？','证据有多强？','还需核实什么？'):
             panel.get_by_text(label,exact=True).click()
             assert panel.locator('.answer23').inner_text()
-    assert '未命中' in card('RX-HYZ').inner_text()
+    if online:
+        for tag in ('RX-HYZ','OBS-SKIN','OBS-NECK'):
+            expect(card(tag)).to_contain_text(__import__('re').compile('导读|检索到'),timeout=30000)
+    else:assert '未命中' in card('RX-HYZ').inner_text()
     if not online:
         assert len(calls)==len(set(calls))==5,calls
         expect(card('OBS-NECK')).to_contain_text('检索未完成')

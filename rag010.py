@@ -3,10 +3,10 @@ import json,os,re,sqlite3,threading,time
 from contextlib import closing
 from pathlib import Path
 from flask import Blueprint,request,abort,jsonify
-from library010 import NAMES,tokens,Encoder,digest
+from library010 import ALIASES24,NAMES,tokens,Encoder,digest
 
 bp=Blueprint('rag',__name__)
-ALIASES={**{zh:en for en,zh in NAMES.items()},'奥美拉唑':'omeprazole','圣约翰草':'hypericum','贯叶连翘':'hypericum',
+ALIASES={**ALIASES24,**{zh:en for en,zh in NAMES.items()},'奥美拉唑':'omeprazole','圣约翰草':'hypericum','贯叶连翘':'hypericum',
          '贯叶金丝桃':'hypericum','cpt-11':'irinotecan','5-fu':'fluorouracil','开普拓':'irinotecan',
          '出血':'bleeding','黄疸':'jaundice','腹泻':'diarrhea','肾功能':'renal','肝功能':'hepatic',
          '凝血':'coagulation','骨髓抑制':'myelosuppression','中性粒细胞减少':'neutropenia',
@@ -79,19 +79,29 @@ def bounded_ranker(wait=15):
 loader=None
 
 
+from functools import lru_cache
+
+@lru_cache(maxsize=1)
+def snapshot24(path,identity):
+    # Single read transaction, immutable until the operator replaces the file.
+    with closing(sqlite3.connect(path.as_uri()+'?mode=ro',uri=True)) as db:
+        rows={i:(json.loads(m),s,v) for i,m,s,v in db.execute('SELECT * FROM passages')}
+    return rows,len({m['source'] for m,_,_ in rows.values()}),digest(''.join(m['sha'] for m,_,_ in rows.values()).encode())[:16]
+
 def search(root,q):
     start=time.monotonic()
     terms=parse(q)
     result=dict(query=q,terms=terms,mode='FTS5',items=[],status='证据不足 · 未找到共同提及，不能推断安全')
     with closing(sqlite3.connect((Path(root)/'library.db').resolve().as_uri()+'?mode=ro',uri=True)) as db:
-        rows={i:(json.loads(m),s,v) for i,m,s,v in db.execute('SELECT * FROM passages')}
+        path=(Path(root)/'library.db').resolve()
+        stat=path.stat()
+        rows,result['sources'],result['snapshot']=snapshot24(path,(stat.st_ino,stat.st_size,stat.st_mtime_ns))
         result['passages']=len(rows)
-        result['sources']=len({m['source'] for m,_,_ in rows.values()})
-        result['snapshot']=digest(''.join(m['sha'] for m,_,_ in rows.values()).encode())[:16]
         if not terms or len(terms)>24 or not any(len(t)>1 or '\u4e00'<=t<='\u9fff' for t in terms):
             return result
         lex=[r[0] for r in db.execute('select rowid from keywords where keywords match ? order by rank limit 60',(' AND '.join('"'+t+'"' for t in terms),))]
     def eligible(i):
+        if i not in rows:return False
         meta,body,_=rows[i]
         words=set(tokens(body))
         # Require at least one query token in the text itself, not just a title.
@@ -120,13 +130,14 @@ def search(root,q):
             finally:
                 LOCK.release()
         else:result['fallback']='模型忙，仅用关键词'
-    for i in ids:
+    for i in sorted(ids,key=lambda j:bool(rows[j][0].get("guide"))):
         m,body,_=rows[i]
         if digest((m['title']+m['section']+body).encode())!=m['key']:continue
         if any(a['source']==m['source'] and a['section']==m['section'] for a in result['items']):continue
         result['items'].append(dict(m,body=body,review='待专业复核'))
         if len(result['items'])==4:break
     if result['items']:result['status']='候选原文 · 同段提及不代表存在相互作用'
+    if any(x.get('guide') for x in result['items']):result['status']='包含链接导读，非原文，需查阅出处'
     result['ms']=round((time.monotonic()-start)*1000)
     return result
 
@@ -136,6 +147,7 @@ def matched_sentences(result):
     spans=[]
     terms=set(result['terms'])
     for i,doc in enumerate(result['items']):
+        if doc.get('guide'):continue
         body=doc['body']
         marks=[0]+[m.end() for m in re.finditer(r'(?<!\bSt)(?<!\bst)(?<!\bvs)(?<!\bDr)[.!?。！？](?=\s|$)',body)]
         for a,b in zip(marks,marks[1:]):

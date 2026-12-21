@@ -12,7 +12,20 @@ def digest(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
+ALIASES24={'黄药子':'dioscorea bulbifera','黃藥子':'dioscorea bulbifera','黄独':'dioscorea bulbifera',
+ '何首乌':'polygonum multiflorum','何首烏':'polygonum multiflorum','雷公藤':'thunder god vine','甘草':'licorice',
+ '银杏':'ginkgo','人参':'ginseng','黄芪':'astragalus','姜黄':'turmeric','丹参':'danshen','麻黄':'ephedra',
+ '枸杞':'goji','大蒜':'garlic','绿茶':'green tea','水飞蓟':'milk thistle','肝损伤':'liver injury','肝毒性':'hepatotoxicity',
+ '抗凝药':'anticoagulants','胰腺导管腺癌':'pdac','胰腺癌':'pdac','瘙痒':'pruritus','颈部肿大':'neck mass',
+ '颈部肿块':'neck mass','胆道支架':'biliary stent','黑便':'melena','呕血':'hematemesis','胆红素':'bilirubin',
+ '皮肤瘙痒':'pruritus','胆道梗阻':'biliary obstruction','拜瑞妥':'rivaroxaban',
+ '圣约翰草':'hypericum'}
 def tokens(s):
+    s=re.sub(r'\bpancreatic (?:ductal adenocarcinoma|cancer)\b','pdac',s.lower())
+    s=re.sub(r'\bxarelto\b','rivaroxaban',s)
+    s=re.sub(r'\bitching\b','pruritus',s)
+    s=re.sub(r'\bca\s*19[- ]?9\b','ca199marker',s)
+    s=re.sub(r'\bstents\b','stent',s)
     s=re.sub(r"st[. ]+john[’']?s wort|hypericum perforatum",'hypericum',s.lower())
     return re.findall(r'[a-z0-9]+|[一-鿿]',s)
 
@@ -32,6 +45,9 @@ def chunks(text):
 
 
 def documents(root):
+    if (root/'extra').exists():
+        from kb24 import docs
+        yield from docs(root)
     for p in sorted((root/'sources').glob('*.json')):
         raw=p.read_bytes()
         d=json.loads(raw)['results'][0]
@@ -78,8 +94,8 @@ class Encoder:
         import torch
         with torch.inference_mode():
             x=self.tok(docs,padding=True,truncation=True,max_length=384,return_tensors='pt')
-            out=self.model(**x).last_hidden_state[:,-1]
-            return torch.nn.functional.normalize(out).numpy()
+            out=self.model(**x.to(self.model.device)).last_hidden_state[:,-1]
+            return torch.nn.functional.normalize(out).cpu().numpy()
 
 
 def build(root,model=None):
@@ -108,6 +124,10 @@ def build(root,model=None):
             print(total,'passages;',len(batch),'new vectors',flush=True)
             if batch:
                 enc=Encoder(model)
+                if os.getenv('GUARD_BUILD_CUDA')=='1':
+                    import torch
+                    if torch.cuda.mem_get_info()[0]<8*1024**3:raise RuntimeError('Insufficient free GPU memory')
+                    enc.model.to('cuda')
                 for i in range(0,len(batch),6):
                     ids,docs=zip(*batch[i:i+6])
                     for idx,v in zip(ids,enc.encode(docs)):
