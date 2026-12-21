@@ -527,8 +527,10 @@ function logStep(id,label,detail=''){
  b.onclick=details
  $('logbook').scrollLeft=$('logbook').scrollWidth
 }
+/* ACTIVE23 */
 function stopReplay(){clearTimeout(timer);text('play','▷ 轨迹回放')}
 function reset(){
+ clear23()
  failures=[];$('failed').hidden=true
  if(!recording){metrics22=null;clearReel()}
  rows17=[]
@@ -567,6 +569,7 @@ function finish(){
  $('live').disabled=!!playback;$('play').disabled=false
 }
 function sync(result,round){
+ if(!recording)clear23()
  if(!recording){clearReel();rows17=[]}
  stopReplay();++runId;busy=false;lastResult=result
  switch14("main")
@@ -658,7 +661,7 @@ async function live(){
  $('progress').style.width='12%'
  const duration=t=>((performance.now()-t)/1000).toFixed(1)+'s'
  const query=context.queryOrbit?.()
- const prefetch=query?{query,response:fetch('/api/rag',{method:'POST',headers:{'Content-Type':'application/json','X-Guard':'assist'},body:JSON.stringify({query,generate:false}),signal:AbortSignal.timeout(90000)}).catch(()=>null)}:null
+ const prefetch=query?{query,response:lookup23(query).then(r=>r?.clone()||null)}:null
  if(prefetch&&taskTimer16!==null){
    const log=rows17
    prefetch.response.then(response=>{
@@ -711,10 +714,18 @@ async function live(){
      logStep(stage,label,(value==null?'未完成':typeof value==='number'?value+' 条':value)+' · '+duration(t))
      if(stage==='retrieve'&&value!=null)text('ref','检索原文 · '+value+' 条 ↗')
    }
+   if(taskTimer16!==null&&work23.jobs.size)task16('正在核对各条风险的来源')
+   await finish23()
+   if(id!==runId||current!==context)return
+   const linked=Object.values(runs.at(-1)?.evidence23||{})
+   if(linked.some(x=>x.failed)&&!failures.some(f=>f.stage==='retrieve')){
+     partial=true
+     failures.push({stage:'retrieve',message:'部分风险检索未完成，可在对应卡片重试'})
+   }
    const urgent=alerts.some(a=>a.urgent)
    setPhase(urgent||partial?'error':'done',urgent?'优先复核':partial?'部分完成':'待复核','REVIEW')
    failurePanel()
-   const summary=(partial?'部分完成 · '+failures.map(f=>f.stage==='ai'?'AI 提取':f.stage==='plan'?'主题排序':'医学检索').join('、')+'未完成':current.keywordOnly?'核查完成 · 仅关键词检索':!current.queryOrbit?.()?'规则与 AI 完成 · 无药物检索词':'执行完成')+' · '+duration(begin)
+   const summary=(partial?'部分完成 · '+failures.map(f=>f.stage==='ai'?'AI 提取':f.stage==='plan'?'主题排序':'医学检索').join('、')+'未完成':current.keywordOnly?'核查完成 · 仅关键词检索':linked.length?'执行完成 · 已检索 '+linked.length+' 项':!current.queryOrbit?.()?'规则与 AI 完成 · 无药物检索词':'执行完成')+' · '+duration(begin)
    text('liveState',summary)
    $('progress').style.width='100%'
    return summary
@@ -1103,6 +1114,11 @@ function render15(n,refresh=false){
  pauseReel();$('reel').hidden=!reel.length||recording||n===2
  invite17(false)
  const out=$('output15'),scroll=$('scroll15'),pos=refresh?scroll.scrollTop:0
+ const panels23=new Map()
+ if(refresh)for(const card of out.querySelectorAll('.active23')){
+   const panel=card.querySelector('.panel23')
+   if(!panel.hidden)panels23.set(card.dataset.risk,{title:panel.querySelector('strong')?.textContent,draft:panel.querySelector('input')?.value})
+ }
  const expanded=refresh?new Set([...out.querySelectorAll('details[open]')].map(el=>el.dataset.rule)):new Set()
  out.replaceChildren()
  $('form15').hidden=!!n
@@ -1121,14 +1137,15 @@ function render15(n,refresh=false){
    const el=put(parent,'div','','item15'+(c.urgent||c.high?' hot15':''))
    put(el,'b',[c.title,names(c)].filter(Boolean).join('　'))
    put(el,'p',c.msg)
-   const d=group(el,'查看依据 · 临床规则与循证证据图谱 ↗')
-   d.dataset.rule=c.id;d.open=expanded.has(c.id)
+   mount23(el,c,panels23.get(c.id))
+   const d=group(el,'临床规则与循证证据图谱 ↗')
+   d.classList.add('graph23');d.dataset.rule=c.id;d.open=expanded.has(c.id)
    const path=put(d,'div','','path20')
    for(const name of [...new Set([...(c.rx||[]),...c.refs.map(id=>facts.find(f=>f.id===id)?.name)].filter(Boolean))]){
      put(path,'span',name);put(path,'small','→')
    }
    put(path,'span',c.title)
-   const src=citations20[c.rule||c.id]
+   const src=el.querySelector('.active23')&&citations20[c.rule||c.id]
    if(src){
      if(src.quote)put(d,'mark',src.quote)
      const link=put(d,'a',src.label+' ↗')
@@ -1198,6 +1215,7 @@ $('next15').onclick=async()=>{
  if(step15===2)return report()
  if(step15===1)return render15(2)
  if(!field('input').value.trim()||!$('ok15').checked){text('msg15','请填写病历并确认仅使用合成资料');return}
+ clear23()
  const useAI=$('ai16').checked
  const timer=metrics22={start:performance.now(),live:useAI,firstMs:null,totalMs:null}
  clearReel();recording=true;reelStart=performance.now()
@@ -1214,7 +1232,7 @@ $('next15').onclick=async()=>{
      showTiming22()
    }))
    if(useAI)await ai16(true)
-   else {failures=[];collect17();render15(1)}
+   else {failures=[];collect17();render15(1);await finish23()}
  }finally{
    task16('');recording=false
    if(ready&&metrics22===timer){timer.totalMs=Math.round(performance.now()-timer.start);showTiming22()}

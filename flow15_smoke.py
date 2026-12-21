@@ -117,7 +117,7 @@ with sync_playwright() as pw:
         expect(p.locator('#orb-task16')).to_be_hidden(timeout=240000 if len(sys.argv)>1 else 15000)
         expect(p.locator('#orb-next15')).to_contain_text('继续补问')
         if len(sys.argv)==1:
-            assert len(attempts)==2 and len(rag_calls)==2,(attempts,rag_calls)
+            assert len(attempts)==2 and len(rag_calls)>=2,(attempts,rag_calls)
             expect(p.locator('#orb-reason')).to_contain_text('HTTP 503')
             expect(p.locator('#orb-output15')).to_contain_text('黑便')
             calls.clear()

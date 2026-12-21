@@ -70,6 +70,23 @@ class LibraryTests(unittest.TestCase):
         answer(search(self.root,'虚构药物'))
         model.assert_not_called()
 
+    @patch('live.infer',return_value='{"id":1}')
+    def test_card_question(self,model):
+        def ask(question):
+            return app.test_client().post('/api/rag',headers={'X-Guard':'assist'},
+                json=dict(query='阿哌沙班 圣约翰草',question=question,generate=True))
+        for invalid in (None,[], 'x'*121):
+            self.assertEqual(ask(invalid).status_code,400)
+        model.assert_not_called()
+        data=ask('Which sentence mentions the pair?').json
+        self.assertIn('Which sentence',model.call_args.args[0]['prompt'])
+        self.assertEqual(data['items'][0]['match']['quote'],self.text)
+        self.assertEqual(data['answer']['quote'],self.text)
+        for k in ('start','end','quote'):
+            self.assertEqual(data['answer'][k],data['items'][0]['match'][k])
+        model.return_value='{"id":0}'
+        self.assertNotIn('answer',ask('No answer').json)
+
     def test_pdf(self):
         folder=self.root/'pdf'
         folder.mkdir()

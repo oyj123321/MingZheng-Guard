@@ -24,11 +24,13 @@ def exercise(p, url, online=False):
         fast=p.evaluate("alerts.filter(c=>c.high||c.urgent).map(c=>c.id).sort()")
         print(key,fast,p.inner_text('#orb-speed22'),flush=True)
         assert fast==[['EM-001'],['HDI-001','HDI-020'],['OBS-BLEED'],[]][n],fast
+        if n!=1:
+            assert not p.locator('.active23[data-risk="HDI-001"]').count()
         if n==3:
             assert p.locator('.labs22 span').count()==4
         if not online and not public:
             expect(p.locator('#orb-task16')).to_be_visible()
-            d=p.locator('#orb-output15 .item15 details').first
+            d=p.locator('#orb-output15 .item15 .graph23').first
             d.locator('summary').click()
             if n<3:
                 expect(d.locator('.quote mark').first).to_be_visible()

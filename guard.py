@@ -94,7 +94,7 @@ def home():
     agent='\n'.join((ROOT/n).read_text(encoding='utf-8-sig') for n in ['ontology.js','agent.js','router.js','verification.js','patient.js','review099.js','evidence010.js'])
     workflow='\n'.join((ROOT/n).read_text(encoding='utf-8-sig') for n in ['atlas.js','network.js','workflow.js','clinic.js','clinical013.js','visit012.js','audit013.js'])
     css = (ROOT/'desk.html').read_text(encoding='utf8').split('<style>')[1].split('</style>')[0] + (ROOT/'atlas.css').read_text(encoding='utf8')
-    return themed((ROOT/'visit.html').read_text(encoding='utf-8-sig'), 'visit').replace('<div id="orbit">','<div id="orbit" data-ct>' if os.getenv('GUARD_CT_DEMO') else '<div id="orbit">').replace('__ORBIT__',(ROOT/'orbit.html').read_text(encoding='utf8')).replace('__ORBIT_JS__',(ROOT/'orbit.js').read_text(encoding='utf8')).replace('__STYLE__',css).replace('__ENGINE__',agent).replace('__WORKFLOW__',workflow).replace('__CONFIG__',config), {'Cache-Control':'no-store'}
+    return themed((ROOT/'visit.html').read_text(encoding='utf-8-sig'), 'visit').replace('<div id="orbit">','<div id="orbit" data-ct>' if os.getenv('GUARD_CT_DEMO') else '<div id="orbit">').replace('__ORBIT__',(ROOT/'orbit.html').read_text(encoding='utf8')).replace('__ORBIT_JS__',(ROOT/'orbit.js').read_text(encoding='utf8').replace('/* ACTIVE23 */',(ROOT/'active23.js').read_text('utf8'))).replace('__STYLE__',css).replace('__ENGINE__',agent).replace('__WORKFLOW__',workflow).replace('__CONFIG__',config), {'Cache-Control':'no-store'}
 
 
 @app.get('/api/atlas/label/<int:index>')
