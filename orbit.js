@@ -1085,7 +1085,7 @@ function copy15(){
  if(mapped20!==field('input').value)partition20(field('input').value)
  $('import20').hidden=!!playback||!!intake012
  for(const id of parts20)$(id).readOnly=!!playback||!!intake012
- $('rx15').value=field('draft').value
+ $('rx15').value=field('draft').value;options26()
  $('ok15').checked=field('ok').checked
  $('note15').readOnly=$('rx15').readOnly=!!intake012
  $('full15').parentElement.open=!!intake012
@@ -1131,12 +1131,16 @@ function render15(n,refresh=false){
  const {cards,pending}=lastResult
  const group=(parent,title)=>{const d=put(parent,'details','');put(d,'summary',title);return d}
  const names=c=>[...new Set([...c.refs.map(id=>facts.find(f=>f.id===id)?.name),...(c.rx||[])].filter(Boolean))].join(' × ')
- const priority=c=>c.urgent?0:c.high?0.5:citations20[c.id]?0.8:c.id.includes('HDI')?1:2
+ const priority=c=>c.urgent?0:c.high?0.5:(citations20[c.id]||c.id.startsWith('CN26-'))?0.8:c.id.includes('HDI')?1:2
  const ordered=[...cards].sort((a,b)=>priority(a)-priority(b))
  function card(c,parent){
    const el=put(parent,'div','','item15'+(c.urgent||c.high?' hot15':''))
    put(el,'b',[c.title,names(c)].filter(Boolean).join('　'))
    put(el,'p',c.msg)
+   for(const p of c.products||[]){
+     const hit=p.items.filter(n=>c.ingredients?.includes(n))
+     put(el,'small',p.name+' · '+p.id+' → '+(hit.length?hit.join('、')+' → '+c.title:p.items.join('、')))
+   }
    mount23(el,c,panels23.get(c.id))
    const d=group(el,'临床规则与循证证据图谱 ↗')
    d.classList.add('graph23');d.dataset.rule=c.id;d.open=expanded.has(c.id)
@@ -1159,7 +1163,7 @@ function render15(n,refresh=false){
    const ids=new Set(c.refs.map(id=>facts.find(f=>f.id===id)?.record))
    for(const r of records.filter(r=>ids.has(r.id)))quote22(d,r,c.refs)
    if(c.rx?.length)put(d,'p','拟方 · '+c.rx.join('、'),'quote')
-   const lane=c.urgent?'A2':c.id.includes('HDI')||c.id==='D1'?'A3':c.id==='L1'?'A4':null
+   const lane=c.products?.length?'A3':c.urgent?'A2':c.id.includes('HDI')||c.id==='D1'?'A3':c.id==='L1'?'A4':null
    if(lane)put(d,'button','查看规则网络 ↗','networkAction').onclick=()=>atlas.focusCase(lane)
    else put(d,'button','核查明细 ↗').onclick=()=>ruleSource17(c)
  }
@@ -1251,7 +1255,27 @@ for(const id of parts20)$(id).oninput=()=>{
  field('input').value=mapped20;field('input').oninput()
  field('draft').value=$('rx15').value;$('ok15').checked=false
 }
-$('rx15').oninput=()=>{if(!playback)select22(-1);field('draft').value=$('rx15').value;field('draft').oninput()}
+function options26(){
+ const box=$('options26')
+ box.replaceChildren()
+ for(const raw of $('rx15').value.split(/[，,、;；\n]+/)){
+   const r=product26(raw)
+   if(!r?.options?.length)continue
+   put(box,'small',r.raw+' · 仅在包装编号一致时选择，内地和香港产品不可互代')
+   if(r.options.some(p=>p.region==='香港'))put(box,'small',db26.credit)
+   for(const p of r.options){
+     const b=put(box,'button',p.region+' · '+p.id+' '+p.form+' · '+p.holder,'ghost')
+     b.type='button'
+     b.onclick=()=>{
+       const field=$('rx15')
+       const next=field.value.split(/([，,、;；\n]+)/).map(t=>t===raw?p.name+' '+p.id:t).join('')
+       if(next.length>field.maxLength){put(box,'small','超出长度，请分项核对');return}
+       field.value=next;field.oninput()
+     }
+   }
+ }
+}
+$('rx15').oninput=()=>{options26();if(!playback)select22(-1);field('draft').value=$('rx15').value;field('draft').oninput()}
 $('ok15').onchange=()=>{field('ok').checked=$('ok15').checked}
 $('example15').onclick=()=>{$('paste20').value='';mapped20=null;clear();field('sample').selectedIndex=0;field('input').value=samples[0];field('draft').value='黄芪、陈皮';field('ok').checked=true;copy15();render15(0)}
 $('full15').onclick=()=>visit012.open()

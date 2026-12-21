@@ -68,14 +68,14 @@ function mount23(el,c,previous){
  const rule=book.rules.find(r=>r.id===id)
  const related=facts.filter(f=>c.refs.includes(f.id))
  const names=related.map(f=>f.name)
- let query=topics23[id]
+ let query=topics23[id]||(id==='CN26-LABEL'&&c.products.length===1?c.products[0].id:'')
  if(id==='EM-001')query=['biliary stent',names.includes('发热')?'fever':names.includes('黄疸')?'jaundice':''].join(' ').trim()
  if(id==='OBS-BLEED')query=names.includes('黑便')?'melena':'hematemesis'
  const w=work23,round=runs.at(-1)
  const box=put(el,'div','','active23')
  box.dataset.risk=c.id
  const bar=put(box,'div','','bar23')
- const status=put(bar,'small',query?'正在查找本条依据…':'病例核对 · 本地检查')
+ const status=put(bar,'small',query?'正在查找本条依据…':c.products?.length?'标签核对 · 点击查看来源':'病例核对 · 本地检查')
  const panel=put(box,'div','','panel23')
  panel.hidden=true
  let result=null,failed=false,turn=0
@@ -96,6 +96,12 @@ function mount23(el,c,previous){
    if(!related.length&&!c.rx?.length)put(panel,'p','本项为资料核对，尚无关联的病历片段。')
  }
  function reference(){
+   for(const p of c.products||[]){
+     link23(panel,p.name+' · '+p.id+' · '+p.region+' · '+p.form,p.url)
+     put(panel,'small',p.holder+' · 标签索引，非完整说明书')
+     put(panel,'p',p.items.join('、'))
+     if(p.original)put(panel,'small',db26.credit+' · 原标签 '+p.original)
+   }
    if(cited){
      link23(panel,cited.label,cited.url)
      if(cited.quote)put(panel,'mark',cited.quote)
@@ -140,7 +146,7 @@ function mount23(el,c,previous){
      for(const q of qs)put(answer,'p',q.text+' · '+(answers[q.id]||'待补问'))
    })
    if(!query||playback){
-     put(panel,'small',playback?'公开演示使用本地资料，实时追问请使用服务器版。':'本项为资料核对，未关联文献查询。')
+     put(panel,'small',playback?'公开演示使用本地资料，实时追问请使用服务器版。':c.products?.length?'产品信息见查看原文，须核对最新包装。':'本项为资料核对，未关联文献查询。')
      return
    }
    const form=put(panel,'form','','ask23')
@@ -180,9 +186,9 @@ function mount23(el,c,previous){
  function report(){
    const count=result?.items.length||0
    const guides=result?.items.filter(d=>d.guide).length||0
-   const label=count&&guides===count?'仅有导读 · 请核对出处':count?'检索到 '+(count-guides)+' 段原文'+(guides?'、'+guides+' 条导读':'')+' · '+(result.mode==='FTS5'?'仅关键词':result.mode==='本地'?'本地快照':'混合检索'):
+   const label=count&&guides===count?result.mode==='产品编号索引'?'标签索引 · 请核对编号':'仅有导读 · 请核对出处':count?'检索到 '+(count-guides)+' 段原文'+(guides?'、'+guides+' 条导读':'')+' · '+(result.mode==='FTS5'?'仅关键词':result.mode==='本地'?'本地快照':'混合检索'):
      failed?'检索未完成':'未命中动态资料'
-   status.textContent=label+(cited?'　｜　规则出处 · '+cited.label:' · 证据不足')
+   status.textContent=label+(cited?'　｜　规则出处 · '+cited.label:c.products?.length?' · 待核对实物':' · 证据不足')
    if(!panel.hidden&&panel.querySelector('strong')?.textContent==='原文与出处')originals()
    if(round){
      round.evidence23??={}

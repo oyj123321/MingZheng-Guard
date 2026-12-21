@@ -57,6 +57,11 @@ def docs(root):
             if key in seen or not text.strip():continue
             seen.add(key)
             yield dict(d,section=section,source=sha(d['url'].encode()),drug='',text=text)
+    for row in json.loads((Path(__file__).parent/'products26.json').read_bytes())['rows']:
+        text=row['name']+' '+row['id']+' '+row['form']+' · '+'、'.join(row['items'])+'。限本编号标签线索，须核对实物。'
+        if row['region']=='香港':text+=' 香港特别行政区政府卫生署及相关机构拥有原数据知识产权 · DATA.GOV.HK'
+        yield dict(title='成分索引（非原文）· '+row['region']+' '+row['name']+' '+row['id'],kind='产品索引 · '+row['region'],version='0.26.6',
+                   section=row['id'],drug='',text=text,source='product:'+row['id'],url=row['url'],sha=sha(json.dumps(row,sort_keys=True).encode()),guide=True)
     entries=json.loads((Path(__file__).parent/'agent.js').read_text('utf8').split('const domestic25=',1)[1].split('\n]',1)[0]+'\n]')
     for r in entries:
         url=r['url']

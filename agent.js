@@ -146,7 +146,7 @@ function review20(active,rx,answers,cards,trace,questions){
   const usable=active.filter(f=>f.source!=='模型'||f.edited)
   function emit(id,title,msg,items,props={}){
     const refs=items.map(f=>f.id)
-    cards.push({id,title,msg,refs,cls:'neutral',review:'待执业专科复核',source:citations20[id].label,...props})
+    cards.push({id,title,msg,refs,cls:'neutral',review:'待执业专科复核',source:(citations20[id]||{}).label||"产品标签核对",...props})
     trace.push({id,tool:props.rx?'draft':id==='HDI-020'?'interaction':'verify',status:'完成',refs,output:title})
   }
   const drug=usable.filter(f=>f.name==='利伐沙班')
@@ -167,7 +167,7 @@ function review20(active,rx,answers,cards,trace,questions){
     const list=usable.filter(f=>f.name===name&&possible(f))
     if(list.length)emit(id,name+' · 需核实',msg,list)
   }
-  review25(rx,emit)
+  resolve26(rx,emit)
   const found=rx.filter(t=>/[黄黃][药藥]子/.test(t)&&!/去掉|去除|减去|不用|不含|停用|未用|删除/.test(t))
   if(found.length)emit('RX-HYZ','黄药子 · 肝损伤风险复核','核对药材、剂量、疗程、肝肾功能及其他用药。不能仅凭散剂认定禁用。',[],{rx:found})
 }
@@ -188,10 +188,10 @@ const domestic25=[
  {"id":"CN25-LL","label":"北京药监局 · 附录 III 十八反注释 3","url":"https://yjj.beijing.gov.cn/yjj/resource/cms/article/yjj_722907/436201572/2023082812473662375.pdf#page=9","grade":"地方配伍参考","left":"藜芦","right":"人参 党参 苦参 丹参 玄参 南沙参 北沙参 细辛 赤芍 白芍","topic":"藜芦 配伍","note":"藜芦 配伍。核对同方药味及各品种注意项，不能推定已经发生不良反应。"}
 ]
 for(const item of domestic25)citations20[item.id]=item
-function review25(rx,emit){
- const forms={'制川乌':'川乌','制草乌':'草乌','制附子':'附子','炙甘草':'甘草','法半夏':'半夏','姜半夏':'半夏','清半夏':'半夏','生川乌':'川乌','生草乌':'草乌','生附子':'附子','生甘遂':'甘遂','生半夏':'半夏','红砒':'砒石','白砒':'砒石','何首烏':'何首乌','製何首烏':'制何首乌','制何首烏':'制何首乌'}
+function review25(rx,emit,origins=new Map()){
+ const forms={'蜜炙甘草':'甘草','制半夏':'半夏','川乌（甘草银花炙）':'川乌','草乌（甘草银花炙）':'草乌','制川乌':'川乌','制草乌':'草乌','制附子':'附子','炙甘草':'甘草','法半夏':'半夏','姜半夏':'半夏','清半夏':'半夏','生川乌':'川乌','生草乌':'草乌','生附子':'附子','生甘遂':'甘遂','生半夏':'半夏','红砒':'砒石','白砒':'砒石','何首烏':'何首乌','製何首烏':'制何首乌','制何首烏':'制何首乌'}
  const terms=rx.flatMap(line=>line.split(/[，,、；;+\n]/)).flatMap(raw=>{
-   const text=raw.trim().replace(/^(?:今日)?(?:拟方|拟用|处方)[：:]\s*/,'')
+   const text=(origins.has(raw)?raw.split("::")[1]:raw).trim().replace(/^(?:今日)?(?:拟方|拟用|处方)[：:]\s*/,'')
    if(/去掉|去除|减去|不用|不含|停用|未用|删除|已停|不加|取消|排除|既往|家属|否认/.test(text))return []
    const unsure=/待核|待确认|备选|可能|待定|考虑|疑似|[?？]|或/.test(text)
    return text.replace(/(?:待核|待确认|备选|可能|待定|考虑|疑似|[?？])/g,'').replace(/\s*\d+(?:\.\d+)?\s*(?:mg|g|克|毫克|钱)/gi,' ')
@@ -202,8 +202,61 @@ function review25(rx,emit){
    const left=find(r.left).filter(t=>r.id!=='CN25-HSW'||!/外用|外敷|外洗/.test(t.raw)),right=r.right?find(r.right):[]
    if(!left.length||(r.right&&!right.length))continue
    const hits=[...left,...right],pending=hits.some(h=>h.unsure||(r.right&&forms[h.name]))
+   const products=[...new Set(hits.flatMap(h=>origins.get(h.raw)||[]))]
+   const direct=hits.filter(h=>!origins.has(h.raw)).map(h=>h.raw)
+   if(r.right&&products.length===1&&!direct.length)continue
    const label=xs=>[...new Set(xs.map(x=>x.name))].join('、')
    const title=label(left)+(r.right?' × '+label(right):'')+' · '+(pending?'拟方待确认':r.right?'配伍复核':r.id==='CN25-HSW'?'肝损伤风险复核':'列管品种复核')
-   emit(r.id,title,(pending?'请先核对炮制规格、成分及同方关系。':'')+r.note,[],{rx:[...new Set(hits.map(x=>x.raw))],pending,governance:{evidence:r.grade,version:'0.25.0',url:r.url}})
+   emit(r.id,title,(pending?'请先核对炮制规格、成分及同方关系。':'')+r.note,[],{rx:[...new Set([...direct,...products.map(p=>p.raw)])],products,ingredients:hits.map(t=>t.name),pending,governance:{evidence:r.grade,version:'0.25.0',url:r.url}})
  }
 }
+
+const db26=typeof catalog26!=='undefined'?catalog26:typeof require==='function'?require('./products26.json'):{rows:[]}
+function product26(input){
+ const raw=input.trim()
+ if(/^(?:否认|停用|已停|去掉|不用|删除|既往|家属)/.test(raw))return {raw,unresolved:true,reason:"非明确拟用，不展开"}
+ const term=raw.replace(/^(?:今日)?(?:拟方|拟用|处方)[：:]\s*/,'').replace(/国药准字/g,'').replace(/[（）()\s]/g,'')
+ const code=(term.match(/(HKC-\d{5}|Z\d{8})$/i)||[])[0]||''
+ const name=code?term.slice(0,-code.length):term
+ const found=db26.rows.find(p=>p.id===code.toUpperCase())
+ if(found&&(!name||found.name===name))return {...found,raw}
+ const options=db26.rows.filter(p=>p.name===name)
+ if(options.length||code||/(丸|散|胶囊|片|颗粒|口服液|合剂|滴丸)$/.test(name)&&!['炮附片','黑顺片','白附片'].includes(name)||/国药准字|HKC-|Z\d{4}/i.test(raw))
+    return {raw,unresolved:true,options:code?[]:options,reason:code?'编号未收录或药名不符':options.length?'请按包装核对编号':'未识别制剂，需补充标签'}
+}
+function resolve26(rx,emit){
+ const products=[],unknown=[],direct=[],origins=new Map(),byIngredient=new Map()
+ for(const raw of rx){
+   const row=product26(raw)
+   if(!row){direct.push(raw);continue}
+   if(row.unresolved){unknown.push(row);continue}
+   if(products.some(x=>x.id===row.id)){
+     unknown.push({raw,reason:'同一编号重复录入，请核对'});continue
+   }
+   products.push(row)
+   for(const name of new Set(row.items)){
+     origins.set(row.id+'::'+name,[row])
+     if(!byIngredient.has(name))byIngredient.set(name,[])
+     byIngredient.get(name).push(row)
+   }
+ }
+ const notices={
+   Z11020012:'请核实妊娠状态及乌头相关警示。厂家资料列有孕妇忌服，核对实际说明书，不推定妊娠。',
+   Z11020076:'请核对朱砂、雄黄相关注意事项、疗程、肝肾功能与妊娠状态。不能仅凭药名判定禁用。',
+   Z11020652:'核对是否同时使用滋补性中药，复核该产品说明书注意事项。'
+ }
+ for(const p of products)if(notices[p.id])emit('CN26-'+p.id,p.name+' · 说明书复核',notices[p.id],[],
+   {rx:[p.raw],products:[p],source:p.url,governance:{version:'0.26.6',evidence:'厂家产品资料',url:p.url}})
+ review25([...direct,...origins.keys()],emit,origins)
+ const repeated=[],related=new Set(),extra=[]
+ for(const [name,list] of byIngredient){
+   const other=direct.filter(x=>x.trim().replace(/\s*\d+(?:\.\d+)?\s*(?:mg|g|克|毫克)$/i,'')===name)
+   if(list.length>1||other.length){
+     repeated.push(name);list.forEach(x=>related.add(x));extra.push(...other)
+   }
+ }
+ if(repeated.length)emit('CN26-DUP','同名成分重复 · '+repeated.join('、'),'核对各来源、总量和实际使用时间。名称重合不能判定超量。',[],{products:[...related],ingredients:repeated,rx:[...related].map(x=>x.raw).concat(extra)})
+ if(unknown.length)emit('CN26-ID','中成药身份待核',unknown.map(x=>x.raw+' · '+x.reason).join('；')+'。未对这些条目推定新成分。',[],{rx:unknown.map(x=>x.raw),pending:true})
+ if(products.length)emit('CN26-LABEL','已定位 '+products.length+' 个产品标签','仅展开标签列明成分，不保证完整。请核对实物、生产企业、剂型和最新说明书。',[],{products,rx:products.map(x=>x.raw)})
+}
+if(typeof module!=='undefined')module.exports.product26=product26

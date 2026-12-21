@@ -32,7 +32,7 @@ def themed(html, page):
 <svg width="26" height="28" viewBox="0 0 28 28" fill="none" stroke="#acbfff" stroke-width="2.5">
 <path d="M14 2 26 8v12l-12 6L2 20V8zM2 8l12 6 12-6M14 14v12M8 5l12 6v6"/></svg>
 Guard <span>证</span></a>
-<span class="version">ORBIT III　/　v0.25.0</span>
+<span class="version">ORBIT III　/　v0.26.6</span>
 <div class="routes">{''.join(nav)}</div>{controls}</header>"""
     offline = """<script>
 if(location.protocol==='file:'){

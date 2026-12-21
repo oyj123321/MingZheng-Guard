@@ -100,9 +100,17 @@ def search(root,q):
         if not terms or len(terms)>24 or not any(len(t)>1 or '\u4e00'<=t<='\u9fff' for t in terms):
             return result
         lex=[r[0] for r in db.execute('select rowid from keywords where keywords match ? order by rank limit 60',(' AND '.join('"'+t+'"' for t in terms),))]
+    identity=re.sub(r'国药准字|\\s+','',q).upper()
+    products=[i for i,(m,_,_) in rows.items() if m['source'].startswith('product:') and (m['section']==identity or m['title'].split(' ')[-2]==identity)]
+    if products:
+        result['items']=[dict(rows[i][0],body=rows[i][1],review='需核对实物及编号') for i in products[:4]
+                         if digest((rows[i][0]['title']+rows[i][0]['section']+rows[i][1]).encode())==rows[i][0]['key']]
+        result.update(mode='产品编号索引',status='产品候选 · 仅供核对，未确认成分',ms=round((time.monotonic()-start)*1000))
+        return result
     def eligible(i):
         if i not in rows:return False
         meta,body,_=rows[i]
+        if meta['source'].startswith('product:'):return False
         words=set(tokens(body))
         # Require at least one query token in the text itself, not just a title.
         return bool(words.intersection(terms)) and set(terms)<=words.union(tokens(meta['title']),[meta['drug']])

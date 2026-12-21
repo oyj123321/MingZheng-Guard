@@ -55,6 +55,15 @@ function patientGraph(book,rows,facts,rx,answers,result,ctx,previous={}){
    const config=book.policy.checks.find(r=>r.id===code)
    const path=paths[card.id]={title:card.title,items:[]}
    add(card.id,'提醒',card.title)
+   for(const p of card.products||[]){
+     const pid=add('product:'+p.id,'中成药',p.name+' '+p.id,{url:p.url,region:p.region})
+     edge('rx:'+p.raw,'定位产品',pid)
+     for(const n of p.items.filter(n=>!card.ingredients||card.ingredients.includes(n))){
+       const node=add('ingredient:'+p.id+':'+n,'标签成分',n)
+       edge(pid,'含有',node)
+       edge(node,'复核线索',card.id)
+     }
+   }
    const citation=typeof citations20==='undefined'?null:citations20[code]
    if(citation)edge(card.id,'引用',add('ref20:'+code,'文献',citation.label,{url:citation.url,excerpt:citation.quote}))
    if(rule||config)edge(card.id,'触发规则',add('rule:'+code,'规则',code,{
