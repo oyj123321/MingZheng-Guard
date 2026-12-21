@@ -57,6 +57,13 @@ def docs(root):
             if key in seen or not text.strip():continue
             seen.add(key)
             yield dict(d,section=section,source=sha(d['url'].encode()),drug='',text=text)
+    entries=json.loads((Path(__file__).parent/'agent.js').read_text('utf8').split('const domestic25=',1)[1].split('\n]',1)[0]+'\n]')
+    for r in entries:
+        url=r['url']
+        if urlsplit(url).scheme!='https' or urlsplit(url).netloc not in ('mpa.hunan.gov.cn','amr.hainan.gov.cn','yjj.beijing.gov.cn'):raise ValueError(url)
+        note=r['topic']+' · '+r['left']+' '+r.get('right','')+'。'+r['note']
+        yield dict(title='国内导读（非原文）· '+r['label'],kind='国内索引 · '+r['grade'],version='0.25.0',url=url,
+                   section=r['id'],drug='',text=note,source=sha(url.encode()),sha=sha((url+note).encode()),guide=True)
     for title,url,note in GUIDES:
         if 'NBK548795' in url and any(t.lower()=='polygonum multiflorum' for t,_ in seen):continue
         yield dict(title='资料导读（非原文）· '+title,kind='仅索引 · 人工复核',version='0.24.6',url=url,

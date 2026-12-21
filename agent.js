@@ -167,6 +167,7 @@ function review20(active,rx,answers,cards,trace,questions){
     const list=usable.filter(f=>f.name===name&&possible(f))
     if(list.length)emit(id,name+' · 需核实',msg,list)
   }
+  review25(rx,emit)
   const found=rx.filter(t=>/[黄黃][药藥]子/.test(t)&&!/去掉|去除|减去|不用|不含|停用|未用|删除/.test(t))
   if(found.length)emit('RX-HYZ','黄药子 · 肝损伤风险复核','核对药材、剂量、疗程、肝肾功能及其他用药。不能仅凭散剂认定禁用。',[],{rx:found})
 }
@@ -176,4 +177,33 @@ const citations20={
  'RX-HYZ':{label:'香港卫生署 · 黄药子 · 使用注意',url:'https://www.cmro.gov.hk/files/b5/useful_information/public_health/publication/AdverseEvents_tc_pp.pdf#page=52',quote:'服藥期間定期檢查肝功能，避免與其他有肝毒性藥合用，避免酗酒。'},
  'OBS-SKIN':{label:'美国癌症协会 · 症状参考',url:'https://www.cancer.org/cancer/types/pancreatic-cancer/detection-diagnosis-staging/signs-and-symptoms.html'},
  'OBS-NECK':{label:'英国 NICE NG12 · 颈部肿块评估参考',url:'https://www.nice.org.uk/guidance/ng12/chapter/Recommendations-organised-by-site-of-cancer'}
+}
+
+// Shared declarative entries read by kb24.py; no evaluation of JS on the server.
+const domestic25=[
+ {"id":"CN25-HSW","label":"湖南省药监局 · 湘药监函〔2024〕108号","url":"https://mpa.hunan.gov.cn/mpa/xyjh/202409/t20240909_33713172.html","grade":"地方监管通知","left":"何首乌 生何首乌 制何首乌","topic":"何首乌 肝损伤","note":"何首乌 Polygonum multiflorum · liver injury。核实剂型、途径、肝功能、疗程及合并用药。通知针对含何首乌口服医疗机构中药制剂，其他情形须另核适用依据。"},
+ {"id":"CN25-TOX","label":"国务院令第23号 · 毒性药品管理品种","url":"https://amr.hainan.gov.cn/himpa/yprz/zcfg/yp/202407/t20240707_3693813.html","grade":"管理品种目录","left":"砒石 砒霜 水银 生马前子 生川乌 生草乌 生白附子 生附子 生半夏 生南星 生巴豆 斑蝥 青娘虫 红娘虫 生甘遂 生狼毒 生藤黄 生千金子 生天仙子 闹阳花 雪上一枝蒿 红升丹 白降丹 蟾酥 洋金花 红粉 轻粉 雄黄","topic":"毒性中药品种","note":"核对毒性中药品种、炮制规格、处方及调配复核要求。列管不等同于一律禁用。"},
+ {"id":"CN25-GC","label":"北京药监局 · 附录 III 十八反注释 2","url":"https://yjj.beijing.gov.cn/yjj/resource/cms/article/yjj_722907/436201572/2023082812473662375.pdf#page=9","grade":"地方配伍参考","left":"甘草","right":"海藻 京大戟 芫花 甘遂","topic":"甘草 配伍","note":"甘草 licorice 配伍。核对同方药味及各品种注意项。传统配伍提示不代表已证实发生毒性。"},
+ {"id":"CN25-WT","label":"北京药监局 · 附录 III 十八反注释 1","url":"https://yjj.beijing.gov.cn/yjj/resource/cms/article/yjj_722907/436201572/2023082812473662375.pdf#page=9","grade":"地方配伍参考","left":"川乌 草乌 附子","right":"半夏 瓜蒌 全瓜蒌 瓜蒌皮 瓜蒌子 天花粉 贝母 川贝母 浙贝母 伊贝母 平贝母 湖北贝母 白蔹 白及","topic":"乌头 配伍","note":"乌头 配伍。请复核实际药材、炮制规格与同方必要性。不能据此判定中毒。"},
+ {"id":"CN25-LL","label":"北京药监局 · 附录 III 十八反注释 3","url":"https://yjj.beijing.gov.cn/yjj/resource/cms/article/yjj_722907/436201572/2023082812473662375.pdf#page=9","grade":"地方配伍参考","left":"藜芦","right":"人参 党参 苦参 丹参 玄参 南沙参 北沙参 细辛 赤芍 白芍","topic":"藜芦 配伍","note":"藜芦 配伍。核对同方药味及各品种注意项，不能推定已经发生不良反应。"}
+]
+for(const item of domestic25)citations20[item.id]=item
+function review25(rx,emit){
+ const forms={'制川乌':'川乌','制草乌':'草乌','制附子':'附子','炙甘草':'甘草','法半夏':'半夏','姜半夏':'半夏','清半夏':'半夏','生川乌':'川乌','生草乌':'草乌','生附子':'附子','生甘遂':'甘遂','生半夏':'半夏','红砒':'砒石','白砒':'砒石','何首烏':'何首乌','製何首烏':'制何首乌','制何首烏':'制何首乌'}
+ const terms=rx.flatMap(line=>line.split(/[，,、；;+\n]/)).flatMap(raw=>{
+   const text=raw.trim().replace(/^(?:今日)?(?:拟方|拟用|处方)[：:]\s*/,'')
+   if(/去掉|去除|减去|不用|不含|停用|未用|删除|已停|不加|取消|排除|既往|家属|否认/.test(text))return []
+   const unsure=/待核|待确认|备选|可能|待定|考虑|疑似|[?？]|或/.test(text)
+   return text.replace(/(?:待核|待确认|备选|可能|待定|考虑|疑似|[?？])/g,'').replace(/\s*\d+(?:\.\d+)?\s*(?:mg|g|克|毫克|钱)/gi,' ')
+    .split(/[\s或]+/).filter(Boolean).map(name=>({name,raw,unsure}))
+ })
+ for(const r of domestic25){
+   const find=names=>terms.filter(t=>names.split(' ').some(n=>t.name===n||forms[t.name]===n))
+   const left=find(r.left).filter(t=>r.id!=='CN25-HSW'||!/外用|外敷|外洗/.test(t.raw)),right=r.right?find(r.right):[]
+   if(!left.length||(r.right&&!right.length))continue
+   const hits=[...left,...right],pending=hits.some(h=>h.unsure||(r.right&&forms[h.name]))
+   const label=xs=>[...new Set(xs.map(x=>x.name))].join('、')
+   const title=label(left)+(r.right?' × '+label(right):'')+' · '+(pending?'拟方待确认':r.right?'配伍复核':r.id==='CN25-HSW'?'肝损伤风险复核':'列管品种复核')
+   emit(r.id,title,(pending?'请先核对炮制规格、成分及同方关系。':'')+r.note,[],{rx:[...new Set(hits.map(x=>x.raw))],pending,governance:{evidence:r.grade,version:'0.25.0',url:r.url}})
+ }
 }

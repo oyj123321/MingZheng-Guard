@@ -1,6 +1,7 @@
 // One queue per visit. Share the same response with the professional search;
 // serialise distinct queries because the local ranker accepts one job at a time.
 const topics23={
+ ...Object.fromEntries(domestic25.map(r=>[r.id,r.topic])),
  'HDI-001':'伊立替康 圣约翰草','HDI-020':'利伐沙班 圣约翰草',
  'RX-HYZ':'Dioscorea bulbifera','OBS-SKIN':'PDAC pruritus','OBS-NECK':'neck mass'
 }
@@ -98,7 +99,7 @@ function mount23(el,c,previous){
    if(cited){
      link23(panel,cited.label,cited.url)
      if(cited.quote)put(panel,'mark',cited.quote)
-     put(panel,'small','规则随附资料 · 境外参考，待专科复核')
+     put(panel,'small',cited.grade?cited.grade+' · 国内资料，待专科复核':'规则随附资料 · 境外参考，待专科复核')
    }else if(rule?.url)link23(panel,rule.source,rule.url)
  }
  function originals(){
