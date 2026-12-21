@@ -37,7 +37,7 @@ with sync_playwright() as pw:
     for term in ['利伐沙班与圣约翰草','黄药子 · 肝损伤']:
         row=p.locator('.item15').filter(has_text=term).first
         row.locator('summary').first.click()
-        expect(row.locator('mark')).to_be_visible()
+        expect(row.locator('details > mark')).to_be_visible()
         row.get_by_text('展开本条证据图',exact=False).click()
         expect(p.locator('#map')).to_be_visible()
         p.keyboard.press('Escape')
@@ -65,4 +65,4 @@ with sync_playwright() as pw:
     expect(p.locator('#orb-next15')).to_contain_text('继续补问')
     assert not p.evaluate('alerts.some(a=>a.high||a.id==="RX-HYZ")')
     assert not errors,errors
-    print('v0.20.6 OK')
+    print('v0.22 PDF OK')

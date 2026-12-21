@@ -88,6 +88,9 @@ console.log('conditional checks, provenance and planning OK')
 {
  const combo=run(['利伐沙班','圣约翰草','伊立替康','皮肤瘙痒','颈部肿大'],{},['黄药子','海藻'])
  assert.deepEqual(combo.cards.filter(c=>c.high).map(c=>c.id),['HDI-001','HDI-020'])
+ const disputed=runAgent(book,['利伐沙班','圣约翰草','伊立替康'].map((name,i)=>({name,id:'F'+i,state:'当前',model:'否认'})),[],{})
+ assert.deepEqual(disputed.cards.filter(c=>c.high).map(c=>c.id),['HDI-001','HDI-020'])
+ assert(disputed.cards.some(c=>c.id==='REV'))
  assert.equal(combo.cards.find(c=>c.id==='RX-HYZ').urgent,undefined)
  for(const state of ['既往','否认','未知','计划','排除']){
    const r=runAgent(book,[{name:'利伐沙班',state:'当前',id:'d'},{name:'圣约翰草',state,id:'h'}],[],{})

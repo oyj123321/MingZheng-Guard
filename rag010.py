@@ -111,7 +111,8 @@ def search(root,q):
                 if top:
                     order=engine.order(query,[rows[i][0]['title']+' '+rows[i][1] for i in top])
                     ids=[top[j] for j in order]
-                result['mode']='FTS5 + Qwen3-Embedding-0.6B + Qwen3-Reranker-0.6B'
+                result['retrieval']=dict(dense_candidates=len(dense),reranked=len(top))
+                result['mode']='FTS5 + Qwen3-Embedding-0.6B'+(' + Qwen3-Reranker-0.6B' if top else '')
             except TimeoutError:
                 result['fallback']='向量检索未就绪，仅用关键词'
             except Exception:

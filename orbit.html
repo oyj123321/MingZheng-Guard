@@ -620,6 +620,16 @@ dialog::backdrop{background:#020914bd;backdrop-filter:blur(8px)}
 #orb-flow .item15 summary{font-weight:600}
 #orb-task16:focus-visible{outline:2px solid #85eccf}
 @media(max-width:660px){#orb-grid20{grid-template-columns:1fr}#orb-flow #orb-grid20 textarea{height:78px}}
+#orb-cases22{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:14px 0}
+#orb-cases22 button{border:1px solid #314855;background:linear-gradient(115deg,#172c3d,#101c2c);border-radius:12px;color:#e3effc;text-align:left;font-size:15px;padding:11px 14px}
+#orb-cases22 button:is(:hover,[aria-pressed=true]){border-color:#74e4cc;background:#153639}
+#orb-cases22 button small{display:block;color:#83ddcb;font-size:12px;margin-bottom:5px}
+#orb-flow #orb-hint22,.speed22{color:#8ae3d2;font-size:13px;line-height:1.7}
+#orb-flow .quote mark{display:inline;padding:1px 3px;background:#715337;color:#fff2c5}
+#orb-flow .quote{overflow-wrap:anywhere}
+#orb-flow .labs22{display:flex;gap:8px;flex-wrap:wrap;margin:9px 0}
+#orb-flow .labs22 span{border:1px solid #305261;padding:6px 10px;border-radius:9px}
+@media(max-width:620px){#orb-cases22{grid-template-columns:1fr 1fr}#orb-cases22 button{padding:8px 12px}}
 </style>
 <header>
 <div class="tools">
@@ -633,8 +643,14 @@ dialog::backdrop{background:#020914bd;backdrop-filter:blur(8px)}
 <div id="orb-form15">
 <h2>本次复诊</h2>
 <p>已提供合成示例，可直接核查或替换。请勿输入真实患者信息。</p>
+<div id="orb-cases22" aria-label="合成路演病例">
+<button id="orb-stent22"><small>01　急症</small>支架术后</button>
+<button id="orb-combo20" title="载入综合陷阱病例"><small>02　用药</small>多药交互</button>
+<button id="orb-neg22"><small>03　语义</small>否认与转折</button>
+<button id="orb-lab22"><small>04　检验</small>原文核对</button>
+</div>
+<p id="orb-hint22" hidden></p>
 <div id="orb-import20">
-<button id="orb-combo20" class="networkAction">载入综合陷阱病例</button>
 <details><summary>粘贴完整病历 · 自动分区</summary>
 <textarea id="orb-paste20" placeholder="仅限合成资料。按行整理，拟方请另起一行以“今日拟方：”开头。"></textarea>
 <button id="orb-sort20">重新分区</button> <button id="orb-aiSort20">确认合成资料并用 AI 分区</button> <small>按关键词分区，请核对混合语句及时间。分区将替换四格内容。</small></details></div>

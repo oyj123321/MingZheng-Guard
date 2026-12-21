@@ -530,7 +530,7 @@ function logStep(id,label,detail=''){
 function stopReplay(){clearTimeout(timer);text('play','▷ 轨迹回放')}
 function reset(){
  failures=[];$('failed').hidden=true
- if(!recording)clearReel()
+ if(!recording){metrics22=null;clearReel()}
  rows17=[]
  assessment.reset()
  $('mobile').lastElementChild.classList.remove('warn')
@@ -683,6 +683,13 @@ async function live(){
  $('liveState').textContent=modelStatus+' · '+duration(begin)
  try{
    for(const [stage,label,fn,width] of [['plan','固定主题排序',current.planOrbit,50],['retrieve','动态检索',current.searchOrbit,78]]){
+     if(stage==='retrieve'&&current.queryOrbit&&!current.queryOrbit()){
+       const note='无当前药物或拟方检索词 · 未运行资料检索'
+       runs.at(-1).trace.push({id:'RAG',tool:label,status:'跳过',refs:[],output:note,ms:0})
+       if(taskTimer16!==null)log17(note)
+       text('ref','手动检索资料 ↗')
+       continue
+     }
      const t=performance.now()
      if(taskTimer16!==null)task16(stage==='plan'?'正在整理核查主题':'正在检索医学证据');setPhase(stage,label,'RUNNING');text('liveState',label+'中');$('progress').style.width=width+'%'
      let value
@@ -707,7 +714,7 @@ async function live(){
    const urgent=alerts.some(a=>a.urgent)
    setPhase(urgent||partial?'error':'done',urgent?'优先复核':partial?'部分完成':'待复核','REVIEW')
    failurePanel()
-   const summary=(partial?'部分完成 · '+failures.map(f=>f.stage==='ai'?'AI 提取':f.stage==='plan'?'主题排序':'医学检索').join('、')+'未完成':current.keywordOnly?'核查完成 · 仅关键词检索':'执行完成')+' · '+duration(begin)
+   const summary=(partial?'部分完成 · '+failures.map(f=>f.stage==='ai'?'AI 提取':f.stage==='plan'?'主题排序':'医学检索').join('、')+'未完成':current.keywordOnly?'核查完成 · 仅关键词检索':!current.queryOrbit?.()?'规则与 AI 完成 · 无药物检索词':'执行完成')+' · '+duration(begin)
    text('liveState',summary)
    $('progress').style.width='100%'
    return summary
@@ -937,6 +944,8 @@ function task16(label){
  if(!simple15()&&taskTimer16===null)return
  const running=!!label
  $('task16').hidden=!running
+ if($('desk22'))$('desk22').disabled=running
+ for(const [id] of cases22)$(id).disabled=running
  for(const id of ['next15','back15','switch15','hx20','med20','paste20','aiSort20','combo20','sort20','note15','rx15','ok15','ai16','full15','example15'])$(id).disabled=running
  if(!running){clearInterval(taskTimer16);taskTimer16=null;return}
  text('work16','Guard '+label)
@@ -1000,13 +1009,30 @@ function replace20(note,rx,example){
  if(example)$('paste20').value=''
  else text('msg15','已整理 · 请核对四区内容并确认合成资料')
 }
-$('combo20').onclick=()=>replace20([
- '2026-12-12 65岁，胰腺癌（PDAC），既往胃炎。',
- '2026-12-18 今日皮肤瘙痒，近期颈部肿大。',
- '2026-12-18 当前化疗方案含伊立替康。',
- '2026-12-18 目前服用利伐沙班。',
- '2026-12-18 仍在自行服用圣约翰草。'
-].join('\n'),'黄药子、海藻（散剂直服）',true)
+function select22(i){
+ scan22=null
+ if(i>=0&&!playback){
+   // Only prefetch deterministic spans for built-in synthetic text, never AI or alerts.
+   const text=cases22[i][2]
+   const pending=fetch('/api/intake',{method:'POST',headers:{'Content-Type':'application/json','X-Guard':'synthetic'},
+     body:JSON.stringify({text,model:false}),signal:AbortSignal.timeout(5000)})
+     .then(r=>r.ok?r.json():null).catch(()=>null)
+   scan22={text,pending}
+ }
+ selected22=i
+ cases22.forEach(([id],j)=>$(id).setAttribute('aria-pressed',String(i===j)))
+ $('hint22').hidden=i<0
+ if(i>=0)text('hint22',cases22[i][1]+(playback?' · 本例仅程序核查，无 AI 回放':''))
+}
+$('cases22').hidden=!!playback&&!playback.publicData
+cases22.forEach(([id,hint,note,rx],i)=>{
+ $(id).onclick=()=>{
+   if(taskTimer16!==null)return
+   clear();field('sample').selectedIndex=samples.length-1
+   field('input').value=note;field('draft').value=rx;field('ok').checked=true
+   $('paste20').value='';mapped20=null;select22(i);copy15();render15(0)
+ }
+})
 $('aiSort20').onclick=async()=>{
  const raw=$('paste20').value
  if(!raw.trim()||playback||intake012||taskTimer16!==null)return
@@ -1044,6 +1070,7 @@ $('task16').onclick=()=>{
 }
 $('task16').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();$('task16').click()}}
 function copy15(){
+ if(selected22>=0&&(cases22[selected22][2]!==field('input').value||cases22[selected22][3]!==field('draft').value))select22(-1)
  if(mapped20!==field('input').value)partition20(field('input').value)
  $('import20').hidden=!!playback||!!intake012
  for(const id of parts20)$(id).readOnly=!!playback||!!intake012
@@ -1052,12 +1079,31 @@ function copy15(){
  $('note15').readOnly=$('rx15').readOnly=!!intake012
  $('full15').parentElement.open=!!intake012
 }
+function showTiming22(){
+ const m=metrics22,node=$('speed22')
+ if(!m||!node)return
+ node.textContent=(m.high?'优先提醒':'规则首屏')+' · '+(m.firstMs===null?'呈现中':m.firstMs+' ms')+
+   (m.live?(m.totalMs===null?'　｜　AI 与资料核查中，可展开依据':'　｜　全程 '+(m.totalMs/1000).toFixed(1)+' s'):
+    playback?'　｜　浏览器本地规则':'　｜　仅程序核查')
+}
+function quote22(parent,r,ids){
+ const row=put(parent,'p',r.id+'　','quote'),chars=Array.from(r.text)
+ let pos=0
+ for(const f of facts.filter(f=>f.record===r.id&&ids.includes(f.id)).sort((a,b)=>a.start-b.start)){
+   if(f.start<pos||chars.slice(f.start,f.end).join('')!==f.raw)continue
+   row.append(chars.slice(pos,f.start).join(''))
+   put(row,'mark',f.raw)
+   pos=f.end
+ }
+ row.append(chars.slice(pos).join(''))
+}
 function render15(n,refresh=false){
  step15=n
  failurePanel()
  pauseReel();$('reel').hidden=!reel.length||recording||n===2
  invite17(false)
  const out=$('output15'),scroll=$('scroll15'),pos=refresh?scroll.scrollTop:0
+ const expanded=refresh?new Set([...out.querySelectorAll('details[open]')].map(el=>el.dataset.rule)):new Set()
  out.replaceChildren()
  $('form15').hidden=!!n
  $('back15').hidden=!n
@@ -1076,6 +1122,7 @@ function render15(n,refresh=false){
    put(el,'b',[c.title,names(c)].filter(Boolean).join('　'))
    put(el,'p',c.msg)
    const d=group(el,'查看依据 · 临床规则与循证证据图谱 ↗')
+   d.dataset.rule=c.id;d.open=expanded.has(c.id)
    const path=put(d,'div','','path20')
    for(const name of [...new Set([...(c.rx||[]),...c.refs.map(id=>facts.find(f=>f.id===id)?.name)].filter(Boolean))]){
      put(path,'span',name);put(path,'small','→')
@@ -1093,7 +1140,7 @@ function render15(n,refresh=false){
    }
    put(d,'small','规则编号 · '+c.id)
    const ids=new Set(c.refs.map(id=>facts.find(f=>f.id===id)?.record))
-   for(const r of records.filter(r=>ids.has(r.id)))put(d,'p',r.id+'　'+r.text,'quote')
+   for(const r of records.filter(r=>ids.has(r.id)))quote22(d,r,c.refs)
    if(c.rx?.length)put(d,'p','拟方 · '+c.rx.join('、'),'quote')
    const lane=c.urgent?'A2':c.id.includes('HDI')||c.id==='D1'?'A3':c.id==='L1'?'A4':null
    if(lane)put(d,'button','查看规则网络 ↗','networkAction').onclick=()=>atlas.focusCase(lane)
@@ -1102,6 +1149,8 @@ function render15(n,refresh=false){
  if(n===1){
    put(out,'h2',cards.length?'本次需要核实的事项':'未发现匹配的提醒')
    put(out,'p',cards.length?'先核对以下线索。有疑问时，展开查看依据。':'未命中规则不代表安全，请核对资料是否完整。')
+   put(out,'div','','speed22').id='orb-speed22'
+   showTiming22()
    if(cards.length){
      const brief=brief20(cards)
      const lead=put(out,'section','','lead20'+(brief.red?'':' soft'))
@@ -1110,8 +1159,19 @@ function render15(n,refresh=false){
      put(lead,'b',brief.title)
      brief.steps.forEach((t,i)=>put(lead,'div','0'+(i+1)+'　'+t))
    }
+   const labs=facts.filter(x=>x.kind==='检验'&&x.source==='程序'&&x.state!=='排除')
+   if(labs.length){
+     const lab=group(out,'检验原文 · '+labs.length+' 项，点击核对单位和日期')
+     lab.dataset.rule='labs';lab.open=expanded.has('labs')||selected22===3
+     const chips=put(lab,'div','','labs22')
+     for(const item of labs)put(chips,'span',(records.find(r=>r.id===item.record)?.date||'日期待核')+'　'+item.raw)
+     for(const r of records.filter(r=>labs.some(x=>x.record===r.id)))quote22(lab,r,labs.map(x=>x.id))
+     put(lab,'small','仅展示记录值，须核对原报告及参考区间。')
+   }
    for(const c of ordered)card(c,out)
-   put(out,'button','证据工作台 · 时间线与规则网络 ↗','networkAction').onclick=()=>mode15(false)
+   const desk=put(out,'button','证据工作台 · 时间线与规则网络 ↗','networkAction')
+   desk.id='orb-desk22';desk.disabled=taskTimer16!==null
+   desk.onclick=()=>mode15(false)
  }else{
    put(out,'h2','补充确认')
    put(out,'p','可先跳过不确定的问题。修改回答后系统会重新核查。')
@@ -1139,6 +1199,7 @@ $('next15').onclick=async()=>{
  if(step15===1)return render15(2)
  if(!field('input').value.trim()||!$('ok15').checked){text('msg15','请填写病历并确认仅使用合成资料');return}
  const useAI=$('ai16').checked
+ const timer=metrics22={start:performance.now(),live:useAI,firstMs:null,totalMs:null}
  clearReel();recording=true;reelStart=performance.now()
  try{
    if(!ready){
@@ -1146,10 +1207,17 @@ $('next15').onclick=async()=>{
      await parse(false)
    }
    if(!ready){text('msg15',field('state').textContent);return}
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+     if(timer!==metrics22||step15!==1)return
+     timer.firstMs=Math.round(performance.now()-timer.start)
+     timer.high=!!root.querySelector('.lead20:not(.soft)')
+     showTiming22()
+   }))
    if(useAI)await ai16(true)
    else {failures=[];collect17();render15(1)}
  }finally{
    task16('');recording=false
+   if(ready&&metrics22===timer){timer.totalMs=Math.round(performance.now()-timer.start);showTiming22()}
    if(ready&&reel.length){
      $('seek').max=reel.length-1;$('seek').value=0
      $('seek').style.removeProperty('--played')
@@ -1160,11 +1228,12 @@ $('next15').onclick=async()=>{
  }
 }
 for(const id of parts20)$(id).oninput=()=>{
+ select22(-1)
  mapped20=parts20.map(k=>$(k).value).filter(Boolean).join('\n')
  field('input').value=mapped20;field('input').oninput()
  field('draft').value=$('rx15').value;$('ok15').checked=false
 }
-$('rx15').oninput=()=>{field('draft').value=$('rx15').value;field('draft').oninput()}
+$('rx15').oninput=()=>{if(!playback)select22(-1);field('draft').value=$('rx15').value;field('draft').oninput()}
 $('ok15').onchange=()=>{field('ok').checked=$('ok15').checked}
 $('example15').onclick=()=>{$('paste20').value='';mapped20=null;clear();field('sample').selectedIndex=0;field('input').value=samples[0];field('draft').value='黄芪、陈皮';field('ok').checked=true;copy15();render15(0)}
 $('full15').onclick=()=>visit012.open()

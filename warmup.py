@@ -15,8 +15,10 @@ def probe(path, role, body):
     if path == 'rag':
         ok = bool(data.get('items'))
         if ok and 'Reranker' not in data.get('mode', ''):
-            print('检索降级 · 仅关键词可用', data.get('fallback', ''), flush=True)
-            return
+            raise RuntimeError('检索降级，完整链路未就绪 '+data.get('fallback',''))
+        counts=data.get('retrieval',{})
+        ok=ok and counts.get('dense_candidates',0)>0 and counts.get('reranked',0)>0
+        print('向量候选与重排',counts,flush=True)
     else:
         ok = data['trace'][-1]['status'] == '完成' and any(
             f['source'] == '模型' for f in data['facts'])

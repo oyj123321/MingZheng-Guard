@@ -94,7 +94,7 @@ html,body{height:100%;margin:0!important;padding:0!important;overflow:hidden!imp
 <dialog id="drawer14" aria-label="复诊操作">
 <div class="dock14"><strong id="section14">复诊操作</strong><button id="back14" type="button">返回工作台 ×</button></div>
 <div id="switch14"></div><div id="scroll14">
-<header><button onclick="document.getElementById('orbit').scrollIntoView()">↑ Orbit III</button><strong>明证 Guard</strong><span>v0.20.6　 /　 中医肿瘤门诊</span><div class="spacer"></div><button id="openKB">医学知识库</button><a href="/demo">固定病例演示</a>　<a href="/bench">评测报告</a>　<a href="/lab">模型实验室</a></header>
+<header><button onclick="document.getElementById('orbit').scrollIntoView()">↑ Orbit III</button><strong>明证 Guard</strong><span>v0.22.0　 /　 中医肿瘤门诊</span><div class="spacer"></div><button id="openKB">医学知识库</button><a href="/demo">固定病例演示</a>　<a href="/bench">评测报告</a>　<a href="/lab">模型实验室</a></header>
 <main>
 <div class="bar"><div><h1>复诊 · 处方前核查</h1><small>从就诊记录提取事实，核对来源与实际用药，生成待复核清单。</small></div><button id="atlasOpen" class="atlasEntry">规则网络 ↗</button><button id="preview" class="primary">预览核查单 ↗</button></div>
 <div class="line" id="top"><select id="sample" aria-label="载入情景"><option>01　合用线索</option><option>02　停用日期未知</option><option>03　跨次矛盾</option><option>04　支架急症</option><option>05　英文复诊</option><option>06　跨次用药区间</option><option>07　方案待确认</option><option>空白 · 自拟病例</option></select><button id="reset">重新载入</button><small>切换将重置编辑</small><div class="spacer"></div><span class="badge" id="mode">快速核查</span><button id="openCompare">同病例 AI 对照</button><button id="tour" class="primary">60 秒演示</button></div>
@@ -160,6 +160,14 @@ html,body{height:100%;margin:0!important;padding:0!important;overflow:hidden!imp
 <div class="pair"><article><h3>Qwen 直接回答</h3><div id="raw"></div></article><article><h3>Guard 快速核查</h3><div id="guardSide"></div></article></div></dialog>
 <script>
 const playback=null
+const cases22=[
+ ['stent22','核对支架与本次症状，先看急症提醒。','2026-12-10 胰腺癌治疗期间，胆道支架在位。\n2026-12-18 患者今日发热，伴寒战，出现黄疸。',''],
+ ['combo20','核对自用药、两种在用药与今日拟方。','2026-12-12 65岁，胰腺癌（PDAC），既往胃炎。\n2026-12-18 今日皮肤瘙痒，近期颈部肿大。\n2026-12-18 当前化疗方案含伊立替康。\n2026-12-18 目前服用利伐沙班。\n2026-12-18 仍在自行服用圣约翰草。','黄药子、海藻（散剂直服）'],
+ ['neg22','展开原句，区分家属、条件宣教、否认与实际发生。','2026-12-10 胰腺癌治疗期间，胆道支架在位。\n2026-12-17 家属今日发热。\n2026-12-17 医嘱：若出现发热请及时就诊。\n2026-12-18 患者否认呕血，但昨夜黑便两次。',''],
+ ['lab22','对照两次检验数值和原文。未提供参考区间，不能据此判定正常。','2026-12-01 胰腺癌复诊，既往胃炎。\n2026-12-04 PLT 156×10⁹/L。\n2026-12-18 PLT 152×10⁹/L，ALT 28 U/L，TBIL 15 μmol/L。\n2026-12-18 患者否认黑便，否认呕血。','黄芪、陈皮']
+]
+let selected22=-1,scan22=null,metrics22=null
+
 
 const book=__CONFIG__
 __ENGINE__
@@ -214,13 +222,15 @@ async function parse(model,focus='',fast=false){
  try{
  let d
  if(playback){
-   d=playback.scans[$('sample').selectedIndex]
+   d=selected22>=0?playback.road22[selected22]:playback.scans[$('sample').selectedIndex]
    if(!d||model)throw Error()
  }else{
  const deadline=AbortSignal.timeout(195000)
  for(let attempt=0;attempt<2;attempt++){
  let transient=false
  try{
+ const prefetched=!model&&scan22?.text===$('input').value?await scan22.pending:null
+ if(prefetched){d=prefetched;break}
  const r=await fetch('/api/intake',{method:'POST',headers:{'Content-Type':'application/json','X-Guard':'synthetic'},body:JSON.stringify({text:$('input').value,model,...(fast?{fast:true}:{}),...(focus?{focus}:{})}),signal:deadline})
  if(!r.ok){
    transient=[429,502,503,504].includes(r.status)
@@ -366,7 +376,7 @@ function sheet(){
  }
 }
 $('export').onclick=()=>{
- const json=JSON.stringify({version:'0.20.6',intake012,history099,visual099,decisions,context,records,facts,edges,alerts,answers,runs,rulebook:book,draft:draft(),review,events,modelStatus},null,2)
+ const json=JSON.stringify({version:'0.22.0',metrics22,intake012,history099,visual099,decisions,context,records,facts,edges,alerts,answers,runs,rulebook:book,draft:draft(),review,events,modelStatus},null,2)
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download='guard-synthetic.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 $('append20').onchange=()=>{sheet();const copy=$('sheet').cloneNode(true);copy.removeAttribute('id');$('content').replaceChildren(copy)}

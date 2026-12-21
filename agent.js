@@ -123,7 +123,8 @@ const guardTools={
     else if(hit){title=r.title;msg=r.message}
     else if(right.length||get('right')){title='时间关系待核实';msg='核对实际使用及末次停用日期。'}
     if(disputed){title='证据分歧 · '+title;msg='原始陈述与其他记录或补问不一致。'+msg}
-    return {refs,ask,title,msg,high:hit&&!disputed&&r.id==='HDI-001'&&left.length>0&&right.length>0,cls:hit||disputed?'':'neutral'}
+    return {refs,ask,title,msg,high:hit&&r.id==='HDI-001'&&left.length>0&&right.length>0&&
+      [...left,...right].every(f=>f.state==='当前')&&[get('left'),get('right')].every(v=>!v||v==='当前'),cls:hit||disputed?'':'neutral'}
   },
   draft(r,facts,rx){
     const incomplete=rx.some(x=>r.unknown.some(k=>x.includes(k)))
@@ -153,7 +154,7 @@ function review20(active,rx,answers,cards,trace,questions){
   const possible=f=>!['否认','既往','计划'].includes(f.state)
   if(drug.some(possible)&&herb.some(possible)){
     const pair=drug.concat(herb)
-    const high=pair.every(f=>f.state==='当前'&&(f.edited||!f.model||f.model===f.state))&&
+    const high=pair.every(f=>f.state==='当前')&&
       [answers['HDI-001.right'],answers['HDI-020.left']].every(v=>!v||v==='当前')
     questions.push(question({id:'HDI-020'},'left','请核对利伐沙班是否仍在使用及末次用药时间'))
     emit('HDI-020',high?'利伐沙班与圣约翰草 · 避免合用':'利伐沙班与圣约翰草 · 时间待核',
