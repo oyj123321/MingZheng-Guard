@@ -205,19 +205,19 @@ function review20(active,rx,answers,cards,trace,questions,meta=null){
     const list=usable.filter(f=>f.name===name&&possible(f))
     if(list.length)emit(id,name+' · 急症与红旗排查',msg,list,{level:'L2',redGate:false,symptomRedFlag:true})
   }
-  const externalRx=(meta?.externalProducts||[]).map(p=>p.name+(p.id?' '+p.id:''))
+  const externalRx=((meta&&meta.externalProducts)||[]).map(p=>p.name+(p.id?' '+p.id:''))
   resolve26(rx,emit,meta,externalRx)
 
-  const hyzRows=(meta?.rows||[]).filter(r=>/[黄黃][药藥]子/.test(r.name||''))
+  const hyzRows=((meta&&meta.rows)||[]).filter(r=>/[黄黃][药藥]子/.test(r.name||''))
   const found=rx.filter(t=>/[黄黃][药藥]子/.test(t)&&!/去掉|去除|减去|不用|不含|停用|未用|删除/.test(t))
   const hswCard=cards.find(c=>c.id==='CN25-HSW')
-  const courseDays=Number(meta?.formula?.days)||0
+  const courseDays=Number(meta&&meta.formula&&meta.formula.days)||0
   const hasHsw=!!hswCard
   const suspectObstruction=hasPruritus||hasJaundice
   const hyzPowder=found.some(t=>/散[剂劑]|冲服|沖服|直服/.test(t))||hyzRows.some(r=>/冲服|沖服|散/.test((r.decoct||'')+(r.prep||'')+(r.form||'')))
 
   if(hswCard){
-    const hswRows=(meta?.rows||[]).filter(r=>/何首[乌烏]/.test(r.name||''))
+    const hswRows=((meta&&meta.rows)||[]).filter(r=>/何首[乌烏]/.test(r.name||''))
     const hswDirect=rx.filter(t=>/何首[乌烏]/.test(t)&&!/去掉|去除|减去|不用|不含|停用|未用|删除|外用|外敷|外洗/.test(t))
     const rawSpecified=hswDirect.some(t=>/^生/.test(t.trim()))||hswRows.some(r=>!/未选|未标/.test(r.prep||'')&&/生/.test(r.prep||''))
     const prepSpecified=hswDirect.some(t=>/^[制製]/.test(t.trim()))||hswRows.some(r=>!/未选|未标/.test(r.prep||'')&&/[制製炙]/.test(r.prep||''))
@@ -316,12 +316,12 @@ function product26(input){
 }
 function resolve26(rx,emit,meta=null,externalRx=[]){
  const products=[],unknown=[],direct=[],origins=new Map(),byIngredient=new Map()
- const structuredRows=meta?.rows||[]
+ const structuredRows=(meta&&meta.rows)||[]
  const combined=[...rx.map((raw,idx)=>({raw,source:'拟方',row:structuredRows[idx]})),...externalRx.map(raw=>({raw,source:'院外自用',row:null}))]
  for(const entry of combined){
    const raw=entry.raw
    let row=product26(raw)
-   if(row?.unresolved&&entry.row?.productId){
+   if(row&&row.unresolved&&entry.row&&entry.row.productId){
      const picked=db26.rows.find(p=>p.id===entry.row.productId)
      if(picked)row={...picked,raw:entry.row.name+(entry.row.isHospitalDefault?'（本院常备）':'')}
    }

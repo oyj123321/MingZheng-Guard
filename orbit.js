@@ -1550,6 +1550,7 @@ function openSearch27(initialQuery=''){
  query.oninput=run;run();query.focus()
 }
 if($('searchBtn27'))$('searchBtn27').onclick=()=>openSearch27('')
+if($('atlasBtn27'))$('atlasBtn27').onclick=()=>atlas.open()
 $('kb').onclick=()=>openSearch27('')
 
 // --- Single-Screen Review, Inline Confirmation Chips, 2D Evidence Graph & Gate 1 (v0.27) ---
@@ -1739,6 +1740,12 @@ function render15(n,refresh=false){
    put(flow,'span',mechLabel,'gNode27 mech')
    put(flow,'span','→','gArrow27')
    put(flow,'span',lvl+' · '+c.title,'gNode27 risk')
+   const lane=c.products?.length?'A3':c.urgent?'A2':c.id.includes('HDI')||c.id==='D1'?'A3':c.id==='L1'?'A4':null
+   const netRow=put(g2d,'div','')
+   netRow.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:10px'
+   const netBtn=put(netRow,'button',lane?'查看规则网络 ↗':'全局规则网络 ↗','networkAction')
+   netBtn.type='button'
+   netBtn.onclick=()=>lane?atlas.focusCase(lane):atlas.open()
 
    const src=citations20[c.rule||c.id]
    if(src){

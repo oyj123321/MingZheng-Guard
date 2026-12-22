@@ -55,10 +55,15 @@ with sync_playwright() as pw:
     expect(p.locator('.lead20')).to_contain_text('安全原则')
     expect(p.locator('#orb-output15')).to_contain_text('L1 高危红灯')
     expect(p.locator('#orb-output15')).to_contain_text('L2 / L3 临床留意与基线排查')
-    # Expand 2D Clinical Rules & Evidence Graph in-place
+    # Expand 2D Clinical Rules & Evidence Graph in-place + test Global Rule Network entry
     p.locator('.graph23 summary').first.click()
     expect(p.locator('.graph2d27').first).to_be_visible()
     expect(p.locator('.graph2d27').first).to_contain_text('临床规则与循证证据图谱')
+    expect(p.locator('.graph2d27 .networkAction').first).to_be_visible()
+    p.click('#orb-atlasBtn27')
+    expect(p.locator('#atlas')).to_be_visible()
+    expect(p.locator('#atCounts')).to_contain_text('节点')
+    p.click('#atClose')
     if snap_dir:
         p.screenshot(path=str(snap_dir/'02_review.png'),full_page=True)
 
