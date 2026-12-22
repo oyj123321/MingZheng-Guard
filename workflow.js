@@ -2,7 +2,7 @@ let answers={},runs=[],extraction=[],revision=0
 const toolNames={scan:'程序扫描',model:'Qwen 提取',emergency:'急症核查',interaction:'药物交互',draft:'拟方清点',lab:'检验清点',verify:'核对分歧',ask:'生成补问'}
 function check(reason='事实或资料更新'){
  const timeline=timeline099(records,facts,owners099)
- const rx=draft(), result=runAgent(book,facts,rx,answers)
+ const rx=draft(), result=runAgent(book,facts,rx,answers,guardTools,typeof rxMeta27!=='undefined'?rxMeta27:null)
  const reviewPlan=reviewSafely(facts,rx,result)
  const byId=new Map(facts.map(f=>[f.id,f]))
  const valid=new Set(result.questions.map(q=>q.id))

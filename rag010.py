@@ -16,13 +16,116 @@ LOCK=threading.Lock()
 models=None
 
 
+CONCEPTS_PATH=Path(__file__).parent/'concepts27.json'
+CONCEPTS_DATA=json.loads(CONCEPTS_PATH.read_text('utf8')) if CONCEPTS_PATH.exists() else {'concepts':[],'rules':{'strict_separate':[]}}
+CONCEPTS_BY_ID={c['id']:c for c in CONCEPTS_DATA.get('concepts',[])}
+
+
+def resolve_concepts(q):
+    """Map query text to unified concept IDs without merging distinct plant parts or homonyms."""
+    raw=q.strip()
+    low=raw.lower().replace('’',"'")
+    hits=[]
+    seen=set()
+    # Match longest aliases first so '首乌藤'/'生何首乌'/'制何首乌'/'土三七' take precedence over shorter substrings.
+    candidates=[]
+    for c in CONCEPTS_DATA.get('concepts',[]):
+        names=[c['zh']]+c.get('zh_hant',[])+c.get('latin',[])+c.get('en',[])+c.get('brands',[])
+        for alias in names:
+            if alias:
+                candidates.append((len(alias),alias.lower().replace('’',"'"),c))
+    candidates.sort(key=lambda x:-x[0])
+    masked=low
+    for _,alias,c in candidates:
+        if c['id'] in seen:continue
+        if re.fullmatch(r'[a-z0-9\- .]+',alias):
+            m=re.search(r'(?<![a-z0-9])'+re.escape(alias)+r'(?![a-z0-9])',masked)
+        else:
+            idx=masked.find(alias)
+            m=(idx,idx+len(alias)) if idx>=0 else None
+        if m:
+            seen.add(c['id'])
+            hits.append(c)
+            a,b=(m.span() if hasattr(m,'span') else m)
+            masked=masked[:a]+(' '*(b-a))+masked[b:]
+    return hits
+
+
+def pathway_hints(concepts,query):
+    """Explain shared metabolic pathways or non-match boundaries instead of returning a bare 0-hit result."""
+    hints=[]
+    notes=[]
+    ids={c['id'] for c in concepts}
+    for rule in CONCEPTS_DATA.get('rules',{}).get('strict_separate',[]):
+        if rule['a'] in ids or rule['b'] in ids:
+            if (rule['a']=='CONCEPT:HSW' and 'CONCEPT:SWT' in ids) or (rule['b']=='CONCEPT:SWT' and 'CONCEPT:SWT' in ids):
+                notes.append(rule['note'])
+            if 'CONCEPT:TSQ' in ids or ('CONCEPT:SQ' in ids and '土三七' in query):
+                notes.append(rule['note'])
+    if len(concepts)>=2:
+        by_path={}
+        for c in concepts:
+            for p in c.get('pathways',[]):
+                by_path.setdefault(p,[]).append(c['zh'])
+        shared=[(p,names) for p,names in by_path.items() if len(names)>=2]
+        if shared:
+            summary='；'.join(f"{'、'.join(names)} 均关联 {p}" for p,names in shared)
+            hints.append(f'未见直接相互作用原文，但命中共同代谢/风险通路：{summary}。可分别检索对应通路或诱导剂/抑制剂。')
+    if not hints:
+        hints.append('未命中直接原文不代表临床安全；请确认别名、炮制规格或查阅最新药典/官方说明书。')
+    return hints,notes
+
+
+def has_boolean_ops(q):
+    return bool(re.search(r'(?:^|\s)(?:AND|OR|NOT)(?:\s|$)',q))
+
+
+def parse_boolean_fts(q):
+    """Build a safe FTS5 boolean MATCH expression supporting AND, OR, NOT and concept OR-expansion."""
+    parts=re.split(r'(\s+(?:AND|OR|NOT)\s+|\bNOT\s+)',q.strip())
+    out=[]
+    expect_term=True
+    for part in parts:
+        tok=part.strip()
+        if not tok:continue
+        if tok in ('AND','OR','NOT'):
+            if tok=='NOT' and expect_term:
+                continue
+            if not expect_term:
+                out.append(tok)
+                expect_term=True
+            continue
+        matched=resolve_concepts(tok)
+        sub_terms=parse(tok)
+        if matched and len(matched)==1 and len(sub_terms)<=3:
+            alts=[]
+            for s in matched[0].get('search_terms',[]):
+                st=tokens(s)
+                if len(st)==1:alts.append('"'+st[0]+'"')
+                elif len(st)>1:alts.append('('+' AND '.join('"'+x+'"' for x in st)+')')
+            if sub_terms:
+                alts.append('('+' AND '.join('"'+t+'"' for t in sub_terms)+')')
+            alts=list(dict.fromkeys(alts))
+            expr='('+' OR '.join(alts)+')' if len(alts)>1 else (alts[0] if alts else '')
+        else:
+            expr='('+' AND '.join('"'+t+'"' for t in sub_terms)+')' if len(sub_terms)>1 else ('"'+sub_terms[0]+'"' if sub_terms else '')
+        if not expr:continue
+        if not expect_term:
+            out.append('AND')
+        out.append(expr)
+        expect_term=False
+    while out and out[-1] in ('AND','OR','NOT'):
+        out.pop()
+    return ' '.join(out)
+
+
 def parse(q):
     words=q.lower()
     for k,v in sorted(ALIASES.items(),key=lambda x:-len(x[0])):
         words=words.replace(k,' '+v+' ')
     for noise in sorted(STOP,key=len,reverse=True):
         words=words.replace(noise,' ')
-    terms=[t for t in tokens(words) if t not in ('a','of','is','with','does','the','in','and','on','interaction','interactions','between','risk','can','i','take','use')]
+    terms=[t for t in tokens(words) if t not in ('a','of','is','with','does','the','in','and','or','not','on','interaction','interactions','between','risk','can','i','take','use')]
     return list(dict.fromkeys(terms))
 
 
@@ -90,17 +193,32 @@ def snapshot24(path,identity):
 
 def search(root,q):
     start=time.monotonic()
+    bool_mode=has_boolean_ops(q)
+    concepts=resolve_concepts(q)
     terms=parse(q)
-    result=dict(query=q,terms=terms,mode='FTS5',items=[],status='证据不足 · 未找到共同提及，不能推断安全')
+    result=dict(query=q,terms=terms,mode='FTS5 布尔检索' if bool_mode else 'FTS5',items=[],
+                concepts=[dict(id=c['id'],zh=c['zh'],parent=c.get('parent'),roles=c.get('roles',[]),pathways=c.get('pathways',[])) for c in concepts],
+                status='未命中直接原文 · 未命中不代表安全')
     with closing(sqlite3.connect((Path(root)/'library.db').resolve().as_uri()+'?mode=ro',uri=True)) as db:
         path=(Path(root)/'library.db').resolve()
         stat=path.stat()
         rows,result['sources'],result['snapshot']=snapshot24(path,(stat.st_ino,stat.st_size,stat.st_mtime_ns))
         result['passages']=len(rows)
         if not terms or len(terms)>24 or not any(len(t)>1 or '\u4e00'<=t<='\u9fff' for t in terms):
+            result['hints'],result['botanical_notes']=pathway_hints(concepts,q)
             return result
-        lex=[r[0] for r in db.execute('select rowid from keywords where keywords match ? order by rank limit 60',(' AND '.join('"'+t+'"' for t in terms),))]
-    identity=re.sub(r'国药准字|\\s+','',q).upper()
+        if bool_mode:
+            fts_expr=parse_boolean_fts(q)
+        elif len(concepts)==1 and len(terms)<=3 and not any(t in ('and','or','not') for t in terms):
+            # Single concept query: expand via OR across Chinese/Latin/English aliases to hit both domestic and LiverTox entries.
+            fts_expr=parse_boolean_fts(q)
+        else:
+            fts_expr=' AND '.join('"'+t+'"' for t in terms)
+        try:
+            lex=[r[0] for r in db.execute('select rowid from keywords where keywords match ? order by rank limit 60',(fts_expr,))]
+        except sqlite3.OperationalError:
+            lex=[r[0] for r in db.execute('select rowid from keywords where keywords match ? order by rank limit 60',(' AND '.join('"'+t+'"' for t in terms),))]
+    identity=re.sub(r'国药准字|\s+','',q).upper()
     products=[i for i,(m,_,_) in rows.items() if m['source'].startswith('product:') and (m['section']==identity or m['title'].split(' ')[-2]==identity)]
     if products:
         result['items']=[dict(rows[i][0],body=rows[i][1],review='需核对实物及编号') for i in products[:4]
@@ -111,6 +229,8 @@ def search(root,q):
         if i not in rows:return False
         meta,body,_=rows[i]
         if meta['source'].startswith('product:'):return False
+        if bool_mode or (len(concepts)==1 and len(terms)<=3):
+            return True
         words=set(tokens(body))
         # Require at least one query token in the text itself, not just a title.
         return bool(words.intersection(terms)) and set(terms)<=words.union(tokens(meta['title']),[meta['drug']])
@@ -146,6 +266,10 @@ def search(root,q):
         if len(result['items'])==4:break
     if result['items']:result['status']='候选原文 · 同段提及不代表存在相互作用'
     if any(x.get('guide') for x in result['items']):result['status']='包含链接导读，非原文，需查阅出处'
+    if not result['items']:
+        result['hints'],result['botanical_notes']=pathway_hints(concepts,q)
+    else:
+        _,result['botanical_notes']=pathway_hints(concepts,q)
     result['ms']=round((time.monotonic()-start)*1000)
     return result
 

@@ -1,0 +1,282 @@
+{
+  "version": "0.27.0",
+  "rules": {
+    "strict_separate": [
+      {
+        "a": "CONCEPT:HSW",
+        "b": "CONCEPT:SWT",
+        "note": "何首乌（块根，肝毒风险关注）与首乌藤/夜交藤（藤茎，养血安神）为同植物不同药用部位，严禁自动合并。"
+      },
+      {
+        "a": "CONCEPT:TSQ",
+        "b": "CONCEPT:SQ",
+        "note": "土三七/菊三七（含吡咯里西啶生物碱，强肝窦阻塞肝毒）与三七（五加科人参属）为同名异物，严禁自动合并。"
+      }
+    ]
+  },
+  "concepts": [
+    {
+      "id": "CONCEPT:IRI",
+      "zh": "伊立替康",
+      "zh_hant": ["伊立替康"],
+      "latin": [],
+      "en": ["irinotecan", "CPT-11"],
+      "brands": ["Camptosar", "开普拓", "FOLFIRINOX"],
+      "roles": ["化疗药", "拓扑异构酶I抑制剂"],
+      "pathways": ["CYP3A4", "UGT1A1", "P-gp", "圣约翰草"],
+      "search_terms": ["irinotecan", "伊立替康", "camptosar", "sn-38"]
+    },
+    {
+      "id": "CONCEPT:RIV",
+      "zh": "利伐沙班",
+      "zh_hant": ["利伐沙班"],
+      "latin": [],
+      "en": ["rivaroxaban"],
+      "brands": ["Xarelto", "拜瑞妥"],
+      "roles": ["口服抗凝药", "Xa因子抑制剂"],
+      "pathways": ["CYP3A4", "P-gp", "出血/抗凝", "圣约翰草"],
+      "search_terms": ["rivaroxaban", "利伐沙班", "xarelto", "拜瑞妥"]
+    },
+    {
+      "id": "CONCEPT:SJW",
+      "zh": "圣约翰草",
+      "zh_hant": ["聖約翰草", "貫葉連翹", "貫葉金絲桃"],
+      "latin": ["Hypericum perforatum"],
+      "en": ["St. John's wort", "St John's wort", "hypericum"],
+      "brands": [],
+      "roles": ["院外草药", "CYP3A4/P-gp强诱导剂"],
+      "pathways": ["CYP3A4", "P-gp", "圣约翰草"],
+      "search_terms": ["hypericum", "圣约翰草", "贯叶连翘", "st john"]
+    },
+    {
+      "id": "CONCEPT:FOLFIRINOX",
+      "zh": "FOLFIRINOX",
+      "zh_hant": ["FOLFIRINOX"],
+      "latin": [],
+      "en": ["FOLFIRINOX", "mFOLFIRINOX"],
+      "brands": ["FOLFIRINOX"],
+      "roles": ["胰腺癌联合化疗方案（含伊立替康/奥沙利铂/氟尿嘧啶/亚叶酸钙）"],
+      "pathways": ["CYP3A4", "UGT1A1", "圣约翰草"],
+      "search_terms": ["folfirinox", "irinotecan", "伊立替康", "oxaliplatin", "fluorouracil"]
+    },
+    {
+      "id": "CONCEPT:HYZ",
+      "zh": "黄药子",
+      "zh_hant": ["黃藥子", "黃獨"],
+      "latin": ["Dioscorea bulbifera", "Dioscoreae Bulbiferae Rhizoma"],
+      "en": ["airpotato yam", "dioscorea bulbifera"],
+      "brands": [],
+      "roles": ["强肝毒中药", "散结消瘿药"],
+      "pathways": ["肝毒性/DILI"],
+      "search_terms": ["dioscorea", "bulbifera", "黄药子", "黃藥子", "肝毒性", "hepatotoxicity"]
+    },
+    {
+      "id": "CONCEPT:HSW",
+      "zh": "何首乌",
+      "zh_hant": ["何首烏", "首烏"],
+      "latin": ["Polygonum multiflorum", "Reynoutria multiflora", "Polygoni Multiflori Radix"],
+      "en": ["polygonum multiflorum", "fleeceflower root", "fo-ti", "he shou wu"],
+      "brands": [],
+      "roles": ["肝损伤高风险中药（须明确生/制炮制与疗程）"],
+      "pathways": ["肝毒性/DILI"],
+      "children": ["CONCEPT:HSW_RAW", "CONCEPT:HSW_PREP"],
+      "exclude": ["首乌藤", "夜交藤", "首烏藤", "夜交藤"],
+      "search_terms": ["polygonum", "multiflorum", "何首乌", "何首烏", "liver", "肝损伤", "hepatotoxicity"]
+    },
+    {
+      "id": "CONCEPT:HSW_RAW",
+      "parent": "CONCEPT:HSW",
+      "zh": "生何首乌",
+      "zh_hant": ["生何首烏", "生首烏"],
+      "latin": ["Polygoni Multiflori Radix (raw)"],
+      "en": ["raw polygonum multiflorum"],
+      "brands": [],
+      "roles": ["生品", "强肝毒中药（生品肝毒风险高于制首乌）"],
+      "pathways": ["肝毒性/DILI"],
+      "search_terms": ["生何首乌", "何首乌", "polygonum", "multiflorum", "hepatotoxicity"]
+    },
+    {
+      "id": "CONCEPT:HSW_PREP",
+      "parent": "CONCEPT:HSW",
+      "zh": "制何首乌",
+      "zh_hant": ["製何首烏", "制何首烏", "制首烏"],
+      "latin": ["Polygoni Multiflori Radix Praeparata"],
+      "en": ["processed polygonum multiflorum"],
+      "brands": [],
+      "roles": ["炮制品", "补益肝肾中药（长疗程仍需监测肝功）"],
+      "pathways": ["肝毒性/DILI"],
+      "search_terms": ["制何首乌", "何首乌", "polygonum", "multiflorum", "hepatotoxicity"]
+    },
+    {
+      "id": "CONCEPT:SWT",
+      "zh": "首乌藤",
+      "zh_hant": ["首烏藤", "夜交藤"],
+      "latin": ["Polygoni Multiflori Caulis"],
+      "en": ["caulis polygoni multiflori", "fleeceflower stem"],
+      "brands": [],
+      "roles": ["藤茎药材（与何首乌块根部位不同，不自动等同）"],
+      "pathways": [],
+      "exclude": ["何首乌", "生何首乌", "制何首乌"],
+      "search_terms": ["首乌藤", "夜交藤", "caulis"]
+    },
+    {
+      "id": "CONCEPT:SQ",
+      "zh": "三七",
+      "zh_hant": ["三七", "田七"],
+      "latin": ["Panax notoginseng"],
+      "en": ["panax notoginseng", "notoginseng"],
+      "brands": [],
+      "roles": ["化瘀止血中药（五加科，与土三七严格区分）"],
+      "pathways": ["出血/抗凝"],
+      "exclude": ["土三七", "菊三七"],
+      "search_terms": ["三七", "notoginseng"]
+    },
+    {
+      "id": "CONCEPT:TSQ",
+      "zh": "土三七",
+      "zh_hant": ["土三七", "菊三七"],
+      "latin": ["Gynura japonica"],
+      "en": ["gynura japonica", "pyrrolizidine"],
+      "brands": [],
+      "roles": ["强肝毒草药（含吡咯里西啶生物碱，致肝窦阻塞，非三七）"],
+      "pathways": ["肝毒性/DILI"],
+      "exclude": ["三七", "田七"],
+      "search_terms": ["土三七", "菊三七", "gynura", "pyrrolizidine"]
+    },
+    {
+      "id": "CONCEPT:DG",
+      "zh": "当归",
+      "zh_hant": ["當歸"],
+      "latin": ["Angelica sinensis", "Angelicae Sinensis Radix"],
+      "en": ["dong quai", "angelica sinensis"],
+      "brands": [],
+      "roles": ["补血活血中药（并用抗凝药留意出血风险）"],
+      "pathways": ["出血/抗凝"],
+      "search_terms": ["当归", "當歸", "angelica", "dong quai", "bleeding", "warfarin", "rivaroxaban"]
+    },
+    {
+      "id": "CONCEPT:CX",
+      "zh": "川芎",
+      "zh_hant": ["川芎"],
+      "latin": ["Ligusticum chuanxiong", "Chuanxiong Rhizoma"],
+      "en": ["chuanxiong", "ligusticum chuanxiong"],
+      "brands": [],
+      "roles": ["活血行气中药（并用抗凝药留意出血风险）"],
+      "pathways": ["出血/抗凝"],
+      "search_terms": ["川芎", "chuanxiong", "ligusticum", "bleeding"]
+    },
+    {
+      "id": "CONCEPT:GC",
+      "zh": "甘草",
+      "zh_hant": ["甘草", "炙甘草"],
+      "latin": ["Glycyrrhiza uralensis", "Glycyrrhizae Radix et Rhizoma"],
+      "en": ["licorice", "glycyrrhiza"],
+      "brands": [],
+      "roles": ["调和诸药（十八反关注海藻/京大戟/芫花/甘遂）"],
+      "pathways": ["十八反配伍"],
+      "search_terms": ["甘草", "licorice", "glycyrrhiza"]
+    },
+    {
+      "id": "CONCEPT:FZ",
+      "zh": "附子",
+      "zh_hant": ["附子"],
+      "latin": ["Aconiti Lateralis Radix"],
+      "en": ["aconite", "aconitum"],
+      "brands": ["附子理中丸"],
+      "roles": ["有毒中药（须明示炮制规格及先煎/久煎）"],
+      "pathways": ["心脏/神经毒性", "十八反配伍"],
+      "children": ["CONCEPT:FZ_RAW", "CONCEPT:FZ_PREP"],
+      "search_terms": ["附子", "aconite", "乌头"]
+    },
+    {
+      "id": "CONCEPT:FZ_RAW",
+      "parent": "CONCEPT:FZ",
+      "zh": "生附子",
+      "zh_hant": ["生附子"],
+      "latin": ["Aconiti Lateralis Radix (raw)"],
+      "en": ["raw aconite"],
+      "brands": [],
+      "roles": ["列管毒性饮片（国务院令第23号）"],
+      "pathways": ["心脏/神经毒性", "十八反配伍"],
+      "search_terms": ["生附子", "附子", "毒性"]
+    },
+    {
+      "id": "CONCEPT:FZ_PREP",
+      "parent": "CONCEPT:FZ",
+      "zh": "制附子",
+      "zh_hant": ["製附子", "黑順片", "白附片", "淡附片", "炮附片"],
+      "latin": ["Aconiti Lateralis Radix Praeparata"],
+      "en": ["processed aconite"],
+      "brands": ["附子理中丸"],
+      "roles": ["炮制品（仍须关注久煎及十八反配伍）"],
+      "pathways": ["心脏/神经毒性", "十八反配伍"],
+      "search_terms": ["制附子", "黑顺片", "白附片", "附子"]
+    },
+    {
+      "id": "CONCEPT:DILI",
+      "zh": "肝毒性/肝损伤",
+      "zh_hant": ["肝毒性", "肝損傷", "藥物性肝損傷"],
+      "latin": [],
+      "en": ["hepatotoxicity", "liver injury", "DILI"],
+      "brands": [],
+      "roles": ["临床安全主题（含黄药子、何首乌、胆红素与肝功监测）"],
+      "pathways": ["肝毒性/DILI"],
+      "search_terms": ["hepatotoxicity", "liver", "injury", "肝毒性", "肝损伤", "dioscorea", "polygonum"]
+    },
+    {
+      "id": "CONCEPT:BO",
+      "zh": "胆道梗阻",
+      "zh_hant": ["膽道梗阻", "梗阻性黃疸", "黃疸", "瘙癢"],
+      "latin": [],
+      "en": ["biliary obstruction", "jaundice", "pruritus", "bilirubin"],
+      "brands": [],
+      "roles": ["胰腺癌急症与排查红旗（瘙痒/黄疸/总胆红素）"],
+      "pathways": ["胆道梗阻"],
+      "search_terms": ["biliary", "obstruction", "jaundice", "pruritus", "bilirubin", "胆道梗阻", "黄疸", "瘙痒"]
+    },
+    {
+      "id": "CONCEPT:STENT",
+      "zh": "胆道支架",
+      "zh_hant": ["膽道支架", "膽管支架"],
+      "latin": [],
+      "en": ["biliary stent", "ERCP stent"],
+      "brands": [],
+      "roles": ["置入物（合并发热/寒战/黄疸须急诊排查胆管炎）"],
+      "pathways": ["胆道梗阻"],
+      "search_terms": ["biliary stent", "stent", "胆道支架", "fever", "jaundice"]
+    },
+    {
+      "id": "CONCEPT:CYP3A",
+      "zh": "CYP3A4",
+      "zh_hant": ["CYP3A4", "CYP3A", "P-gp"],
+      "latin": [],
+      "en": ["CYP3A4", "CYP3A", "P-gp", "P-glycoprotein"],
+      "brands": [],
+      "roles": ["药物代谢酶与转运体通路（圣约翰草强诱导，累及伊立替康与利伐沙班）"],
+      "pathways": ["CYP3A4", "P-gp"],
+      "search_terms": ["cyp3a", "cyp3a4", "p-gp", "圣约翰草", "irinotecan", "rivaroxaban"]
+    },
+    {
+      "id": "CONCEPT:WARF",
+      "zh": "华法林",
+      "zh_hant": ["華法林"],
+      "latin": [],
+      "en": ["warfarin"],
+      "brands": ["Coumadin"],
+      "roles": ["口服抗凝药（维生素K拮抗剂）"],
+      "pathways": ["出血/抗凝", "CYP2C9", "CYP3A4"],
+      "search_terms": ["warfarin", "华法林"]
+    },
+    {
+      "id": "CONCEPT:PDAC",
+      "zh": "胰腺导管腺癌",
+      "zh_hant": ["胰腺導管腺癌", "胰腺癌"],
+      "latin": [],
+      "en": ["PDAC", "pancreatic ductal adenocarcinoma", "pancreatic cancer"],
+      "brands": [],
+      "roles": ["肿瘤基线（需关注胆道梗阻、肝功/胆红素及消化道出血）"],
+      "pathways": ["胆道梗阻"],
+      "search_terms": ["pdac", "pancreatic", "胰腺癌", "ca199marker"]
+    }
+  ]
+}

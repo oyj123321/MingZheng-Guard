@@ -80,13 +80,49 @@ html,body{height:100%;margin:0!important;padding:0!important;overflow:hidden!imp
 #drawer14 textarea,#drawer14 input,#drawer14 select{max-width:100%;box-sizing:border-box}
 #drawer14 #input{min-height:185px}
 }
-#content .audit20,#sheet .audit20{border-top:1px solid #456;margin-top:20px}
-@page{size:A4;margin:17mm}
+#content .audit20,#sheet .audit20{border-top:1px solid #cbd5e1;margin-top:20px;padding-top:14px}
+#report{width:min(860px,96vw);max-width:96vw;background:#f1f5f9;color:#111827;border:1px solid #cbd5e1;border-radius:14px;padding:18px;max-height:92dvh}
+#report .bar{background:#fff;border:1px solid #d1d5db;border-radius:10px;padding:10px 14px;margin-bottom:14px;color:#111827;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#report .bar button{background:#fff;color:#111827;border:1px solid #9ca3af;border-radius:7px;padding:7px 14px;font-weight:600}
+#report .bar button.primary{background:#0f766e;color:#fff;border-color:#0f766e}
+#report .bar label{color:#374151;font-size:13px;display:flex;align-items:center;gap:6px;margin-left:auto}
+.rp-sheet{background:#ffffff;color:#111827;border:1.8px solid #1f2937;padding:22px 24px;font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;line-height:1.55;font-size:13.5px}
+.rp-head{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:2px solid #111827;padding-bottom:10px;margin-bottom:10px}
+.rp-head h2{margin:0;font-size:19px;font-weight:700;color:#111827;letter-spacing:.3px}
+.rp-stamp{border:1.5px solid #b91c1c;color:#b91c1c;font-weight:700;font-size:12px;padding:3px 9px;border-radius:4px;white-space:nowrap}
+.rp-meta{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px 16px;padding:6px 0 10px;font-size:13px;color:#1f2937}
+.rp-meta b{color:#111827}
+.rp-pinned{border:1.5px solid #b91c1c;background:#fef2f2;padding:10px 14px;margin:8px 0 14px;border-radius:4px}
+.rp-pinned-title{color:#991b1b;font-weight:700;margin-bottom:4px;font-size:13.5px}
+.rp-pinned ol{margin:4px 0 0 18px;padding:0;color:#7f1d1d}
+.rp-pinned li{margin:3px 0}
+.rp-ok-pinned{border:1.5px solid #0f766e;background:#f0fdfa;padding:8px 14px;margin:8px 0 14px;border-radius:4px;color:#115e59;font-size:13px}
+.rp-title{font-family:Georgia,"Times New Roman",serif;font-size:20px;font-weight:700;margin:8px 0 6px;color:#111827}
+.rp-grid{width:100%;border-collapse:collapse;border:1px solid #9ca3af;margin-bottom:0}
+.rp-grid td{width:33.33%;vertical-align:top;padding:8px 10px;border:1px solid #d1d5db;font-size:13.5px;color:#111827}
+.rp-herb-name{font-weight:600}
+.rp-tag-l1{display:block;color:#b91c1c;font-weight:700;font-size:12px;margin-top:2px}
+.rp-tag-l2{color:#b45309;font-weight:600;font-size:12px;margin-left:3px}
+.rp-usage{border:1px solid #9ca3af;border-top:0;padding:8px 10px;font-weight:700;font-size:13px;color:#111827;background:#f9fafb}
+.rp-exception{border:1.5px solid #b91c1c;background:#fff5f5;padding:10px 14px;margin:14px 0 10px;border-radius:4px;color:#111827}
+.rp-exception-title{color:#991b1b;font-weight:700;margin-bottom:6px;font-size:13.5px}
+.rp-sign-row{display:flex;justify-content:space-between;gap:16px;margin-top:8px;font-weight:600;flex-wrap:wrap}
+.rp-pharm{width:100%;border-collapse:collapse;margin:12px 0 10px;border:1px solid #4b5563}
+.rp-pharm td{width:25%;padding:7px 10px;border:1px solid #6b7280;font-weight:700;font-size:13px;color:#111827}
+.rp-tips{font-size:12.5px;line-height:1.65;color:#1f2937;margin-top:8px;padding-top:6px;border-top:1px dashed #9ca3af}
+.rp-tips b{color:#111827}
+.rp-copy-bar{display:flex;gap:8px;align-items:center;margin-left:auto}
+@media(max-width:640px){.rp-meta{grid-template-columns:1fr}.rp-grid td{display:block;width:100%}}
+@page{size:A4;margin:14mm}
 @media print{
  body > :not(#paper){display:none!important}
- body,html,#paper,#sheet{height:auto!important;overflow:visible!important;width:auto!important;padding:0!important;margin:0!important;background:white!important}
- #sheet *{color:#10232d!important;overflow-wrap:anywhere;white-space:pre-line}
- #sheet .audit20{break-before:page;margin:0;font-size:11px;line-height:1.35}
+ body,html,#paper,#sheet{height:auto!important;overflow:visible!important;width:auto!important;padding:0!important;margin:0!important;background:#ffffff!important;color:#111827!important}
+ #paper{display:block!important}
+ .rp-sheet{border:1.5px solid #111827!important;box-shadow:none!important;padding:16px 18px!important;font-size:12px!important}
+ .rp-pinned,.rp-exception{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .rp-tag-l1,.rp-pinned-title,.rp-exception-title,.rp-stamp{color:#b91c1c!important}
+ .rp-tag-l2{color:#b45309!important}
+ #sheet .audit20{break-before:page;margin:0;font-size:11px;line-height:1.4;color:#111827!important}
  #sheet p{line-height:1.5}
 }
 </style>
@@ -119,7 +155,7 @@ html,body{height:100%;margin:0!important;padding:0!important;overflow:hidden!imp
 <footer>仅限合成病例演示，规则未完成临床审核。只核查指定药对、支架线索和资料完整性。未命中、未知或已排除均不代表安全。意见仅在当前页面保留，不实际发送。</footer></main></div></dialog>
 <dialog id="evidence"><div class="bar"><h2>原文与依据</h2><button onclick="this.closest('dialog').close()">关闭</button></div><div id="audit"></div><hr>
 <div id="sources"></div></dialog>
-<dialog id="report"><div class="bar"><button onclick="this.closest('dialog').close()">返回</button><label><input type="checkbox" id="append20">附第 2 页 · 依据与覆盖清单</label><button id="print" class="primary">打印 / 保存 PDF</button></div><div id="content"></div></dialog>
+<dialog id="report"><div class="bar"><button onclick="this.closest('dialog').close()">返回</button><button type="button" id="copyHis27" onclick="(async()=>{try{await navigator.clipboard.writeText(formatPlainRx27())}catch{}this.textContent='✓ 已复制纯文本处方';setTimeout(()=>this.textContent='复制纯文本处方（回贴 HIS）',2000)})()">复制纯文本处方（回贴 HIS）</button><label><input type="checkbox" id="append20">附第 2 页 · 规则覆盖与程序溯源清单</label><button id="print" class="primary">打印 / 保存 PDF</button></div><div id="content"></div></dialog>
 <div id="paper" hidden><div id="sheet"></div></div>
 <dialog id="library"><div class="bar"><h2>医学知识库 · 演示草案</h2><button onclick="this.closest('dialog').close()">关闭</button></div><details class="rag010" ontoggle="inventory010(this)"><summary>原始资料 · 制剂与版本</summary><div id="sourceList010"></div></details><input id="search"  placeholder="查标准名、别名、编号或来源"><select id="type"></select><div id="catalog"></div></dialog>
 <dialog id="fast13" style="width:min(700px,94vw);background:#102331;color:#d9ecec;border:1px solid #37606b;border-radius:18px;padding:24px">
@@ -161,12 +197,87 @@ html,body{height:100%;margin:0!important;padding:0!important;overflow:hidden!imp
 <script>
 const playback=null
 const cases22=[
- ['stent22','核对支架与本次症状，先看急症提醒。','2026-12-10 胰腺癌治疗期间，胆道支架在位。\n2026-12-18 患者今日发热，伴寒战，出现黄疸。',''],
- ['combo20','核对自用药、两种在用药与今日拟方。','2026-12-12 65岁，胰腺癌（PDAC），既往胃炎。\n2026-12-18 今日皮肤瘙痒，近期颈部肿大。\n2026-12-18 当前化疗方案含伊立替康。\n2026-12-18 目前服用利伐沙班。\n2026-12-18 仍在自行服用圣约翰草。','黄药子、海藻（散剂直服）'],
- ['neg22','展开原句，区分家属、条件宣教、否认与实际发生。','2026-12-10 胰腺癌治疗期间，胆道支架在位。\n2026-12-17 家属今日发热。\n2026-12-17 医嘱：若出现发热请及时就诊。\n2026-12-18 患者否认呕血，但昨夜黑便两次。',''],
- ['lab22','对照两次检验数值和原文。未提供参考区间，不能据此判定正常。','2026-12-01 胰腺癌复诊，既往胃炎。\n2026-12-04 PLT 156×10⁹/L。\n2026-12-18 PLT 152×10⁹/L，ALT 28 U/L，TBIL 15 μmol/L。\n2026-12-18 患者否认黑便，否认呕血。','黄芪、陈皮']
+ ['combo20','主病例 · 胰腺癌复诊综合陷阱（当归饮子加减 14 剂＋黄药子散）',
+  '2026-12-18 今日主诉皮肤瘙痒，近期颈部肿大。\n2026-12-12 65岁，胰腺导管腺癌（PDAC），既往胃炎；近期缺失最新肝功与胆红素化验。\n2026-12-18 化疗方案含伊立替康；目前服用口服抗凝药利伐沙班；仍在自行服用圣约翰草。',
+  '当归 10g、白芍 10g、川芎 6g、生地黄 12g、白蒺藜 10g、防风 9g、荆芥 9g、何首乌 15g、黄芪 15g、甘草 6g、黄药子 6g（散剂冲服）',
+  {
+    group:'demo',label:'主病例 · 胰腺癌复诊综合陷阱（当归饮子加减＋黄药子散）',
+    diagnosis:'胰腺癌（PDAC）、既往胃炎',date:'2026-12-18',
+    formula:{name:'当归饮子加减',form:'汤剂＋另冲散剂',dailyDoses:'每日 1 剂，分 2 次服',decoct:'水煎服',days:14,extraNote:'另黄药子散剂 6g/日，分 2 次冲服'},
+    rows:[
+      {name:'当归',prep:'常规',dose:'10',unit:'g',decoct:'常规同煎'},
+      {name:'白芍',prep:'常规',dose:'10',unit:'g',decoct:'常规同煎'},
+      {name:'川芎',prep:'常规',dose:'6',unit:'g',decoct:'常规同煎'},
+      {name:'生地黄',prep:'常规',dose:'12',unit:'g',decoct:'常规同煎'},
+      {name:'白蒺藜',prep:'常规',dose:'10',unit:'g',decoct:'常规同煎'},
+      {name:'防风',prep:'常规',dose:'9',unit:'g',decoct:'常规同煎'},
+      {name:'荆芥',prep:'常规',dose:'9',unit:'g',decoct:'常规同煎'},
+      {name:'何首乌',prep:'未选（未标生/制）',dose:'15',unit:'g',decoct:'常规同煎'},
+      {name:'黄芪',prep:'常规',dose:'15',unit:'g',decoct:'常规同煎'},
+      {name:'甘草',prep:'常规',dose:'6',unit:'g',decoct:'常规同煎'},
+      {name:'黄药子',prep:'散剂',dose:'6',unit:'g',decoct:'冲服（日2次）'}
+    ],
+    externalProducts:[]
+  }
+ ],
+ ['patent26','病例 2 · 中成药成分穿透拆解（附子理中丸＋健脾散结饮片）',
+  '2026-12-18 今日主诉畏寒肢冷、便溏乏力，纳差。\n2026-12-12 65岁，胰腺导管腺癌（PDAC）术后间歇期，既往慢性胃炎。\n2026-12-18 近期血常规 PLT 152×10⁹/L，ALT 26 U/L，TBIL 14 μmol/L。',
+  '附子理中丸、海藻 10g、党参 15g、白术 10g、茯苓 12g、陈皮 6g',
+  {
+    group:'demo',label:'病例 2 · 中成药成分拆解（附子理中丸＋海藻/党参）',
+    diagnosis:'胰腺癌（PDAC）术后、脾肾阳虚',date:'2026-12-18',
+    formula:{name:'附子理中丸合健脾散结方',form:'汤剂＋本院常备成药',dailyDoses:'每日 1 剂，分 2 次服',decoct:'水煎服',days:7,extraNote:'附子理中丸（本院常备规格）每次 1 丸，每日 2 次'},
+    rows:[
+      {name:'附子理中丸',prep:'本院常备',dose:'1',unit:'丸',decoct:'冲服/吞服',productId:'Z20044273',isHospitalDefault:true},
+      {name:'海藻',prep:'常规',dose:'10',unit:'g',decoct:'常规同煎'},
+      {name:'党参',prep:'常规',dose:'15',unit:'g',decoct:'常规同煎'},
+      {name:'白术',prep:'麸炒',dose:'10',unit:'g',decoct:'常规同煎'},
+      {name:'茯苓',prep:'常规',dose:'12',unit:'g',decoct:'常规同煎'},
+      {name:'陈皮',prep:'常规',dose:'6',unit:'g',decoct:'常规同煎'}
+    ],
+    externalProducts:[]
+  }
+ ],
+ ['stent22','病例 3 · 胆道支架术后发热黄疸急症排查',
+  '2026-12-10 胰腺癌治疗期间，胆道支架在位。\n2026-12-18 患者今日发热，伴寒战，出现黄疸。',
+  '',
+  {
+    group:'demo',label:'病例 3 · 胆道支架术后急症排查',
+    diagnosis:'胰腺癌（PDAC）、胆道支架在位',date:'2026-12-18',
+    formula:{name:'暂缓拟方（优先急诊评估）',form:'汤剂',dailyDoses:'每日 1 剂，分 2 次服',decoct:'水煎服',days:7,extraNote:''},
+    rows:[],externalProducts:[]
+  }
+ ],
+ ['lab22','病例 4 · 常规低风险复诊与检验原文核对',
+  '2026-12-01 胰腺癌复诊，既往胃炎。\n2026-12-04 PLT 156×10⁹/L。\n2026-12-18 PLT 152×10⁹/L，ALT 28 U/L，TBIL 15 μmol/L。\n2026-12-18 患者否认黑便，否认呕血。',
+  '黄芪 15g、白术 10g、茯苓 12g、陈皮 6g、山药 15g',
+  {
+    group:'demo',label:'病例 4 · 常规低风险复诊（无红灯直通示例）',
+    diagnosis:'胰腺癌（PDAC）复诊、既往胃炎',date:'2026-12-18',
+    formula:{name:'健脾益气基础方',form:'汤剂',dailyDoses:'每日 1 剂，分 2 次服',decoct:'水煎服',days:7,extraNote:''},
+    rows:[
+      {name:'黄芪',prep:'常规',dose:'15',unit:'g',decoct:'常规同煎'},
+      {name:'白术',prep:'麸炒',dose:'10',unit:'g',decoct:'常规同煎'},
+      {name:'茯苓',prep:'常规',dose:'12',unit:'g',decoct:'常规同煎'},
+      {name:'陈皮',prep:'常规',dose:'6',unit:'g',decoct:'常规同煎'},
+      {name:'山药',prep:'常规',dose:'15',unit:'g',decoct:'常规同煎'}
+    ],externalProducts:[]
+  }
+ ],
+ ['neg22','开发测试 · 家属陈述、宣教与实际黑便核实',
+  '2026-12-10 胰腺癌治疗期间，胆道支架在位。\n2026-12-17 家属今日发热。\n2026-12-17 医嘱：若出现发热请及时就诊。\n2026-12-18 患者否认呕血，但昨夜黑便两次。',
+  '',
+  {
+    group:'dev',label:'测试集 · 家属陈述与症状核实',
+    diagnosis:'胰腺癌（PDAC）、胆道支架在位',date:'2026-12-18',
+    formula:{name:'',form:'汤剂',dailyDoses:'每日 1 剂，分 2 次服',decoct:'水煎服',days:7,extraNote:''},
+    rows:[],externalProducts:[]
+  }
+ ]
 ]
 let selected22=-1,scan22=null,metrics22=null
+let rxMeta27={rows:[],formula:{name:'',form:'汤剂',dailyDoses:'每日 1 剂，分 2 次服',decoct:'水煎服',days:7,extraNote:''},externalProducts:[],diagnosis:'',date:''}
+let gate27={confirmed:false,reason:'',revised:false}
 
 
 const book=__CONFIG__
@@ -184,7 +295,7 @@ const put=(parent,tag,t,cls='')=>{let n=document.createElement(tag);n.className=
 function opts(el,list){el.replaceChildren();list.forEach(t=>put(el,'option',t))}
 opts($('kind'),['药物','草药','方案','操作','症状','疾病','检验','年龄'])
 function log(msg){events.push(new Date().toLocaleTimeString()+'　'+msg);$('trail').textContent=events.join('\n')}
-function invalidate(){decisions={};review='';$('why').value='';$('status').textContent='未记录本版处理意见'}
+function invalidate(){decisions={};review='';gate27={confirmed:false,reason:'',revised:gate27.revised};$('why').value='';$('status').textContent='未记录本版处理意见'}
 function clear(keepProfile=false){
  if(!keepProfile)intake012=null
  atlas.reset()
@@ -192,7 +303,7 @@ function clear(keepProfile=false){
  owners099={}; visual099=null; history099=[]
  $('assess099').replaceChildren();$('detail099').replaceChildren()
  resetClinic();context={notes:[],timeline:{},links:[]};$('impact').replaceChildren();$('lineage').replaceChildren()
- epoch++;records=[];facts=[];events=[];review=modelStatus='';ready=false;answers={};runs=[];revision=0;extraction=[]
+ epoch++;records=[];facts=[];events=[];review=modelStatus='';ready=false;answers={};runs=[];revision=0;extraction=[];gate27={confirmed:false,reason:'',revised:false}
  for(const id of ['focusPanel','verification','verifyBadge','insights','canvas','round','steps','pending','questions','runCount','trail','records','facts','results','graph','audit','sheet','content','ref','addMsg','state','count','status'])$(id).replaceChildren()
  $('term').value=$('why').value='';$('banner').hidden=true
  $('action').selectedIndex=$('who').selectedIndex=0
@@ -337,38 +448,173 @@ $('save').onclick=()=>{
  review=[$('who').value,$('action').value,$('why').value].join(' · ')
  log(review);$('status').textContent=review;sheet()
 }
+function redGateAlerts(cards){
+ return (cards||[]).filter(c=>c.redGate||c.urgent||c.high)
+}
 function brief20(cards){
  const urgent=cards.filter(c=>c.urgent)
  const pairs=cards.filter(c=>c.high).map(c=>c.id==='HDI-020'?'利伐沙班':'伊立替康')
- const red=!!(urgent.length||pairs.length)
+ const liverHerbs=[]
+ if(cards.some(c=>c.id==='RX-HYZ'))liverHerbs.push('黄药子（散剂直服）')
+ if(cards.some(c=>c.id==='CN25-HSW'&&c.level==='L1'))liverHerbs.push('何首乌（未标生制/长疗程）')
+ const redCards=redGateAlerts(cards)
+ const red=redCards.length>0
  const liver=cards.some(c=>['RX-HYZ','OBS-SKIN','CN25-HSW'].includes(c.id))
- const title=urgent.length?urgent.map(c=>c.title).join('、'):pairs.length?'圣约翰草 × '+pairs.join('、'):'核对用药与症状'
- return {red,title,steps:[
-  urgent.length?'优先核查急症线索，交医师及时评估。':pairs.length?'核实圣约翰草合用时间，按说明书复核相互作用。':'核对用药起止、剂量及拟方成分。',
-  liver?'核对近期肝功能、胆红素及报告日期。':'核对当前治疗阶段所需检验与报告日期。',
-  pairs.length&&urgent.length?'同时复核圣约翰草与'+pairs.join('、')+'的合用。':cards.some(c=>c.id==='RX-HYZ')?'黄药子需复核肝损伤风险，不自动放行。':'资料不全交医师确认，不自动开方或放行。'
- ]}
+ const titleParts=[]
+ if(urgent.length)titleParts.push(urgent.map(c=>c.title).join('、'))
+ if(pairs.length)titleParts.push('圣约翰草 × '+pairs.join('、'))
+ if(liverHerbs.length)titleParts.push('强肝毒叠加：'+liverHerbs.join(' + '))
+ const title=titleParts.length?titleParts.join(' ｜ '):'未命中 L1 级高危红灯 · 仍须人工核对'
+ const avoidList=[...(pairs.length?['圣约翰草（强诱导 CYP3A4/P-gp，避免与'+pairs.join('、')+'合用）']:[]),...liverHerbs]
+ const step1=avoidList.length?'避忌药味：'+avoidList.join('；')+'。':'避忌药味：当前未命中已配置高危禁忌，仍须逐味核对剂量与炮制。'
+ const step2=urgent.length?'必查检验：优先急诊排查胆管炎／活动性出血，复核血常规、肝功及胆红素。':
+   liver?'必查检验：优先补查肝功能（ALT/AST）及总胆红素（TBIL），并结合瘙痒／颈部肿大评估胆道梗阻与淋巴结。':
+   '必查检验：核对当前化疗周期血常规、肝肾功能及报告采样日期。'
+ const step3='安全原则：本系统仅作处方前风险拦截，不自动推荐替代中药方剂；高危红灯须当场修方或双签留痕，未命中不代表安全。'
+ return {red,title,steps:[step1,step2,step3]}
+}
+function formatPlainRx27(){
+ const rows=rxMeta27.rows?.length?rxMeta27.rows:draft().map(raw=>({name:raw,prep:'常规',dose:'',unit:'',decoct:''}))
+ const f=rxMeta27.formula||{}
+ const title=f.name?('【'+f.name+'】\n'):''
+ const items=rows.map(r=>{
+   const prep=(r.prep&&!['常规','本院常备','散剂'].includes(r.prep)&&!/未选/.test(r.prep))?('（'+r.prep+'）'):''
+   const dose=r.dose?(r.dose+(r.unit||'g')):''
+   const dec=(r.decoct&&r.decoct!=='常规同煎')?('（'+r.decoct+'）'):''
+   return [r.name+prep,dose,dec].filter(Boolean).join(' ')
+ }).join('、')
+ const usage=[f.form||'汤剂',f.days?('共 '+f.days+' 剂'):'',f.decoct||'水煎服',f.dailyDoses||''].filter(Boolean).join('，')
+ const extra=f.extraNote?('；'+f.extraNote):''
+ return title+'Rp. '+(items||'（未录入拟方）')+'\n用法：'+usage+extra+'。'
 }
 function sheet(){
  const out=$('sheet');out.replaceChildren()
- const brief=brief20(alerts)
- put(out,'h2','明证 Guard　 /　 处方前核查单')
- put(out,'small','仅限合成演示 · 待执业专科复核 · 未命中不代表安全')
- const section=(title,value)=>{put(out,'h3',title);put(out,'p',value)}
- section(brief.red?'优先复核':'复核摘要',brief.title)
- const risks=alerts.filter(a=>a.urgent||a.high||a.id.startsWith('CN26-')||citations20[a.id]||a.rule||a.id==='OBS-BLEED'||a.title.includes('失败'))
- section('风险与用药核对',risks.map(a=>a.title+(a.rx?' · '+a.rx.join('、'):'')).join('\n')||'未确认高危组合，仍需人工核对。')
- section('待核对事项',brief.steps.join('\n'))
- section('医师处理确认',review||'待确认　　签名 __________　日期 __________')
+ const redCards=redGateAlerts(alerts)
+ const rows=rxMeta27.rows?.length?rxMeta27.rows:draft().map(raw=>({name:raw,prep:'常规',dose:'',unit:'',decoct:''}))
+ const f=rxMeta27.formula||{}
+ const hasHswL1=alerts.some(a=>a.id==='CN25-HSW'&&a.level==='L1')
+ const hasHyz=alerts.some(a=>a.id==='RX-HYZ')
+ const hasBleedL2=alerts.some(a=>a.id==='RX-BLEED')
+ const hasSjw=alerts.some(a=>a.high&&(a.id==='HDI-001'||a.id==='HDI-020'))
+ const hasSkinNeck=alerts.some(a=>a.id==='OBS-SKIN'||a.id==='OBS-NECK')
+ const hasLabGap=alerts.some(a=>a.id==='L1'&&!a.refs?.length)
+ const diag=rxMeta27.diagnosis||([facts.some(x=>x.name==='胰腺癌')?'胰腺癌（PDAC）':'',facts.some(x=>x.name==='胃炎')?'既往胃炎':'',facts.some(x=>x.name==='胆道支架')?'胆道支架在位':''].filter(Boolean).join('、')||'中医肿瘤复诊')
+ const visitDate=rxMeta27.date||records.map(r=>r.date).filter(Boolean).sort().at(-1)||'2026-12-18'
+
+ const box=put(out,'div','','rp-sheet')
+ const head=put(box,'div','','rp-head')
+ put(head,'h2','处方前安全核对附单（明证 Guard）')
+ put(head,'span','样张｜不替代 HIS 正式处方','rp-stamp')
+
+ const meta=put(box,'div','','rp-meta')
+ const addMeta=(k,v)=>{const d=put(meta,'div','');put(d,'b',k);d.append(v)}
+ addMeta('科室：','中医肿瘤复诊')
+ addMeta('核对日期：',visitDate)
+ addMeta('临床诊断／基线：',diag)
+
+ // Pinned non-formula high-risk interference & emergency box
+ const pinnedItems=[]
+ if(hasSjw){
+   const drugs=alerts.filter(a=>a.high&&(a.id==='HDI-001'||a.id==='HDI-020')).map(a=>a.id==='HDI-001'?'伊立替康':'利伐沙班')
+   pinnedItems.push('[L1 西药×院外草药交互] 圣约翰草 × '+drugs.join('、')+' → 强诱导 CYP3A4／P-gp 代谢，致化疗减效与抗凝失效（避免合用）。')
+ }
+ if(alerts.some(a=>a.urgent)){
+   for(const a of alerts.filter(x=>x.urgent))pinnedItems.push('[L1 急症红旗] '+a.title+' → '+a.msg)
+ }
+ if(hasSkinNeck||hasLabGap){
+   const syms=[alerts.some(a=>a.id==='OBS-SKIN')?'皮肤瘙痒':'',alerts.some(a=>a.id==='OBS-NECK')?'颈部肿大':''].filter(Boolean).join('、')
+   pinnedItems.push('[L1 急症／检验缺口] '+(syms?'主诉'+syms:'当前复诊')+(hasLabGap?'且缺近期肝功／胆红素':'')+' → 优先核查总胆红素／肝功（排除胆道梗阻）'+(alerts.some(a=>a.id==='OBS-NECK')?'及锁骨上淋巴结评估':'')+'。')
+ }
+ if(pinnedItems.length){
+   const pin=put(box,'div','','rp-pinned')
+   put(pin,'div','【非本方高危干扰与急症排查置顶栏】','rp-pinned-title')
+   const ol=put(pin,'ol','')
+   for(const item of pinnedItems)put(ol,'li',item)
+ }else{
+   put(box,'div','【安全核查状态】当前未命中非本方 L1 级高危交互或急症警讯（未命中不代表安全，仍须结合完整病历核对）。','rp-ok-pinned')
+ }
+
+ // Rp. 3-column grid
+ put(box,'div','Rp.','rp-title')
+ const table=put(box,'table','','rp-grid')
+ const tbody=put(table,'tbody','')
+ const list=rows.length?rows:[{name:'（当前未录入拟方药味）',prep:'',dose:'',unit:'',decoct:''}]
+ for(let i=0;i<list.length;i+=3){
+   const tr=put(tbody,'tr','')
+   for(let j=0;j<3;j++){
+     const td=put(tr,'td','')
+     const r=list[i+j]
+     if(!r)continue
+     const isHsw=/何首[乌烏]/.test(r.name)
+     const isHyz=/[黄黃][药藥]子/.test(r.name)
+     const isBleed=/[当當][归歸]|川芎/.test(r.name)
+     const isHot=(isHsw&&hasHswL1)||(isHyz&&hasHyz)
+     const nameText=r.name+(r.dose?(' '+r.dose+(r.unit||'g')):'')
+     const nameSpan=put(td,'span',nameText,isHot?'rp-herb-name':'')
+     if(r.prep&&!['常规','本院常备','散剂'].includes(r.prep)&&!/未选/.test(r.prep))nameSpan.append('（'+r.prep+'）')
+     if(r.decoct&&r.decoct!=='常规同煎'){
+       const sub=put(td,'span','（'+(isHyz&&/冲服|散/.test(r.decoct+(r.prep||''))?'散剂冲服':r.decoct)+'）')
+       sub.style.cssText='color:#374151;font-size:12px'
+     }
+     if(isHsw&&hasHswL1){
+       const unspec=!r.prep||/未选|未标/.test(r.prep)
+       put(td,'span','[⚠'+(unspec?'未标生制｜':'')+'肝毒风险'+(f.days>=14?'·长疗程':'')+']','rp-tag-l1')
+     }else if(isHyz&&hasHyz){
+       const isPow=/散|冲服/.test((r.prep||'')+(r.decoct||''))
+       put(td,'span','[⚠'+(isPow?'散剂直服｜':'')+(hasHswL1?'强肝毒叠加・需双签':'肝毒高危・需双签')+']','rp-tag-l1')
+     }else if(isBleed&&hasBleedL2){
+       put(td,'span','[留意：併用抗凝/胃炎]','rp-tag-l2')
+     }else if(r.productId){
+       const dup=alerts.some(a=>a.id==='CN26-DUP'&&a.products?.some(p=>p.id===r.productId))
+       const gc=alerts.some(a=>a.id==='CN25-GC'&&a.products?.some(p=>p.id===r.productId))
+       if(gc||dup)put(td,'span','['+[gc?'含甘草×海藻配伍复核':'',dup?'同名成分重复核对':''].filter(Boolean).join('｜')+']','rp-tag-l2')
+     }
+   }
+ }
+ const usageParts=[]
+ if(f.days)usageParts.push((f.form?.includes('汤剂')?'汤剂':'本方')+'共 '+f.days+' 剂')
+ const how=[f.decoct||'水煎服',f.dailyDoses||'每日 1 剂，分 2 次服'].filter(Boolean).join('，')
+ if(how)usageParts.push('用法：'+how)
+ const hyzRow=rows.find(r=>/[黄黃][药藥]子/.test(r.name)&&/散|冲服/.test((r.prep||'')+(r.decoct||'')))
+ const extraUsage=hyzRow?('另黄药子散剂 '+(hyzRow.dose||'6')+(hyzRow.unit||'g')+'/日，分 2 次冲服'):(f.extraNote&&!rows.length?'':f.extraNote||'')
+ put(box,'div',usageParts.join('｜')+(extraUsage?'；'+extraUsage:'')+'。','rp-usage')
+
+ // Conditional Gate 2 double-signature box: ONLY shown when L1 red items remain!
+ if(redCards.length){
+   const exc=put(box,'div','','rp-exception')
+   put(exc,'div','【高危例外确认栏（仅保留红灯／超量药味时显示）】','rp-exception-title')
+   const reasonText=gate27.reason||review||''
+   const statusLine=put(exc,'div','')
+   statusLine.textContent='线上留痕状态：'+(gate27.revised&&!redCards.length?'☑':'☐')+' 已修方剔除高危药　　'+(gate27.confirmed?'☑':'☐')+' 确需保留（理由：'+(reasonText||'________________________')+'）'
+   const sign=put(exc,'div','','rp-sign-row')
+   put(sign,'span','执业医师手写双签：________________')
+   put(sign,'span','签核日期：________________')
+ }
+
+ // Fixed 4-box pharmacy verification grid
+ const pharm=put(box,'table','','rp-pharm')
+ const ptr=put(put(pharm,'tbody',''),'tr','')
+ for(const role of ['调配：','复核：','核对：','发药：'])put(ptr,'td',role)
+
+ // Dynamic pharmacist & patient tips
+ const tips=[]
+ if(hasHyz||hasHswL1)tips.push('本方含肝损伤高危药味，发药前请确认医师双签及近期肝功能报告')
+ if(hasSjw)tips.push('请向患者核实是否仍在使用圣约翰草并告知停用／抗凝与化疗减效风险')
+ if(alerts.some(a=>a.id==='CN25-GC'||a.id==='CN26-DUP'))tips.push('本方含中成药拆分重合或十八反配伍提示，发药前请药师复核同方成分及总量')
+ tips.push('若出现发热寒战、尿色深黄、皮肤黄染或黑便，请立即赴急诊就医')
+ const tipBox=put(box,'div','','rp-tips')
+ put(tipBox,'b','动态药师与患者提示：')
+ tipBox.append(tips.map((t,i)=>(i+1)+'. '+t).join('；')+'。（注：原型规则草案，待执业专科复核，未命中不代表安全）')
+
  if($('append20').checked){
    const audit=put(out,'section','','audit20')
-   put(audit,'h2','附录　/　溯源与规则覆盖')
+   put(audit,'h2','附录（第 2 页）｜规则覆盖与程序溯源清单')
    put(audit,'small','规则 '+book.version+' · 第 '+revision+' 次核查 · 完整逐项记录见工作台 JSON 导出')
    for(const [title,items] of [
     ['规则覆盖',book.rules.map(r=>r.id+' '+(alerts.find(c=>c.id===r.id)?.title||'无对应提醒')+' · '+r.source)],
-    ['关联证据',alerts.map(a=>a.id+' ← '+[...new Set(a.refs.map(id=>facts.find(f=>f.id===id)?.record))].join(' / ')+' '+(citations20[a.id]?.label||a.source||'人工复核'))],
+    ['关联证据',alerts.map(a=>a.id+' ['+(a.level||'L2')+'] ← '+[...new Set(a.refs.map(id=>facts.find(f=>f.id===id)?.record))].join(' / ')+' '+(citations20[a.id]?.label||a.source||'人工复核'))],
     ['核查范围',context.assessments.map(x=>x.join(' · '))],
-    ['补问与处理', [answersText(),...Object.values(decisions)]]
+    ['补问与处理',[answersText(),gate27.confirmed?'高危例外确认：'+gate27.reason:'',...Object.values(decisions)].filter(Boolean)]
    ]){
     put(audit,'h3',title)
     put(audit,'p',items.join('\n')||'未记录')
@@ -376,7 +622,7 @@ function sheet(){
  }
 }
 $('export').onclick=()=>{
- const json=JSON.stringify({version:'0.26.6',metrics22,intake012,history099,visual099,decisions,context,records,facts,edges,alerts,answers,runs,rulebook:book,draft:draft(),review,events,modelStatus},null,2)
+ const json=JSON.stringify({version:'0.27.0',metrics22,rxMeta27,gate27,intake012,history099,visual099,decisions,context,records,facts,edges,alerts,answers,runs,rulebook:book,draft:draft(),review,events,modelStatus},null,2)
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download='guard-synthetic.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 $('append20').onchange=()=>{sheet();const copy=$('sheet').cloneNode(true);copy.removeAttribute('id');$('content').replaceChildren(copy)}
@@ -395,7 +641,7 @@ $('fastForm13').onsubmit=e=>{
 }
 __ORBIT_JS__
 if(document.getElementById('orbit').classList.contains('simple15')){
- $('draft').value='黄芪、陈皮';$('input').value=samples[0];$('ok').checked=true;orbit.init15()
+ orbit.init15()
 }else Promise.resolve(load()).then(()=>{if(location.hash==='#ontology')atlas.open()})
 window.addEventListener('hashchange',()=>{if(location.hash==='#ontology')atlas.open()})
 </script></html>

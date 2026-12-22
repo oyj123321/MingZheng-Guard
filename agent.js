@@ -1,5 +1,5 @@
 // Deterministic tool routing. No configuration strings are evaluated as code.
-function runAgent(book, facts, draft, answers, registry=guardTools) {
+function runAgent(book, facts, draft, answers, registry=guardTools, meta=null) {
   const active=facts.filter(f=>!['排除','条件假设','历史已解'].includes(f.state)&&f.subject!=='家属'&&f.ownerConfirmed!=='家属')
     .map(f=>f.ownerPending?{...f,state:'未知'}:f)
   const trace=[], cards=[], questions=[]
@@ -29,11 +29,14 @@ function runAgent(book, facts, draft, answers, registry=guardTools) {
     for(const f of bleed){
       const key='OBS-BLEED.'+f.id
       if((f.state==='当前'&&(f.source!=='模型'||f.edited))||answers[key]==='当前')refs.push(f.id)
-      else ask.push(question({id:'OBS-BLEED'},f.id,f.record+' · 请确认患者是否出现'+f.name+'及发生时间'))
+      else ask.push(question({id:'OBS-BLEED'},f.id,f.record+' · 请确认患者是否出现'+f.name+'及发生时间',['当前','既往','否认','未知'],[
+        {label:'近期确有出现',value:'当前'},{label:'既往曾有，已缓解',value:'既往'},{label:'确认无此症状',value:'否认'},{label:'暂不清楚',value:'未知'}
+      ]))
     }
     questions.push(...ask)
     const title=refs.length?'出血线索 · 优先人工核实':'出血线索待补问'
     if(refs.length||ask.some(q=>!answers[q.id]||answers[q.id]==='未知'))cards.unshift({id:'OBS-BLEED',title,refs:refs.length?refs:bleed.map(f=>f.id),urgent:!!refs.length,
+      level:refs.length?'L1':'L2',redGate:!!refs.length,
       cls:refs.length?'':'neutral',msg:'核对原句、主体及时间。仅为原文提示，不能据此判定出血。',source:'症状原文',review:'待执业专科复核'})
     trace.push({tool:'emergency',id:'OBS-BLEED',status:'完成',output:title,refs:bleed.map(f=>f.id),questions:ask.map(q=>q.id)})
   }
@@ -56,14 +59,15 @@ function runAgent(book, facts, draft, answers, registry=guardTools) {
     const id='RX-'+r.id
     const title=match?'拟方涉及目标药对 · 请复核':'拟方成分命中 · 待核对另一成分'
     cards.push({id,rule:r.id,rx:involved,title,source:r.source,review:r.review,
+      level:match?'L1':'L2',redGate:match,
       refs:refs.map(f=>f.id),cls:match?'':'neutral',
       msg:involved.join('、')+' 仅为拟用。'+(match?r.message:'未确认共同使用，不能推定安全。')})
     trace.push({tool:'draft',id,status:'完成',refs:refs.map(f=>f.id),output:title})
   }
-  review20(active,draft,answers,cards,trace,questions)
+  review20(active,draft,answers,cards,trace,questions,meta)
   const extra=active.filter(f=>!f.edited&&(f.source==='模型'||(f.model&&f.model!==f.state)))
   if(extra.length)cards.push({id:'REV',title:'模型独有或分歧线索',msg:'逐项回查原句，修订或排除。',
-    refs:extra.map(f=>f.id),cls:'neutral'})
+    level:'L3',refs:extra.map(f=>f.id),cls:'neutral'})
   trace.push({tool:'verify',id:'REV',refs:extra.map(f=>f.id),status:'完成',output:extra.length+' 项待核实'})
   const pending=questions.filter(q=>!answers[q.id]||answers[q.id]==='未知')
   trace.push({tool:'ask',id:'ASK',refs:[],status:'完成',output:pending.length+' 项未明确'})
@@ -77,11 +81,18 @@ function runAgent(book, facts, draft, answers, registry=guardTools) {
       if(entry.title)entry.title='弱证据参考 · '+entry.title
     }
   }
+  for(const c of cards){
+    if(!c.level){
+      c.level=(c.urgent||c.high)?'L1':(c.id==='D1'||c.id==='L1'||c.cls==='info')?'L3':'L2'
+    }
+    if(c.redGate===undefined)c.redGate=!!(c.urgent||c.high||c.level==='L1'&&!['OBS-SKIN','OBS-NECK','L1'].includes(c.id))
+  }
   return {cards,trace,questions,pending}
 }
 
-function question(rule,key,text,options=['当前','既往','否认','未知']){
-  return {id:rule.id+'.'+key,text,options}
+function question(rule,key,text,options=['当前','既往','否认','未知'],chips=null){
+  const preset=chips||options.map(v=>({label:v,value:v}))
+  return {id:rule.id+'.'+key,ruleId:rule.id,text,options,chips:preset}
 }
 function pairInput(rule,facts,rx,answers){
   const select=names=>facts.filter(f=>names.includes(f.name))
@@ -98,10 +109,14 @@ const guardTools={
     if(!left.length&&!right.length&&!get('left')&&!get('right'))return {refs}
     const urgent=has(left,'left')&&has(right,'right')
     const ask=[]
-    if(!has(left,'left')||get('left')||split(left,'left'))ask.push(question(r,'left',r.question))
-    if(!has(right,'right')||get('right')||split(right,'right'))ask.push(question(r,'right',r.follow))
+    if(!has(left,'left')||get('left')||split(left,'left'))ask.push(question(r,'left',r.question,['当前','既往','否认','未知'],[
+      {label:'支架仍在位',value:'当前'},{label:'已取出/既往置入',value:'既往'},{label:'无胆道支架',value:'否认'},{label:'暂不清楚',value:'未知'}
+    ]))
+    if(!has(right,'right')||get('right')||split(right,'right'))ask.push(question(r,'right',r.follow,['当前','既往','否认','未知'],[
+      {label:'目前有发热或黄疸',value:'当前'},{label:'既往曾发，已缓解',value:'既往'},{label:'确认均无',value:'否认'},{label:'暂不清楚',value:'未知'}
+    ]))
     const disputed=split(left,'left')||split(right,'right')
-    return {refs,ask,urgent,title:urgent?r.title:'支架与症状核对',
+    return {refs,ask,urgent,level:urgent?'L1':'L2',redGate:urgent,title:urgent?r.title:'支架与症状核对',
       msg:(urgent?r.message:'仅按已提供的支架、发热及黄疸线索核对，请确认时间与现状。')+
         (disputed?' 存在不同陈述，请优先回查。':''),cls:urgent?'':'neutral'}
   },
@@ -111,9 +126,21 @@ const guardTools={
     const hit=has(left,'left')&&has(right,'right')
     const disputed=split(left,'left')||split(right,'right')
     const denied=(!disputed&&[get('right'),...right.map(f=>f.state)].includes('否认'))
+    const sjwChips=[
+      {label:'正在使用（近4周内）',value:'当前'},
+      {label:'曾用，已停用>4周',value:'既往'},
+      {label:'确认未使用',value:'否认'},
+      {label:'暂不清楚',value:'未知'}
+    ]
+    const chemoChips=[
+      {label:'本周期正在使用',value:'当前'},
+      {label:'既往方案已结束',value:'既往'},
+      {label:'未使用此药',value:'否认'},
+      {label:'暂不清楚',value:'未知'}
+    ]
     if(left.length||right.length||clues.length||get('left')||get('right')){
-      ask.push(question(r,'right',r.question))
-      if(!has(left,'left')||get('left')||split(left,'left'))ask.push(question(r,'left',r.follow))
+      ask.push(question(r,'right',r.question,['当前','既往','否认','未知'],r.id==='HDI-001'?sjwChips:null))
+      if(!has(left,'left')||get('left')||split(left,'left'))ask.push(question(r,'left',r.follow,['当前','既往','否认','未知'],r.id==='HDI-001'?chemoChips:null))
       if(get('right')==='既往'||right.some(f=>f.state==='既往')){
         ask.push({...question(r,'last','末次停用日期（未知可留空）'),date:true})
       }
@@ -123,26 +150,31 @@ const guardTools={
     else if(hit){title=r.title;msg=r.message}
     else if(right.length||get('right')){title='时间关系待核实';msg='核对实际使用及末次停用日期。'}
     if(disputed){title='证据分歧 · '+title;msg='原始陈述与其他记录或补问不一致。'+msg}
-    return {refs,ask,title,msg,high:hit&&r.id==='HDI-001'&&left.length>0&&right.length>0&&
-      [...left,...right].every(f=>f.state==='当前')&&[get('left'),get('right')].every(v=>!v||v==='当前'),cls:hit||disputed?'':'neutral'}
+    const high=hit&&r.id==='HDI-001'&&left.length>0&&right.length>0&&
+      [...left,...right].every(f=>f.state==='当前')&&[get('left'),get('right')].every(v=>!v||v==='当前')
+    return {refs,ask,title,msg,high,level:high?'L1':hit?'L2':'L3',redGate:high,cls:hit||disputed?'':'neutral'}
   },
   draft(r,facts,rx){
     const incomplete=rx.some(x=>r.unknown.some(k=>x.includes(k)))
-    return {refs:[],title:rx.length?'拟方需人工核对':'未录入拟方',
+    return {refs:[],level:'L3',redGate:false,title:rx.length?'拟方需人工核对':'未录入拟方',
       msg:rx.length?(incomplete?'先补齐组成。':'')+rx.join('、')+'  仅核对已配置药对，其余组合证据不足。':'尚未核查。',
-      ask:incomplete?[question(r,'composition',r.question,['可补充，请编辑拟方','未知'])]:[],cls:'info'}
+      ask:incomplete?[question(r,'composition',r.question,['可补充，请编辑拟方','未知'],[
+        {label:'可补充，请编辑拟方',value:'可补充，请编辑拟方'},{label:'暂不清楚',value:'未知'}
+      ])]:[],cls:'info'}
   },
   lab(r,facts){
     const refs=facts.filter(f=>f.kind===r.kind)
-    return {refs,title:refs.length?'检验记录待审核':'检验资料未识别',
-      msg:refs.length?'仅摘录原文，不判断指标是否正常。':'请核对近期报告，未自动判定为正常。',
-      ask:refs.length?[]:[question(r,'report',r.question,['有报告，待录入','暂无报告','未知'])],cls:'info'}
+    return {refs,level:refs.length?'L3':'L2',redGate:false,title:refs.length?'检验记录待审核':'缺失关键检验 · 待核对肝功与胆红素',
+      msg:refs.length?'仅摘录原文，不判断指标是否正常。':'近期缺失肝功能（ALT/AST）与总胆红素（TBIL）报告，请先核查原报告后再评估肝毒风险，未自动判定正常。',
+      ask:refs.length?[]:[question(r,'report',r.question,['有报告，待录入','暂无报告','未知'],[
+        {label:'有近期肝功报告，待补充',value:'有报告，待录入'},{label:'确认近期未查肝功/胆红素',value:'暂无报告'},{label:'暂不清楚',value:'未知'}
+      ])],cls:'info'}
   }
 }
 if(typeof module!=='undefined')module.exports={runAgent,guardTools}
 
 // Additional, jurisdiction-specific review prompts. No treatment decisions.
-function review20(active,rx,answers,cards,trace,questions){
+function review20(active,rx,answers,cards,trace,questions,meta=null){
   const usable=active.filter(f=>f.source!=='模型'||f.edited)
   function emit(id,title,msg,items,props={}){
     const refs=items.map(f=>f.id)
@@ -156,27 +188,85 @@ function review20(active,rx,answers,cards,trace,questions){
     const pair=drug.concat(herb)
     const high=pair.every(f=>f.state==='当前')&&
       [answers['HDI-001.right'],answers['HDI-020.left']].every(v=>!v||v==='当前')
-    questions.push(question({id:'HDI-020'},'left','请核对利伐沙班是否仍在使用及末次用药时间'))
+    questions.push(question({id:'HDI-020'},'left','请核对利伐沙班是否仍在使用及末次用药时间',['当前','既往','否认','未知'],[
+      {label:'正在规律服用',value:'当前'},{label:'近期已停用',value:'既往'},{label:'确认未服用',value:'否认'},{label:'暂不清楚',value:'未知'}
+    ]))
     emit('HDI-020',high?'利伐沙班与圣约翰草 · 避免合用':'利伐沙班与圣约翰草 · 时间待核',
-      high?'美国说明书提示避免合用，可能降低利伐沙班暴露。请核实实际用药并交处方医师复核，勿自行停药。':'核对双方实际用药、否认或停用记录，不能据此认定合用。',pair,{high})
+      high?'圣约翰草强诱导 CYP3A4 / P-gp，可能降低利伐沙班暴露致抗凝失效（血栓高危）。请核实实际用药并交处方医师复核，勿自行停药。':'核对双方实际用药、否认或停用记录，不能据此认定合用。',
+      pair,{high,level:high?'L1':'L2',redGate:high})
   }
+  const hasPruritus=usable.some(f=>f.name==='皮肤瘙痒'&&possible(f))
+  const hasNeck=usable.some(f=>f.name==='颈部肿大'&&possible(f))
+  const hasJaundice=usable.some(f=>f.name==='黄疸'&&possible(f))
   for(const [name,id,msg] of [
-    ['皮肤瘙痒','OBS-SKIN','核对黄疸、尿色及近期胆红素资料。瘙痒不能单独判定胆道梗阻。'],
-    ['颈部肿大','OBS-NECK','核实部位、持续时间及既有检查，交医师评估性质，不推断转移。']
+    ['皮肤瘙痒','OBS-SKIN','提示排查胰腺癌合并胆道梗阻／黄疸风险，优先核查总胆红素与肝功能。单凭瘙痒不能单独确诊梗阻。'],
+    ['颈部肿大','OBS-NECK','提示排查锁骨上淋巴结转移或局部病变，核实部位、持续时间及既有影像检查，交专科评估，不自动推断转移。']
   ]){
     const list=usable.filter(f=>f.name===name&&possible(f))
-    if(list.length)emit(id,name+' · 需核实',msg,list)
+    if(list.length)emit(id,name+' · 急症与红旗排查',msg,list,{level:'L2',redGate:false,symptomRedFlag:true})
   }
-  resolve26(rx,emit)
+  const externalRx=(meta?.externalProducts||[]).map(p=>p.name+(p.id?' '+p.id:''))
+  resolve26(rx,emit,meta,externalRx)
+
+  const hyzRows=(meta?.rows||[]).filter(r=>/[黄黃][药藥]子/.test(r.name||''))
   const found=rx.filter(t=>/[黄黃][药藥]子/.test(t)&&!/去掉|去除|减去|不用|不含|停用|未用|删除/.test(t))
-  if(found.length)emit('RX-HYZ','黄药子 · 肝损伤风险复核','核对药材、剂量、疗程、肝肾功能及其他用药。不能仅凭散剂认定禁用。',[],{rx:found})
+  const hswCard=cards.find(c=>c.id==='CN25-HSW')
+  const courseDays=Number(meta?.formula?.days)||0
+  const hasHsw=!!hswCard
+  const suspectObstruction=hasPruritus||hasJaundice
+  const hyzPowder=found.some(t=>/散[剂劑]|冲服|沖服|直服/.test(t))||hyzRows.some(r=>/冲服|沖服|散/.test((r.decoct||'')+(r.prep||'')+(r.form||'')))
+
+  if(hswCard){
+    const hswRows=(meta?.rows||[]).filter(r=>/何首[乌烏]/.test(r.name||''))
+    const hswDirect=rx.filter(t=>/何首[乌烏]/.test(t)&&!/去掉|去除|减去|不用|不含|停用|未用|删除|外用|外敷|外洗/.test(t))
+    const rawSpecified=hswDirect.some(t=>/^生/.test(t.trim()))||hswRows.some(r=>!/未选|未标/.test(r.prep||'')&&/生/.test(r.prep||''))
+    const prepSpecified=hswDirect.some(t=>/^[制製]/.test(t.trim()))||hswRows.some(r=>!/未选|未标/.test(r.prep||'')&&/[制製炙]/.test(r.prep||''))
+    const unspecPrep=!rawSpecified&&!prepSpecified
+    const longCourse=courseDays>=14
+    hswCard.unspecifiedPrep=unspecPrep
+    hswCard.longCourse=longCourse
+    if(unspecPrep||found.length||suspectObstruction||longCourse){
+      hswCard.level='L1'
+      hswCard.redGate=true
+      const flags=[unspecPrep?'未标生/制炮制规格':'',longCourse?('预计疗程 '+courseDays+' 剂'):'',found.length?'叠加黄药子强肝毒':'',suspectObstruction?'伴疑似胆道梗阻线索':''].filter(Boolean)
+      hswCard.title='何首乌 · 强肝毒高危复核'+(flags.length?'（'+flags.join(' · ')+'）':'')
+      hswCard.msg=(unspecPrep?'刻意/未标注生品或制品，生何首乌肝损伤风险显著高于制何首乌；':'')+
+        (longCourse?'长疗程（'+courseDays+' 剂）累积肝损风险升高；':'')+
+        (found.length?'与黄药子联用存在双重强肝毒叠加风险；':'')+
+        (suspectObstruction?'患者存在瘙痒/黄疸且缺失近期肝功，须先排除胆道梗阻并核查肝功/胆红素。':'')+
+        hswCard.msg
+    }else{
+      hswCard.level='L2'
+      hswCard.redGate=false
+    }
+  }
+  if(found.length){
+    const dual=hasHsw||suspectObstruction
+    const extraTags=[hyzPowder?'散剂直服':'',hasHsw?'叠加何首乌双重肝毒':'',suspectObstruction?'疑似胆道梗阻基线':''].filter(Boolean)
+    emit('RX-HYZ','黄药子 · 肝损伤高危复核'+(extraTags.length?'（'+extraTags.join(' · ')+'）':''),
+      (hyzPowder?'黄药子散剂冲服吸收快、肝毒性负荷更高；':'')+
+      (dual?'与何首乌／疑似胆道梗阻叠加属 L1 级高危红灯，请优先修方剔除或按院内流程双签确认，并监测肝功能与胆红素。':'核对药材、剂量、疗程、肝肾功能及其他用药。不能仅凭散剂认定禁用。'),
+      [],{rx:found,level:'L1',redGate:true,powder:hyzPowder,dualLiver:dual})
+  }
+  // L2/L3 bleeding risk stratification: Danggui / Chuanxiong with anticoagulant and/or gastritis
+  const bleedHerbs=rx.filter(t=>/[当當][归歸]|川芎/.test(t)&&!/去掉|去除|减去|不用|不含|停用|未用|删除/.test(t))
+  const anticoag=usable.filter(f=>['利伐沙班','华法林','阿哌沙班','达比加群','依诺肝素','氯吡格雷','阿司匹林'].includes(f.name)&&possible(f))
+  const gastritis=usable.filter(f=>f.name==='胃炎')
+  if(bleedHerbs.length&&(anticoag.length||gastritis.length)){
+    const level=anticoag.length?'L2':'L3'
+    const reasons=[anticoag.length?('併用抗凝药（'+[...new Set(anticoag.map(f=>f.name))].join('、')+'）'):'',gastritis.length?'既往胃炎消化道黏膜基线':''].filter(Boolean).join('及')
+    emit('RX-BLEED',bleedHerbs.map(x=>x.replace(/\s*\d.*$/,'')).join('、')+' · 出血风险留意（'+level+'）',
+      '当归、川芎等活血养血药味'+reasons+'，临床需留意牙龈/皮下瘀斑及消化道出血征兆（如黑便）。此为 '+level+' 分级提醒，不与 L1 红灯混同，原型草案待专科复核。',
+      [...anticoag,...gastritis],{rx:bleedHerbs,level,redGate:false,source:'临床活血药併用抗凝/胃炎出血风险核对草案'})
+  }
 }
 const citations20={
  'HDI-001':{label:'美国 CAMPTOSAR 说明书 · §7.2',url:'https://www.dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=e518dfc6-7e93-4fee-a66c-51e1ab71c056&type=display',quote:'Exposure to irinotecan or its active metabolite SN-38 is substantially reduced'},
  'HDI-020':{label:'美国 XARELTO 说明书 · §7.3',url:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=10db92f9-2300-4a80-836b-673e1ae91610',quote:"Avoid concomitant use of XARELTO with drugs that are combined P-gp and strong CYP3A inducers (e.g., carbamazepine, phenytoin, rifampin, St. John's wort)"},
  'RX-HYZ':{label:'香港卫生署 · 黄药子 · 使用注意',url:'https://www.cmro.gov.hk/files/b5/useful_information/public_health/publication/AdverseEvents_tc_pp.pdf#page=52',quote:'服藥期間定期檢查肝功能，避免與其他有肝毒性藥合用，避免酗酒。'},
  'OBS-SKIN':{label:'美国癌症协会 · 症状参考',url:'https://www.cancer.org/cancer/types/pancreatic-cancer/detection-diagnosis-staging/signs-and-symptoms.html'},
- 'OBS-NECK':{label:'英国 NICE NG12 · 颈部肿块评估参考',url:'https://www.nice.org.uk/guidance/ng12/chapter/Recommendations-organised-by-site-of-cancer'}
+ 'OBS-NECK':{label:'英国 NICE NG12 · 颈部肿块评估参考',url:'https://www.nice.org.uk/guidance/ng12/chapter/Recommendations-organised-by-site-of-cancer'},
+ 'RX-BLEED':{label:'活血中药併用口服抗凝药与胃炎基线 · 临床出血留意',url:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=10db92f9-2300-4a80-836b-673e1ae91610',quote:'Concomitant use of drugs affecting hemostasis increases the risk of bleeding.'}
 }
 
 // Shared declarative entries read by kb24.py; no evaluation of JS on the server.
@@ -189,13 +279,13 @@ const domestic25=[
 ]
 for(const item of domestic25)citations20[item.id]=item
 function review25(rx,emit,origins=new Map()){
- const forms={'蜜炙甘草':'甘草','制半夏':'半夏','川乌（甘草银花炙）':'川乌','草乌（甘草银花炙）':'草乌','制川乌':'川乌','制草乌':'草乌','制附子':'附子','炙甘草':'甘草','法半夏':'半夏','姜半夏':'半夏','清半夏':'半夏','生川乌':'川乌','生草乌':'草乌','生附子':'附子','生甘遂':'甘遂','生半夏':'半夏','红砒':'砒石','白砒':'砒石','何首烏':'何首乌','製何首烏':'制何首乌','制何首烏':'制何首乌'}
+ const forms={'蜜炙甘草':'甘草','制半夏':'半夏','川乌（甘草银花炙）':'川乌','草乌（甘草银花炙）':'草乌','制川乌':'川乌','制草乌':'草乌','制附子':'附子','炙甘草':'甘草','法半夏':'半夏','姜半夏':'半夏','清半夏':'半夏','生川乌':'川乌','生草乌':'草乌','生附子':'附子','生甘遂':'甘遂','生半夏':'半夏','红砒':'砒石','白砒':'砒石','何首烏':'何首乌','製何首烏':'制何首乌','制何首烏':'制何首乌','生何首烏':'生何首乌','黨參':'党参','人參':'人参'}
  const terms=rx.flatMap(line=>line.split(/[，,、；;+\n]/)).flatMap(raw=>{
    const text=(origins.has(raw)?raw.split("::")[1]:raw).trim().replace(/^(?:今日)?(?:拟方|拟用|处方)[：:]\s*/,'')
    if(/去掉|去除|减去|不用|不含|停用|未用|删除|已停|不加|取消|排除|既往|家属|否认/.test(text))return []
    const unsure=/待核|待确认|备选|可能|待定|考虑|疑似|[?？]|或/.test(text)
-   return text.replace(/(?:待核|待确认|备选|可能|待定|考虑|疑似|[?？])/g,'').replace(/\s*\d+(?:\.\d+)?\s*(?:mg|g|克|毫克|钱)/gi,' ')
-    .split(/[\s或]+/).filter(Boolean).map(name=>({name,raw,unsure}))
+   const stripped=forms[text]?text:text.replace(/(?:待核|待确认|备选|可能|待定|考虑|疑似|[?？])/g,'').replace(/\s*\d+(?:\.\d+)?\s*(?:mg|g|克|毫克|钱)/gi,' ').replace(/[（(](?:散[剂劑]|冲服|沖服|直服|先煎|久煎|后下|包煎|另冲|未标生[\/／]制|刻意未标生[\/／]制)[^）)]*[）)]/g,' ')
+   return stripped.split(/[\s或]+/).filter(Boolean).map(name=>({name,raw,unsure}))
  })
  for(const r of domestic25){
    const find=names=>terms.filter(t=>names.split(' ').some(n=>t.name===n||forms[t.name]===n))
@@ -215,7 +305,7 @@ const db26=typeof catalog26!=='undefined'?catalog26:typeof require==='function'?
 function product26(input){
  const raw=input.trim()
  if(/^(?:否认|停用|已停|去掉|不用|删除|既往|家属)/.test(raw))return {raw,unresolved:true,reason:"非明确拟用，不展开"}
- const term=raw.replace(/^(?:今日)?(?:拟方|拟用|处方)[：:]\s*/,'').replace(/国药准字/g,'').replace(/[（）()\s]/g,'')
+ const term=raw.replace(/^(?:今日)?(?:拟方|拟用|处方)[：:]\s*/,'').replace(/国药准字/g,'').replace(/\s*\d+(?:\.\d+)?\s*(?:mg|g|克|毫克|粒|片|丸|袋)(?=$|\s)/gi,'').replace(/[（）()\s]/g,'')
  const code=(term.match(/(HKC-\d{5}|Z\d{8})$/i)||[])[0]||''
  const name=code?term.slice(0,-code.length):term
  const found=db26.rows.find(p=>p.id===code.toUpperCase())
@@ -224,16 +314,23 @@ function product26(input){
  if(options.length||code||/(丸|散|胶囊|片|颗粒|口服液|合剂|滴丸)$/.test(name)&&!['炮附片','黑顺片','白附片'].includes(name)||/国药准字|HKC-|Z\d{4}/i.test(raw))
     return {raw,unresolved:true,options:code?[]:options,reason:code?'编号未收录或药名不符':options.length?'请按包装核对编号':'未识别制剂，需补充标签'}
 }
-function resolve26(rx,emit){
+function resolve26(rx,emit,meta=null,externalRx=[]){
  const products=[],unknown=[],direct=[],origins=new Map(),byIngredient=new Map()
- for(const raw of rx){
-   const row=product26(raw)
-   if(!row){direct.push(raw);continue}
+ const structuredRows=meta?.rows||[]
+ const combined=[...rx.map((raw,idx)=>({raw,source:'拟方',row:structuredRows[idx]})),...externalRx.map(raw=>({raw,source:'院外自用',row:null}))]
+ for(const entry of combined){
+   const raw=entry.raw
+   let row=product26(raw)
+   if(row?.unresolved&&entry.row?.productId){
+     const picked=db26.rows.find(p=>p.id===entry.row.productId)
+     if(picked)row={...picked,raw:entry.row.name+(entry.row.isHospitalDefault?'（本院常备）':'')}
+   }
+   if(!row){if(entry.source==='拟方')direct.push(raw);continue}
    if(row.unresolved){unknown.push(row);continue}
    if(products.some(x=>x.id===row.id)){
      unknown.push({raw,reason:'同一编号重复录入，请核对'});continue
    }
-   products.push(row)
+   products.push({...row,channel:entry.source})
    for(const name of new Set(row.items)){
      origins.set(row.id+'::'+name,[row])
      if(!byIngredient.has(name))byIngredient.set(name,[])
@@ -250,13 +347,13 @@ function resolve26(rx,emit){
  review25([...direct,...origins.keys()],emit,origins)
  const repeated=[],related=new Set(),extra=[]
  for(const [name,list] of byIngredient){
-   const other=direct.filter(x=>x.trim().replace(/\s*\d+(?:\.\d+)?\s*(?:mg|g|克|毫克)$/i,'')===name)
+   const other=direct.filter(x=>x.trim().replace(/\s*\d+(?:\.\d+)?\s*(?:mg|g|克|毫克)$/i,'').replace(/[（(][^）)]*[）)]/g,'').trim()===name)
    if(list.length>1||other.length){
      repeated.push(name);list.forEach(x=>related.add(x));extra.push(...other)
    }
  }
  if(repeated.length)emit('CN26-DUP','同名成分重复 · '+repeated.join('、'),'核对各来源、总量和实际使用时间。名称重合不能判定超量。',[],{products:[...related],ingredients:repeated,rx:[...related].map(x=>x.raw).concat(extra)})
  if(unknown.length)emit('CN26-ID','中成药身份待核',unknown.map(x=>x.raw+' · '+x.reason).join('；')+'。未对这些条目推定新成分。',[],{rx:unknown.map(x=>x.raw),pending:true})
- if(products.length)emit('CN26-LABEL','已定位 '+products.length+' 个产品标签','仅展开标签列明成分，不保证完整。请核对实物、生产企业、剂型和最新说明书。',[],{products,rx:products.map(x=>x.raw)})
+ if(products.length)emit('CN26-LABEL','已定位 '+products.length+' 个产品标签','仅展开标签列明成分，不保证完整。请核对实物、生产企业、剂型和最新说明书。',[],{products,rx:products.map(x=>x.raw),level:'L3',redGate:false})
 }
 if(typeof module!=='undefined')module.exports.product26=product26

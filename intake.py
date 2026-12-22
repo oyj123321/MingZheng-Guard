@@ -12,20 +12,21 @@ from public_book import DATA as PUBLIC
 
 TERMS = list(patterns()) + [
     ('药物','伊立替康',r'(?i:(?<![a-z0-9])CPT[- ]?11(?![a-z0-9]))'),
-    ('操作','胆道支架',r'胆(?:道|管)支架|biliary stent'),
+    ('操作','胆道支架',r'胆(?:道|管)支架|膽(?:道|管)支架|biliary stent'),
     ('症状','皮肤瘙痒',r'皮[肤膚]瘙[痒癢]|瘙[痒癢]'),
     ('症状','颈部肿大',r'(?:颈部|頸部|[锁鎖]骨上)(?:淋巴[结結])?(?:[肿腫]大|[肿腫][块塊])'),
-    ('症状','发热',r'发热|发烧|fever'),
-    ('症状','黄疸',r'黄疸|jaundice'),
+    ('症状','发热',r'发热|發熱|发烧|發燒|fever'),
+    ('症状','黄疸',r'黄疸|黃疸|jaundice'),
     ('疾病','胃炎',r'胃炎'),
-    ('疾病','胰腺癌',r'胰腺癌|pancreatic cancer'),
-    ('症状','',r'黑便|呕血|右上腹(?:闷)?痛|急性胆管炎|食欲下降|乏力|寒战|背痛|恶心|呕吐|腹痛'),
-    ('检验','',r'(?:血小板|PLT|ANC|NEUT#|TBIL|DBIL|ALB|ALP|GGT|Cr|eGFR|PT|APTT|WBC|HGB|ALT|AST|INR|肌酐|白细胞|血红蛋白|总胆红素)\s*[:：=]?\s*\d+(?:\.\d+)?(?:\s*(?:[×x*]\s*10[\^⁰¹²³⁴⁵⁶⁷⁸⁹\d]+/L|[μµa-z]+/[a-z]+))?'),
-    ('年龄','',r'\d{1,3}\s*岁')
+    ('疾病','胰腺癌',r'胰腺[导導]管腺癌|胰腺癌|(?<![a-z])PDAC(?![a-z])|pancreatic (?:ductal adenocarcinoma|cancer)'),
+    ('症状','',r'黑便|呕血|嘔血|右上腹(?:闷)?痛|急性胆管炎|食欲下降|乏力|寒战|寒戰|背痛|恶心|噁心|呕吐|嘔吐|腹痛'),
+    ('检验','',r'(?:血小板|PLT|ANC|NEUT#|TBIL|DBIL|ALB|ALP|GGT|Cr|eGFR|PT|APTT|WBC|HGB|ALT|AST|INR|肌酐|白细胞|血红蛋白|总胆红素|總膽紅素)\s*[:：=]?\s*\d+(?:\.\d+)?(?:\s*(?:[×x*]\s*10[\^⁰¹²³⁴⁵⁶⁷⁸⁹\d]+/L|[μµa-z]+/[a-z]+))?'),
+    ('年龄','',r'\d{1,3}\s*[岁歲]')
 ]
 # Keep one fact span for 'leucovorin calcium' and its shorter English label spelling.
 _extra={'人参':r'(?<![a-z])ginseng(?![a-z])',
-        '亚叶酸钙':r'(?<![a-z])leucovorin(?![a-z])'}
+        '亚叶酸钙':r'(?<![a-z])leucovorin(?![a-z])',
+        '圣约翰草':r'聖約翰草|貫葉連翹|貫葉金絲桃'}
 TERMS=[(kind,name,pattern+'|'+_extra[name] if name in _extra else pattern)
        for kind,name,pattern in TERMS]
 _known={name for _,name,_ in TERMS}
@@ -88,7 +89,7 @@ def state(t,a,b):
         return '既往'
     if re.search('拟|计划|考虑|planned',before):
         return '计划'
-    if re.search('开始|started|现用|当前|目前|仍在|正在|服用|在位|今日|出现|近期|伴|taking|current|today',nearby):
+    if re.search('开始|started|现用|当前|目前|仍在|正在|服用|在位|今日|出现|近期|伴|化疗方案含|化療方案含|方案含|taking|current|today',nearby):
         return '当前'
     return '未知'
 

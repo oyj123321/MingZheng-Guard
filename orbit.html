@@ -603,79 +603,429 @@ dialog::backdrop{background:#020914bd;backdrop-filter:blur(8px)}
 #orb-reel #orb-seek{padding:0;border:0;box-shadow:none}
 #orb-viewCT #orb-planeCT{height:24px}
 #orb-live:disabled,#orb-next15:disabled{cursor:wait;opacity:.65}
-:host(.simple15) #orb-switch15{display:none}
-#orb-flow{width:min(1010px,100%)}
-#orb-grid20{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px}
-#orb-flow #orb-grid20 label{margin:6px 0;color:#9ce7dc}
-#orb-flow #orb-grid20 textarea{height:clamp(84px,12vh,135px);line-height:1.55;font-size:15px}
+:host(.simple15) #orb-switch15,:host(.simple15) #orb-desk,:host(.simple15) #orb-cmd,:host(.simple15) #orb-invite17{display:none!important}
+#orb-flow{width:min(1080px,100%)}
+.formHead27{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.formHead27 h2{font-size:20px;margin:0}
+.caseSwitch27{display:flex;align-items:center;gap:8px;font-size:13px;color:#9ce7dc}
+.caseSwitch27 select{max-width:440px;padding:7px 10px;border-radius:8px;border:1px solid #3c6573;background:#0e2130;color:#e8f6ff;font-size:13px}
+#orb-grid20{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;margin-top:8px}
+#orb-flow #orb-grid20>label,#orb-flow #orb-grid20>.sec27{margin:0;color:#9ce7dc;display:flex;flex-direction:column;gap:5px}
+#orb-flow #orb-grid20 .secFull27{grid-column:1/-1;margin-top:4px;padding:12px 14px;border:1px solid #2b4d5d;border-radius:12px;background:#0c1c2a}
+#orb-flow #orb-grid20 .sec03box27{grid-column:1/-1}
+#orb-flow #orb-grid20 textarea{height:clamp(74px,10vh,112px);line-height:1.55;font-size:14.5px}
+.extBox27{margin-top:4px;padding:8px 10px;border-radius:8px;background:#0b1724;border:1px dashed #335869;font-size:12.5px;color:#b2d7e5}
+.extBox27 summary{cursor:pointer;color:#8ee4d5;font-weight:600}
+.extRow27{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.extRow27 input,.extRow27 select{padding:6px 8px;border-radius:7px;border:1px solid #335568;background:#102233;color:#e8f5ff;font-size:13px}
+.extChip27{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;background:#153442;border:1px solid #427d8b;color:#ccf6ee;font-size:12px;margin:4px 6px 0 0}
+.extChip27 button{color:#fda4af;font-weight:700;padding:0 3px}
+.rxHead27{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.rxHead27 strong{color:#9ce7dc;font-size:14.5px}
+.rxPasteRow27{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.rxPasteRow27 input{flex:1;min-width:220px;padding:7px 10px;border-radius:8px;border:1px solid #335668;background:#091521;color:#e6f4ff;font-size:13px}
+.rxPasteRow27 button,.rxAdd27{padding:6px 12px;border-radius:8px;border:1px solid #3b6f7a;background:#13323e;color:#9df2e3;font-size:12.5px;font-weight:600}
+.rxTableWrap27{overflow-x:auto;border:1px solid #284655;border-radius:9px;background:#091420}
+.rxTable27{width:100%;border-collapse:collapse;font-size:13px}
+.rxTable27 th{text-align:left;padding:7px 8px;background:#102333;color:#8edfd2;font-weight:600;border-bottom:1px solid #284655;white-space:nowrap}
+.rxTable27 td{padding:6px 6px;border-bottom:1px solid #1b3140;vertical-align:middle}
+.rxTable27 tr:last-child td{border-bottom:0}
+.rxTable27 input,.rxTable27 select{width:100%;padding:5px 7px;border-radius:6px;border:1px solid #2d4c5d;background:#0e202e;color:#eaf4ff;font-size:13px;min-width:68px}
+.rxTable27 .doseWrap27{display:flex;gap:4px;align-items:center}
+.rxTable27 .doseWrap27 input{width:64px;min-width:54px;text-align:right}
+.rxTable27 .doseWrap27 select{width:56px;min-width:52px}
+.rxTable27 .prepWarn27{border-color:#f59e0b!important;background:#3b290c!important;color:#fde68a!important;font-weight:600}
+.rxTable27 .delRow27{padding:4px 8px;border-radius:6px;color:#fca5a5;border:1px solid #593038;background:#2a151b;font-size:12px}
+.hospTag27{display:inline-flex;align-items:center;gap:5px;margin-top:3px;font-size:11.5px;color:#8be4d6}
+.hospTag27 button{font-size:11px;padding:1px 6px;border:1px solid #396b75;border-radius:5px;color:#a8d8f0;background:#112938}
+.rxMeta27{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:9px;padding-top:9px;border-top:1px dashed #2b4d5d}
+.rxMeta27 label{font-size:12px;color:#93c5d3;display:flex;flex-direction:column;gap:4px;margin:0!important}
+.rxMeta27 input,.rxMeta27 select{padding:6px 8px;border-radius:7px;border:1px solid #2f4f61;background:#0e202e;color:#eaf4ff;font-size:13px;max-width:100%}
 #orb-task16{order:-1;padding:10px 15px;margin:5px 0;cursor:pointer}
-#orb-flow .lead20{border-radius:16px;border:1px solid #80504b;background:linear-gradient(115deg,#421f2b,#191d2d);padding:18px 22px;margin:12px 0;line-height:1.65;color:#ffe7df}
-#orb-flow .lead20 b{font-size:clamp(21px,2.6vw,32px);color:#ff9989;display:block}
-#orb-flow .lead20.soft{background:var(--halo);border-color:#466678;color:#dceaf4}
-#orb-flow .lead20.soft b{color:#9ae3d8}
+.harness27{margin:0 0 12px;border:1px solid #2a4958;border-radius:10px;background:#0b1a26;padding:8px 13px;font-size:12.5px;color:#9ad8d0}
+.harness27 summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600;list-style:none}
+.harness27 summary::-webkit-details-marker{display:none}
+.harnessBar27{height:4px;border-radius:99px;background:#163140;overflow:hidden;margin-top:6px}
+.harnessFill27{height:100%;background:linear-gradient(90deg,#2dd4bf,#60a5fa);transition:width .35s ease}
+.harnessSteps27{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+.harnessSteps27 span{padding:3px 8px;border-radius:6px;background:#112736;border:1px solid #284b5c;color:#c3e4ee;font-size:12px}
+#orb-flow .lead20{border-radius:14px;border:2px solid #dc2626;background:linear-gradient(125deg,#45141c,#1c1420);padding:16px 20px;margin:10px 0 14px;line-height:1.65;color:#ffece8;box-shadow:0 8px 28px #7f1d1d33}
+#orb-flow .lead20 b{font-size:clamp(19px,2.3vw,26px);color:#fca5a5;display:block;margin:4px 0 8px}
+#orb-flow .lead20 .act27{padding:4px 0;font-size:14px;color:#ffe4e0}
+#orb-flow .lead20.soft{background:linear-gradient(125deg,#102d30,#0d1b26);border-color:#2dd4bf;color:#dcfaf4;box-shadow:none}
+#orb-flow .lead20.soft b{color:#6ee7b7}
+#orb-flow .lead20.soft .act27{color:#d3f5ee}
+.secHead27{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px;font-size:13.5px;font-weight:700;color:#93d6cd;letter-spacing:.3px}
+.lvlBadge27{display:inline-block;padding:2px 7px;border-radius:5px;font-size:11.5px;font-weight:700;margin-right:7px;vertical-align:1px}
+.lvl-L1{background:#7f1d1d;color:#fecaca;border:1px solid #ef4444}
+.lvl-L2{background:#78350f;color:#fde68a;border:1px solid #f59e0b}
+.lvl-L3{background:#163344;color:#bae6fd;border:1px solid #38bdf8}
+.cardHead27{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.reviseBtn27{padding:4px 10px;border-radius:7px;border:1px solid #f59e0b;background:#3a220b;color:#fde68a;font-size:12px;font-weight:600;white-space:nowrap}
+.reviseBtn27:hover{background:#52300e;color:#fff}
+.chipsBox27{margin-top:10px;padding:9px 11px;border-radius:9px;background:#0a1824;border:1px solid #264354}
+.chipsQ27{font-size:12.5px;color:#9ed7e5;margin-bottom:6px;font-weight:600}
+.chipsRow27{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip27{padding:5px 11px;border-radius:999px;border:1px solid #355d70;background:#112736;color:#d8eef6;font-size:12.5px}
+.chip27:hover{border-color:#6ee7d8;background:#183a47}
+.chip27.on{border-color:#2dd4bf;background:#134e4a;color:#ffffff;font-weight:600;box-shadow:0 0 0 2px #2dd4bf33}
+.chipSkip27{font-size:12px;color:#93a5b8;padding:4px 8px;border:0;background:transparent;text-decoration:underline;margin-left:auto}
+.chipSkip27:hover{color:#e2e8f0;background:transparent}
+.graph2d27{margin:8px 0;padding:12px;border-radius:10px;background:#07131e;border:1px solid #274759}
+.graph2dTitle27{font-size:12px;color:#7ee0d2;font-weight:700;margin-bottom:8px;letter-spacing:.4px}
+.graph2dFlow27{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.gNode27{padding:6px 10px;border-radius:8px;font-size:12.5px;border:1px solid #356073;background:#102534;color:#e0f4ff}
+.gNode27.src{border-color:#60a5fa;background:#10233d;color:#bfdbfe}
+.gNode27.mech{border-color:#f59e0b;background:#33230c;color:#fde68a}
+.gNode27.risk{border-color:#ef4444;background:#3e1419;color:#fecaca;font-weight:600}
+.gArrow27{color:#6fa9bd;font-weight:700}
+.gate27{margin-top:16px;padding:15px 18px;border-radius:14px;border:1.5px solid #335c6d;background:#0b1a27}
+.gate27.red{border-color:#dc2626;background:linear-gradient(140deg,#2d1218,#0e1925)}
+.gate27.ok{border-color:#10b981;background:linear-gradient(140deg,#0d2a24,#0d1b26)}
+.gateHead27{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.gateHead27 strong{font-size:15.5px}
+.gateBtns27{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.gatePrimary27{padding:9px 16px;border-radius:9px;background:linear-gradient(110deg,#7ee8d6,#9cb8ff);color:#091822;font-weight:700;font-size:13.5px}
+.gatePrimary27:disabled{opacity:.45;cursor:not-allowed}
+.gateCopy27{padding:9px 14px;border-radius:9px;border:1px solid #3c7e74;background:#113638;color:#a7f3d0;font-weight:600;font-size:13px}
+.gateChoice27{margin-top:10px;padding:10px 12px;border-radius:9px;background:#0a1520;border:1px solid #4a2a30}
+.gateChoice27 label{display:flex!important;align-items:flex-start;gap:8px;font-size:13px;color:#fecaca;margin:0!important;cursor:pointer}
+.gateChoice27 input[type=text]{width:100%;margin-top:8px;padding:8px 10px;border-radius:7px;border:1px solid #59353c;background:#131b26;color:#fff;font-size:13px}
+.searchTags27{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.searchTags27 button{padding:5px 10px;border-radius:999px;border:1px solid #355c6e;background:#112635;color:#b7ebe3;font-size:12.5px}
+.searchTags27 button:hover{border-color:#6ee7d8;background:#173846}
+.conceptCard27{padding:9px 12px;border-radius:9px;background:#0f2433;border:1px solid #326074;margin:8px 0;font-size:12.5px;color:#d6eef8}
+.conceptCard27 b{color:#7ef0dd}
+.pathwayCard27{padding:10px 12px;border-radius:9px;background:#2a1f0d;border:1px solid #d97706;margin:8px 0;font-size:13px;color:#fde68a}
+.botanicalWarn27{padding:9px 12px;border-radius:9px;background:#351319;border:1px solid #ef4444;margin:8px 0;font-size:12.5px;color:#fecaca}
 #orb-flow .path20{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:10px 0}
 .path20 span{padding:7px 10px;border:1px solid #376474;color:#b7ede5;border-radius:10px}
-#orb-flow mark{display:block;margin:8px 0;padding:10px;background:#373328;color:#ffe0a6;overflow-wrap:anywhere}
+#orb-flow mark{display:block;margin:8px 0;padding:10px;background:#373328;color:#ffe0a6;overflow-wrap:anywhere;border-radius:7px}
 #orb-flow a{color:#93cbff}
-#orb-flow .item15 summary{font-weight:600}
+#orb-flow .item15 summary{font-weight:600;cursor:pointer}
 #orb-task16:focus-visible{outline:2px solid #85eccf}
-@media(max-width:660px){#orb-grid20{grid-template-columns:1fr}#orb-flow #orb-grid20 textarea{height:78px}}
-#orb-cases22{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:14px 0}
-#orb-cases22 button{border:1px solid #314855;background:linear-gradient(115deg,#172c3d,#101c2c);border-radius:12px;color:#e3effc;text-align:left;font-size:15px;padding:11px 14px}
-#orb-cases22 button:is(:hover,[aria-pressed=true]){border-color:#74e4cc;background:#153639}
-#orb-cases22 button small{display:block;color:#83ddcb;font-size:12px;margin-bottom:5px}
+@media(max-width:740px){#orb-grid20,.rxMeta27{grid-template-columns:1fr}#orb-flow #orb-grid20 textarea{height:76px}}
 #orb-flow #orb-hint22,.speed22{color:#8ae3d2;font-size:13px;line-height:1.7}
 #orb-flow .quote mark{display:inline;padding:1px 3px;background:#715337;color:#fff2c5}
 #orb-flow .quote{overflow-wrap:anywhere}
 #orb-flow .labs22{display:flex;gap:8px;flex-wrap:wrap;margin:9px 0}
 #orb-flow .labs22 span{border:1px solid #305261;padding:6px 10px;border-radius:9px}
-@media(max-width:620px){#orb-cases22{grid-template-columns:1fr 1fr}#orb-cases22 button{padding:8px 12px}}
-#orb-flow .active23{margin-top:12px;padding-top:9px;border-top:1px solid #92bfd51c}
+#orb-flow .active23{margin-top:10px;padding-top:8px;border-top:1px solid #92bfd51c}
 .bar23,.choices23,.ask23{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 #orb-flow .bar23 small{margin-right:auto;color:#90d8d0;flex:1 1 180px}
-#orb-flow .active23 button{padding:6px 11px;font-size:13px;min-height:32px;border:1px solid #355568;background:#122534;color:#bdece6;border-radius:9px}
+#orb-flow .active23 button{padding:5px 10px;font-size:12.5px;min-height:30px;border:1px solid #355568;background:#122534;color:#bdece6;border-radius:8px}
 #orb-flow .active23 button:hover{border-color:#72ead4;background:#1d3944}
-.panel23{padding:14px;margin:10px 0;border-radius:12px;background:#07141dc9;line-height:1.65;overflow-wrap:anywhere}
+.panel23{padding:13px;margin:9px 0;border-radius:11px;background:#07141dc9;line-height:1.65;overflow-wrap:anywhere}
 .panel23 strong,.panel23 small,.panel23 a{display:block;margin:6px 0}
 .panel23 .close23{float:right}
 .panel23 .ref23{border-top:1px solid #34505c;margin-top:12px}
 .panel23 .answer23{font-size:14px;color:#b5d1e3}
 #orb-flow .ask23 input{flex:1;min-width:140px;margin:0}
 .choices23,.ask23{margin-top:12px}
+
+/* === Obsidian Minimalist Clinical Theme (v0.27.1) === */
+:host,:host(.simple15){
+ --line:rgba(255,255,255,.085);--mut:#8e8e93;--a:#e4e4e7;--accent:#f4f4f5;
+ --glass:#0b0b0e;--halo:#0b0b0e;--edge:0 1px 0 rgba(255,255,255,.04) inset,0 12px 36px rgba(0,0,0,.55);
+ background:radial-gradient(ellipse 960px 300px at 50% -12%,rgba(255,255,255,.038),transparent 70%),#060608!important;
+ color:#e4e4e7;accent-color:#e4e4e7;scrollbar-color:#27272a transparent
+}
+*{scrollbar-color:#27272a transparent}
+header{
+ background:rgba(6,6,8,.88)!important;backdrop-filter:blur(14px);
+ border-bottom:1px solid rgba(255,255,255,.07)!important;box-shadow:none!important
+}
+.brand{color:#fafafa;font-weight:600}
+.brand svg{stroke:#e4e4e7!important;filter:none!important}
+.seal{border:1px solid rgba(239,68,68,.55);color:#fca5a5;background:rgba(127,29,29,.22)}
+.crumb{color:#71717a}
+.avatar{background:#18181b!important;border:1px solid rgba(255,255,255,.12)!important;color:#e4e4e7}
+.tools button,.ghost,#orb-back15,#orb-flow details button:not(.networkAction){
+ border:1px solid rgba(255,255,255,.1)!important;background:rgba(255,255,255,.035)!important;
+ color:#d4d4d8!important;border-radius:999px!important;padding:7px 14px
+}
+.tools button:hover,.ghost:hover,#orb-back15:hover,#orb-flow details button:not(.networkAction):hover{
+ background:rgba(255,255,255,.085)!important;border-color:rgba(255,255,255,.22)!important;color:#fff!important
+}
+button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+ outline:2px solid rgba(255,255,255,.45)!important;outline-offset:2px
+}
+.steps15{gap:8px;padding:14px 0 12px}
+.steps15 span{
+ background:#0b0b0e!important;border:1px solid rgba(255,255,255,.07)!important;
+ color:#71717a!important;border-radius:12px!important;font-size:13.5px;padding:9px 4px
+}
+.steps15 span[aria-current]{
+ background:#121216!important;border-color:rgba(255,255,255,.18)!important;
+ color:#fafafa!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.09)!important;font-weight:600
+}
+.steps15 span[aria-current]:before{
+ background:#fafafa!important;box-shadow:0 0 0 3px rgba(255,255,255,.12)!important
+}
+#orb-form15{
+ background:#0b0b0e!important;border:1px solid rgba(255,255,255,.085)!important;
+ border-radius:18px!important;box-shadow:0 16px 48px rgba(0,0,0,.55)!important
+}
+#orb-flow h2{color:#fafafa!important;font-weight:600;letter-spacing:-.01em}
+#orb-flow p,#orb-flow small{color:#8e8e93}
+.formHead27 small{color:#71717a}
+.caseSwitch27{color:#a1a1aa}
+.caseSwitch27 select,#orb-flow :is(textarea,input:not([type=checkbox],[type=range]),select){
+ background:#070709!important;border:1px solid rgba(255,255,255,.1)!important;
+ color:#f4f4f5!important;border-radius:10px!important;box-shadow:none!important
+}
+.caseSwitch27 select:focus,#orb-flow :is(textarea,input:not([type=checkbox],[type=range]),select):focus{
+ border-color:rgba(255,255,255,.32)!important;box-shadow:0 0 0 3px rgba(255,255,255,.05)!important
+}
+#orb-flow #orb-grid20>label,#orb-flow #orb-grid20>.sec27,#orb-flow #orb-grid20 .sec03box27>label,.rxHead27 strong{
+ color:#a1a1aa!important;font-size:13px;font-weight:500
+}
+#orb-flow #orb-grid20 .secFull27{
+ background:#09090c!important;border:1px solid rgba(255,255,255,.085)!important;border-radius:14px
+}
+.extBox27{background:#08080b!important;border:1px dashed rgba(255,255,255,.12)!important;color:#a1a1aa}
+.extBox27 summary,#orb-flow summary{color:#a1a1aa!important}
+.extBox27 summary:hover,#orb-flow summary:hover{color:#fafafa!important}
+.extChip27{background:#141418;border:1px solid rgba(255,255,255,.14);color:#e4e4e7}
+.rxPasteRow27 button,.rxAdd27{
+ background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.13)!important;
+ color:#e4e4e7!important;border-radius:9px!important
+}
+.rxPasteRow27 button:hover,.rxAdd27:hover{background:rgba(255,255,255,.1)!important;color:#fff!important}
+.rxTableWrap27{background:#070709!important;border:1px solid rgba(255,255,255,.085)!important;border-radius:11px}
+.rxTable27 th{background:#0f0f13!important;color:#a1a1aa!important;border-bottom:1px solid rgba(255,255,255,.08)!important;font-weight:500;font-size:12.5px}
+.rxTable27 td{border-bottom:1px solid rgba(255,255,255,.055)!important}
+.rxTable27 input,.rxTable27 select{
+ background:#0b0b0e!important;border:1px solid rgba(255,255,255,.09)!important;color:#f4f4f5!important;border-radius:7px!important
+}
+.rxTable27 .prepWarn27{
+ border-color:rgba(245,158,11,.65)!important;background:rgba(245,158,11,.13)!important;color:#fcd34d!important
+}
+.rxTable27 .delRow27{background:transparent!important;border:1px solid rgba(255,255,255,.09)!important;color:#71717a!important}
+.rxTable27 .delRow27:hover{border-color:rgba(239,68,68,.5)!important;color:#fca5a5!important;background:rgba(127,29,29,.2)!important}
+.hospTag27{color:#a1a1aa}
+.hospTag27 button{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);color:#d4d4d8}
+.rxMeta27{border-top:1px solid rgba(255,255,255,.07)!important}
+.rxMeta27 label{color:#8e8e93!important}
+#orb-form15 label:has(#orb-ai16){
+ background:rgba(255,255,255,.03)!important;border:1px solid rgba(255,255,255,.085)!important;color:#d4d4d8!important
+}
+#orb-output15>details,#orb-form15>details{border-top:1px solid rgba(255,255,255,.07)!important}
+
+/* Screenshot-inspired Minimalist Checklist Harness Card */
+.harnessWrap27{margin:2px 0 14px}
+.harnessCard27{
+ background:#0a0a0d;border:1px solid rgba(255,255,255,.09);border-radius:14px;
+ padding:14px 18px;display:flex;flex-direction:column;gap:9px
+}
+.hStep27{display:flex;align-items:center;gap:11px;font-size:13.5px;line-height:1.45}
+.hStep27.done{color:#71717a}
+.hStep27.active{color:#fafafa;font-weight:600}
+.hStep27.pending{color:#a1a1aa}
+.hIcon27{width:15px;height:15px;flex:none;display:inline-flex;align-items:center;justify-content:center}
+.hDots27{display:grid;grid-template-columns:repeat(2,4px);gap:2.5px;width:11px;height:11px}
+.hDots27 i{width:4px;height:4px;border-radius:50%;background:#d4d4d8;display:block;animation:hDotPulse 1.4s ease-in-out infinite}
+.hDots27 i:nth-child(2){animation-delay:.2s}.hDots27 i:nth-child(3){animation-delay:.4s}.hDots27 i:nth-child(4){animation-delay:.6s}
+@keyframes hDotPulse{0%,100%{opacity:.28}50%{opacity:1}}
+.hCaptionBtn27{
+ display:flex;align-items:center;gap:8px;margin-top:9px;padding:2px 4px;
+ background:transparent!important;border:0!important;color:#71717a!important;font-size:13px;text-align:left
+}
+.hCaptionBtn27:hover{color:#d4d4d8!important;background:transparent!important}
+.hCaptionBtn27 time{color:#52525b;font:12px Consolas,monospace;margin-left:4px}
+
+/* Restyled Loading Task Card matching Screenshot */
+#orb-task16{
+ background:#0a0a0d!important;border:1px solid rgba(255,255,255,.09)!important;
+ border-radius:14px!important;box-shadow:none!important;padding:14px 18px!important;
+ grid-template-columns:18px minmax(0,1fr) auto!important;gap:12px!important
+}
+#orb-task16:after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent)!important}
+#orb-task16 i{width:14px!important;height:14px!important;border:1.5px solid rgba(255,255,255,.25)!important;border-top-color:#fafafa!important;background:none!important;box-shadow:none!important;animation:turn16 1s linear infinite}
+#orb-task16 i:before,#orb-task16 i:after{display:none!important}
+#orb-work16{color:#fafafa!important;background:none!important;-webkit-background-clip:initial!important;animation:none!important;font-size:14px!important}
+#orb-detail17{color:#8e8e93!important;font-size:12.5px!important}
+#orb-clock16{background:transparent!important;border:0!important;color:#71717a!important;padding:0!important}
+#orb-clock16:before{display:none!important}
+
+/* Prominent L1 Red Box & Risk Cards on Pure Obsidian */
+#orb-flow .lead20{
+ border-radius:15px!important;border:1px solid rgba(239,68,68,.52)!important;
+ background:linear-gradient(135deg,rgba(127,29,29,.26),rgba(13,10,12,.96) 62%)!important;
+ padding:18px 20px!important;box-shadow:0 10px 32px rgba(0,0,0,.45)!important;color:#fef2f2!important
+}
+#orb-flow .lead20 small{color:#f87171!important;letter-spacing:.03em;font-weight:600}
+#orb-flow .lead20 b{color:#fecaca!important;font-size:clamp(18px,2.1vw,24px)!important;font-weight:650}
+#orb-flow .lead20 .act27{color:#e4e4e7!important;font-size:13.5px}
+#orb-flow .lead20.soft{
+ border-color:rgba(16,185,129,.35)!important;
+ background:linear-gradient(135deg,rgba(6,78,59,.22),rgba(11,11,14,.96) 62%)!important
+}
+#orb-flow .lead20.soft small,#orb-flow .lead20.soft b{color:#6ee7b7!important}
+.secHead27{color:#a1a1aa!important;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;margin:18px 0 8px}
+#orb-flow .item15{
+ background:#0b0b0e!important;border:1px solid rgba(255,255,255,.085)!important;
+ border-radius:14px!important;box-shadow:none!important;padding:16px 18px!important;margin:10px 0!important
+}
+#orb-flow .item15.hot15{
+ background:linear-gradient(135deg,rgba(127,29,29,.12),#0b0b0e 45%)!important;
+ border-color:rgba(239,68,68,.32)!important;border-left:3px solid #ef4444!important
+}
+#orb-flow .item15 b{color:#fafafa!important;font-size:15px!important;font-weight:600}
+.item15 b:before{display:none!important}
+#orb-flow .item15 p{color:#a1a1aa!important;font-size:13.5px;line-height:1.65;margin-top:6px}
+.lvl-L1{background:rgba(239,68,68,.16)!important;color:#fca5a5!important;border:1px solid rgba(239,68,68,.45)!important;border-radius:999px;padding:2px 9px}
+.lvl-L2{background:rgba(245,158,11,.14)!important;color:#fcd34d!important;border:1px solid rgba(245,158,11,.4)!important;border-radius:999px;padding:2px 9px}
+.lvl-L3{background:rgba(255,255,255,.06)!important;color:#d4d4d8!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:999px;padding:2px 9px}
+.reviseBtn27{
+ background:rgba(245,158,11,.12)!important;border:1px solid rgba(245,158,11,.45)!important;
+ color:#fcd34d!important;border-radius:999px!important;padding:4px 12px!important
+}
+.reviseBtn27:hover{background:rgba(245,158,11,.22)!important;color:#fff!important}
+
+/* Minimalist Confirmation Chips */
+.chipsBox27{background:#08080a!important;border:1px solid rgba(255,255,255,.075)!important;border-radius:11px;padding:10px 12px}
+.chipsQ27{color:#d4d4d8!important;font-size:12.5px}
+.chip27{
+ background:rgba(255,255,255,.035)!important;border:1px solid rgba(255,255,255,.11)!important;
+ color:#d4d4d8!important;border-radius:999px!important;padding:5px 12px!important
+}
+.chip27:hover{background:rgba(255,255,255,.09)!important;border-color:rgba(255,255,255,.25)!important;color:#fff!important}
+.chip27.on{
+ background:#f4f4f5!important;border-color:#f4f4f5!important;color:#09090b!important;
+ font-weight:600;box-shadow:none!important
+}
+.chipSkip27{color:#71717a!important}
+.chipSkip27:hover{color:#d4d4d8!important}
+
+/* In-Place 2D Evidence Graph & Active23 */
+#orb-flow .active23{border-top:1px solid rgba(255,255,255,.065)!important}
+#orb-flow .bar23 small{color:#71717a!important}
+#orb-flow .active23 button{
+ background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.1)!important;
+ color:#d4d4d8!important;border-radius:999px!important
+}
+#orb-flow .active23 button:hover{background:rgba(255,255,255,.1)!important;color:#fff!important}
+.panel23,.graph2d27{background:#070709!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:11px}
+.graph2dTitle27{color:#a1a1aa!important;font-weight:600}
+.gNode27{background:#121216!important;border:1px solid rgba(255,255,255,.12)!important;color:#e4e4e7!important;border-radius:999px!important;padding:5px 12px!important}
+.gNode27.src{border-color:rgba(255,255,255,.22)!important;background:#16161b!important;color:#fafafa!important}
+.gNode27.mech{border-color:rgba(245,158,11,.42)!important;background:rgba(245,158,11,.1)!important;color:#fcd34d!important}
+.gNode27.risk{border-color:rgba(239,68,68,.5)!important;background:rgba(239,68,68,.14)!important;color:#fecaca!important}
+.gArrow27{color:#52525b!important}
+#orb-flow mark{background:rgba(245,158,11,.14)!important;color:#fde68a!important;border:1px solid rgba(245,158,11,.25)}
+#orb-flow a{color:#d4d4d8!important;text-decoration:underline;text-underline-offset:3px}
+#orb-flow a:hover{color:#fff!important}
+#orb-flow .quote{background:#09090c!important;border-left:2px solid rgba(255,255,255,.22)!important;color:#d4d4d8!important}
+
+/* Gate 1 Panel */
+.gate27{background:#0b0b0e!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:16px!important}
+.gate27.red{border-color:rgba(239,68,68,.42)!important;background:linear-gradient(145deg,rgba(127,29,29,.16),#0b0b0e 58%)!important}
+.gate27.ok{border-color:rgba(16,185,129,.35)!important;background:linear-gradient(145deg,rgba(6,78,59,.16),#0b0b0e 58%)!important}
+.gateChoice27{background:#070709!important;border:1px solid rgba(255,255,255,.09)!important}
+.gateChoice27 label{color:#e4e4e7!important}
+.gatePrimary27{background:#f4f4f5!important;color:#09090b!important;border-radius:999px!important;font-weight:650}
+.gateCopy27{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.16)!important;color:#f4f4f5!important;border-radius:999px!important}
+.gateCopy27:hover{background:rgba(255,255,255,.12)!important}
+
+/* Floating Bottom Glass Pill Bar (inspired by Antigravity prompt dock) */
+.foot15{
+ position:relative;border:1px solid rgba(255,255,255,.11)!important;border-radius:22px!important;
+ background:linear-gradient(180deg,rgba(24,24,29,.88),rgba(11,11,14,.94))!important;
+ backdrop-filter:blur(18px);padding:10px 12px 10px 18px!important;margin:8px 0 14px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 18px 42px rgba(0,0,0,.72)!important
+}
+#orb-msg15{color:#8e8e93!important;font-size:13px}
+#orb-next15{
+ background:#f4f4f5!important;color:#09090b!important;border:1px solid #fff!important;
+ border-radius:999px!important;padding:9px 20px!important;font-weight:650!important;
+ box-shadow:0 2px 14px rgba(255,255,255,.12)!important
+}
+#orb-next15:hover:not(:disabled){background:#ffffff!important;filter:none!important;box-shadow:0 4px 20px rgba(255,255,255,.22)!important}
+#orb-next15:disabled{opacity:.32!important;cursor:not-allowed!important;box-shadow:none!important}
+
+/* Search Modal & Concept Cards on Obsidian */
+#orb-modal,#orb-viewCT,#orb-source17{
+ border:1px solid rgba(255,255,255,.12)!important;background:#0b0b0e!important;
+ color:#f4f4f5!important;box-shadow:0 30px 90px rgba(0,0,0,.85)!important;border-radius:18px!important
+}
+dialog::backdrop{background:rgba(0,0,0,.72)!important;backdrop-filter:blur(8px)}
+.searchTags27 button{
+ background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.11)!important;
+ color:#d4d4d8!important;border-radius:999px
+}
+.searchTags27 button:hover{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.25)!important;color:#fff!important}
+.conceptCard27{background:#111115!important;border:1px solid rgba(255,255,255,.11)!important;color:#d4d4d8!important}
+.conceptCard27 b{color:#fafafa!important}
+.pathwayCard27{background:rgba(245,158,11,.1)!important;border:1px solid rgba(245,158,11,.38)!important;color:#fde68a!important}
+.botanicalWarn27{background:rgba(239,68,68,.12)!important;border:1px solid rgba(239,68,68,.42)!important;color:#fecaca!important}
 </style>
 <header>
 <div class="tools">
 <div class="brand"><svg width="27" height="28" viewBox="0 0 28 28" fill="none" stroke="#acbfff" stroke-width="2.5"><path d="M14 2 26 8v12l-12 6L2 20V8zM2 8l12 6 12-6M14 14v12M8 5l12 6v6"/></svg>Guard<span class="seal">证</span></div>
-<div class="crumb hide"><i>/</i>中医肿瘤门诊<i>›</i>复诊工作台</div></div>
-<div class="tools"><button id="orb-switch15">证据工作台 ↗</button><button id="orb-language" type="button">EN</button><button id="orb-desk" class="hide">更多工具 ↗</button><button id="orb-cmd">快速操作　<kbd>Ctrl K</kbd></button><button id="orb-report">核查摘要 ↗</button>
+<div class="crumb hide"><i>/</i>中医肿瘤门诊<i>›</i>处方前安全核查</div></div>
+<div class="tools"><button id="orb-searchBtn27" type="button">医学资料检索</button><button id="orb-switch15">证据工作台 ↗</button><button id="orb-language" type="button">EN</button><button id="orb-desk" class="hide">更多工具 ↗</button><button id="orb-cmd">快速操作　<kbd>Ctrl K</kbd></button><button id="orb-report">Rp. 核对附单 ↗</button>
 <div class="avatar">医</div></div></header>
 <div id="orb-flow">
-<div class="steps15"><span>01　录入病历</span><span>02　核对风险</span><span>03　补问与预览</span></div>
+<div class="steps15"><span>01　录入病历与拟方</span><span>02　风险核查、确认与签核</span></div>
 <div id="orb-scroll15">
 <div id="orb-form15">
-<h2>本次复诊</h2>
-<p>已提供合成示例，可直接核查或替换。请勿输入真实患者信息。</p>
-<div id="orb-cases22" aria-label="合成路演病例">
-<button id="orb-stent22"><small>01　急症</small>支架术后</button>
-<button id="orb-combo20" title="载入综合陷阱病例"><small>02　用药</small>多药交互</button>
-<button id="orb-neg22"><small>03　语义</small>否认与转折</button>
-<button id="orb-lab22"><small>04　检验</small>原文核对</button>
+<div class="formHead27">
+<div><h2>本次复诊</h2><small>贴合门诊 10 分钟节奏 · 仅作 HIS 处方前安全预览，请勿输入真实患者信息。</small></div>
+<label class="caseSwitch27"><span>切换演示病例</span><select id="orb-caseSelect27" aria-label="切换演示病例"></select></label>
 </div>
 <p id="orb-hint22" hidden></p>
 <div id="orb-import20">
-<details><summary>粘贴完整病历 · 自动分区</summary>
-<textarea id="orb-paste20" placeholder="仅限合成资料。按行整理，拟方请另起一行以“今日拟方：”开头。"></textarea>
-<button id="orb-sort20">重新分区</button> <button id="orb-aiSort20">确认合成资料并用 AI 分区</button> <small>按关键词分区，请核对混合语句及时间。分区将替换四格内容。</small></details></div>
+<details><summary>粘贴整段病历 ／ 拍照 OCR 文本 → 自动分流填入四格</summary>
+<textarea id="orb-paste20" placeholder="仅限合成资料。可粘贴整段病历，拟方另起一行以“今日拟方：”开头，系统将自动分流至 01–04 四区并拆行填表。"></textarea>
+<button id="orb-sort20" type="button">自动分流填入四格</button> <button id="orb-aiSort20" type="button">用 AI 智能分区</button> <small>按关键词自动分流，请核对混合语句及剂量规格。</small></details></div>
 <div id="orb-grid20">
-<label>01　当前主诉与症状<textarea id="orb-note15" class="quote" placeholder="主诉、出现时间及其他记录"></textarea></label>
-<label>02　既往史与肿瘤基线<textarea id="orb-hx20" class="quote" placeholder="诊断、分期、既往史"></textarea></label>
-<label>03　在用西药与院外自用<textarea id="orb-med20" class="quote" placeholder="化疗、伴随用药、保健品"></textarea></label>
-<label>04　今日中药拟方<textarea id="orb-rx15" class="quote" maxlength="150" placeholder="每项用顿号隔开，如 附子理中丸 Z20044273、海藻"></textarea></label></div><div id="orb-options26"></div>
-<button id="orb-ct" class="networkAction" hidden>浏览公开 CT 示例 ↗</button>
-
-<label><input type="checkbox" id="orb-ok15"> 确认仅使用合成资料</label>
-<label><input type="checkbox" id="orb-ai16" checked> 同时用 AI 复核病历 <small>（耗时较长）</small></label>
-<details><summary>更多录入方式</summary><button id="orb-example15">载入合成示例</button> <button id="orb-full15">结构化录入</button></details>
+<label>01　当前主诉与症状<textarea id="orb-note15" class="quote" placeholder="当前主诉、危险症状与出现时间"></textarea></label>
+<label>02　既往史与肿瘤基线<textarea id="orb-hx20" class="quote" placeholder="肿瘤诊断、分期、既往史与近期检验缺口"></textarea></label>
+<div class="sec27 sec03box27">
+<label style="margin:0;color:#9ce7dc">03　在用西药与院外自用<textarea id="orb-med20" class="quote" placeholder="化疗方案、口服抗凝等伴随西药、患者院外自用草药或保健品"></textarea></label>
+<details class="extBox27" id="orb-extBox27"><summary>院外自带中成药 ／ 包装批号核对（选填 · 区分内地国药准字 Z 与香港 HKC）</summary>
+<div class="extRow27">
+<input id="orb-extInput27" list="orb-patentList27" placeholder="输入病人自带中成药名，如 附子理中丸、香砂六君丸" aria-label="院外自带中成药">
+<datalist id="orb-patentList27"></datalist>
+<select id="orb-extCode27" aria-label="选择包装注册编号"></select>
+<button id="orb-extAdd27" type="button" class="rxAdd27">加入院外自用核对</button>
+</div>
+<div id="orb-extList27"></div>
+</details>
+</div>
+<div class="sec27 secFull27">
+<div class="rxHead27">
+<strong>04　今日中药拟方（结构化明细表）</strong>
+<div><button id="orb-rxAdd27" type="button" class="rxAdd27">＋ 添加药味</button></div>
+</div>
+<div class="rxPasteRow27">
+<input id="orb-rxPaste27" placeholder="快捷录方：贴上整行自动拆行，如 当归 10g、白芍 10g、何首乌 15g、黄药子 6g（冲服）" aria-label="粘贴整行药味自动拆行">
+<button id="orb-rxSplit27" type="button">自动拆行填表</button>
+</div>
+<div class="rxTableWrap27">
+<table class="rxTable27" aria-label="今日中药拟方表">
+<thead><tr><th style="width:26%">药名（自动补全）</th><th style="width:22%">炮制规格</th><th style="width:20%">单剂量与单位</th><th style="width:24%">个别煎服法</th><th style="width:8%">操作</th></tr></thead>
+<tbody id="orb-rxBody27"></tbody>
+</table>
+</div>
+<datalist id="orb-herbList27"></datalist>
+<div class="rxMeta27" id="orb-rxMeta27">
+<label>剂型<select id="orb-rxForm27"><option>汤剂</option><option>汤剂＋另冲散剂</option><option>汤剂＋本院常备成药</option><option>散剂</option><option>颗粒</option><option>成药</option></select></label>
+<label>每日剂数与频次<input id="orb-rxFreq27" value="每日 1 剂，分 2 次服" placeholder="如 每日 1 剂，分 2 次服"></label>
+<label>常规煎法<input id="orb-rxDecoct27" value="水煎服" placeholder="如 水煎服"></label>
+<label>预计疗程（剂 / 天）<input id="orb-rxDays27" type="number" min="1" max="90" value="14"></label>
+</div>
+<textarea id="orb-rx15" hidden maxlength="500" aria-hidden="true"></textarea>
+<div id="orb-options26"></div>
+</div>
+</div>
+<button id="orb-ct" class="networkAction" hidden>浏览公开 CT 教学示例 ↗</button>
+<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-top:10px">
+<label style="margin:0"><input type="checkbox" id="orb-ok15"> 确认仅使用合成资料</label>
+<label style="margin:0"><input type="checkbox" id="orb-ai16" checked> 同时用 AI 复核病历 <small>（耗时较长）</small></label>
+</div>
+<details style="margin-top:8px"><summary>更多录入方式</summary><button id="orb-example15" type="button">重置主病例</button> <button id="orb-full15" type="button">结构化检验录入</button></details>
 </div>
 <div id="orb-failed" hidden role="status" class="item15"><span id="orb-reason"></span> <button class="ghost" id="orb-retry">仅重试 AI 提取</button></div>
 <div id="orb-output15"></div>
@@ -686,7 +1036,7 @@ dialog::backdrop{background:#020914bd;backdrop-filter:blur(8px)}
 </div>
 <div id="orb-task16" role="button" tabindex="0" title="查看执行轨迹" hidden><i aria-hidden="true"></i><div class="work17"><strong role="status" id="orb-work16"></strong><div id="orb-detail17" class="quote"></div></div><small id="orb-clock16"></small></div>
 <div id="orb-invite17" hidden><div><strong>核查单已预览 · 按需追溯</strong><div>可以沿证据网络回看病历原文、提取线索和规则。当前病例及补问回答会保留。</div></div><button id="orb-stay17">暂时留在这里</button><button class="networkAction" id="orb-go17">打开证据工作台 ↗</button></div>
-<div class="foot15"><button id="orb-back15">上一步</button><span id="orb-msg15" role="status"></span><button id="orb-next15"></button></div>
+<div class="foot15"><button id="orb-back15">← 返回修改病历与拟方</button><span id="orb-msg15" role="status"></span><button id="orb-next15"></button></div>
 </div>
 <div id="orb-mobile"><button data-view="left">患者资料</button><button data-view="main">核查</button><button data-view="right">风险与复核</button></div>
 <div class="app"><nav></nav><main>
