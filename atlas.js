@@ -145,7 +145,8 @@ function createAtlasRenderer(onSelect){
    for(const p of [...points].sort((a,b)=>rank(b)-rank(a))){
      if(!rank(p))break
      if(rank(p)<5&&used.length>=(w<520?4:distant?9:32))break
-     const title=distant&&!near.has(p.id)?({评估:'五项评估',病例:'病例证据',执行:'执行轨迹',文献:'文献来源',查证:'标签查证',药物:'药物实体'}[p.group]||p.group):p.label.length>19?p.label.slice(0,18)+'…':p.label
+     let title=distant&&!near.has(p.id)?({评估:'五项评估',病例:'病例证据',执行:'执行轨迹',文献:'文献来源',查证:'标签查证',药物:'药物实体'}[p.group]||p.group):p.label.length>19?p.label.slice(0,18)+'…':p.label
+      if(window.orbitT)title=window.orbitT(title)
      const width=ctx.measureText(title).width+12,x=p.u+8+width>w?p.u-9-width:p.u+8,y=p.v
      if(x<0||x+width>w||y<41||y>h-53||used.some(r=>Math.abs(r.y-y)<22&&x<r.x+r.width&&x+width>r.x))continue
      used.push({x,y,width})

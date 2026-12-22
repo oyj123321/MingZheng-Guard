@@ -70,19 +70,168 @@ function orbitLanguage(root,host){
  '黄芪':'Astragalus','陈皮':'Tangerine peel','白术':'White atractylodes','丹参':'Danshen','当归':'Dang gui',
  '先补齐组成。':'Confirm missing ingredients first. ','存在不同陈述，请优先回查。':'Prioritize review of conflicting accounts.','工具未完成 · 转人工':'Incomplete check · manual review','模型请求失败，程序结果保留':'Model unavailable. Rule results retained.','图形不可用':'Graphics unavailable','图形上下文中断':'Graphics interrupted','不可用 · 事件列表仍可用':'unavailable · Events still available'
  }
+ Object.assign(dictionary,{
+  /* v0.27 header, form and table */
+  '处方前安全核查':'Pre-prescription safety check','医学资料检索':'Medical search','规则网络':'Rule network','规则网络 ↗':'Rule network ↗','证据工作台':'Evidence workbench','证据工作台 ↗':'Evidence workbench ↗','更多工具 ↗':'More tools ↗','Rp. 核对附单 ↗':'Rp. check sheet ↗',
+  '01\u3000录入病历与拟方':'01\u3000Notes and formula','02\u3000风险核查、确认与签核':'02\u3000Risk review, confirmation and sign-off',
+  '贴合门诊 10 分钟节奏 · 仅作 HIS 处方前安全预览，请勿输入真实患者信息。':'Fits a 10-minute clinic visit · Pre-HIS safety preview only. Never enter real patient information.',
+  '公开演示 · 本地规则与概念检索实时运行，历史病例含 AI 回放。仅限合成病例。':'Public demo · Local rules and concept search run live; historical cases include AI replay. Synthetic cases only.',
+  '切换演示病例':'Switch demo case','粘贴整段病历 ／ 拍照 OCR 文本 → 自动分流填入四格':'Paste full notes / OCR text → auto-sort into four boxes','自动分流填入四格':'Auto-sort into four boxes','用 AI 智能分区':'Sort with AI','按关键词自动分流，请核对混合语句及剂量规格。':'Sorted by keywords. Check mixed sentences and dose specifications.',
+  '01\u3000当前主诉与症状':'01\u3000Current complaint and symptoms','02\u3000既往史与肿瘤基线':'02\u3000History and cancer baseline','03\u3000在用西药与院外自用':'03\u3000Western drugs and outside use',
+  '院外自带中成药 ／ 包装批号核对（选填 · 区分内地国药准字 Z 与香港 HKC）':'Patient-brought patent medicine / package number check (optional · mainland Z code vs Hong Kong HKC)','加入院外自用核对':'Add to outside-use check',
+  '04\u3000今日中药拟方（结构化明细表）':'04\u3000Today\u2019s herbal formula (structured table)','＋ 添加药味':'＋ Add herb','自动拆行填表':'Split into rows',
+  '药名（自动补全）':'Herb (autocomplete)','炮制规格':'Preparation','单剂量与单位':'Dose and unit','个别煎服法':'Decoction method','操作':'Action',
+  '剂型':'Dosage form','汤剂':'Decoction','汤剂＋另冲散剂':'Decoction + separate powder','汤剂＋本院常备成药':'Decoction + hospital patent medicine','散剂':'Powder','颗粒':'Granules','成药':'Patent medicine',
+  '每日剂数与频次':'Doses per day and frequency','常规煎法':'Usual decoction','预计疗程（剂 / 天）':'Expected course (doses / days)','浏览公开 CT 教学示例 ↗':'Browse public CT teaching example ↗','重置主病例':'Reset main case','结构化检验录入':'Structured lab entry',
+  '仅重试 AI 提取':'Retry AI extraction only','核查单已预览 · 按需追溯':'Review sheet previewed · trace on demand','打开证据工作台 ↗':'Open evidence workbench ↗','← 返回修改病历与拟方':'← Back to edit notes and formula',
+  'ORBIT III\u3000 /\u3000 合成演示':'ORBIT III\u3000 /\u3000 SYNTHETIC DEMO','编辑病历 ↗':'Edit notes ↗','ASSESSMENT\u3000/\u3000五项评估':'ASSESSMENT\u3000/\u30005 checks','点选查看证据链 ↗':'Select to trace evidence ↗',
+  '▷ 轨迹回放':'▷ Replay trail','Ⅱ\u3000暂停动效':'Ⅱ\u3000Pause animation','▶ 实时核查':'▶ Run live','执行详情与出处 ↗':'Run details and sources ↗','回放展示本轮工具调用顺序，已压缩等待。':'Replay shows this run\u2019s tool order with waiting compressed.',
+  '01\u3000/\u3000患者资料':'01\u3000/\u3000Patient','医学知识库':'Medical library','↑ ↓ 切换':'↑ ↓ Navigate','医学资料\u3000 /\u3000 RAG':'Medical references\u3000 /\u3000 RAG','关闭 ×':'Close ×',
+  '增强 CT\u3000/\u3000PDAC 教学示例':'Contrast CT\u3000/\u3000PDAC teaching example','独立公开病例，与录入病历无关，不参与核查。':'Independent public case. Unrelated to entered notes and not part of the review.','显示病灶标注':'Show lesion labels','上一层':'Previous slice','定位病灶':'Locate lesion','下一层':'Next slice',
+  '轴位 · 层距 1 mm · 窗宽 400 / 窗位 50 · 非诊断用途':'Axial · 1 mm slices · window 400 / level 50 · Not for diagnosis','固定窗显 · 有损压缩 · 可选标注':'Fixed window · lossy compression · optional labels','数据来源':'Data source','专家标注':'Expert annotation','在证据工作台中打开 ↗':'Open in evidence workbench ↗',
+  '仅限合成资料。可粘贴整段病历，拟方另起一行以“今日拟方：”开头，系统将自动分流至 01–04 四区并拆行填表。':'Synthetic data only. Paste full notes; start the formula on a new line with “今日拟方：” and it will be sorted into sections 01–04.',
+  '当前主诉、危险症状与出现时间':'Current complaint, red-flag symptoms and onset','肿瘤诊断、分期、既往史与近期检验缺口':'Cancer diagnosis, stage, history and recent lab gaps','化疗方案、口服抗凝等伴随西药、患者院外自用草药或保健品':'Chemotherapy, oral anticoagulants and other Western drugs; outside herbs or supplements',
+  '输入病人自带中成药名，如 附子理中丸、香砂六君丸':'Enter a patient-brought patent medicine, e.g. Fuzi Lizhong pill','院外自带中成药':'Patient-brought patent medicine','选择包装注册编号':'Select package registration number',
+  '快捷录方：贴上整行自动拆行，如 当归 10g、白芍 10g、何首乌 15g、黄药子 6g（冲服）':'Quick entry: paste one line to split it, e.g. 当归 10g、白芍 10g、何首乌 15g','粘贴整行药味自动拆行':'Paste a full line of herbs to split','今日中药拟方表':'Today\u2019s herbal formula table',
+  '如 每日 1 剂，分 2 次服':'e.g. 1 dose daily, 2 divided servings','如 水煎服':'e.g. decoct in water','回放步骤':'Replay step','查看执行轨迹':'View execution trail','轴位层号':'Axial slice number','病历原文':'Original notes',
+  /* search modal */
+  '医学资料 · 本地与概念中转检索':'Medical references · local and concept-routed search','支持繁简中文、药典拉丁名、英文通用名与 AND / OR / NOT 布尔语法。背景自动按统一概念 ID 展开匹配药典与 LiverTox。未命中不代表安全。':'Supports Traditional/Simplified Chinese, pharmacopoeia Latin names, English generic names and AND / OR / NOT. Queries expand via unified concept IDs to match pharmacopoeia and LiverTox. No match does not mean safe.',
+  '如：何首乌、黄药子 OR 肝毒性、伊立替康 利伐沙班、何首乌 NOT 首乌藤':'e.g. 何首乌, 黄药子 OR 肝毒性, 伊立替康 利伐沙班, 何首乌 NOT 首乌藤','肝毒性/肝损伤':'Hepatotoxicity / liver injury','胆道梗阻':'Biliary obstruction','⚠ 医学映射红线：':'⚠ Medical mapping red line: ',
+  '统一概念 ID 中转层命中：':'Unified concept ID hit: ','（父概念：':' (parent concept: ','（生/制已拆分子ID：':' (raw / processed split sub-IDs: ','未见直接相互作用原文，但命中共同代谢 / 风险通路：':'No direct interaction text found, but a shared metabolic / risk pathway was hit: ',' 均关联 「':' all linked to \u201c','」 通路':'\u201d pathway',
+  '一键分查：':'Search separately: ','提示：未命中直接配对不代表临床安全，请分别核对共同代谢通路及伴随诱导剂／抑制剂。':'Note: no direct pair match does not mean clinically safe. Check shared metabolic pathways and concomitant inducers / inhibitors separately.',
+  '未命中直接词条（匹配 0 条）· 未命中不代表安全':'No direct entry found (0 matches) · No match does not mean safe','本地词库尚未收录该组合或关键词。建议尝试 OR 放宽检索、核对炮制规格，或查阅现行版《中国药典》与官方说明书。':'This combination or keyword is not in the local library. Try OR to broaden, check preparation specifications, or consult the current Chinese Pharmacopoeia and official labels.',
+  '本地快照匹配 ':'Local snapshot matches ',' · 显示前 25 条，可用 AND / NOT 细化':' · showing first 25; refine with AND / NOT','（未命中不代表安全）':' (no match does not mean safe)','服务器循证库补充命中 · ':'Server evidence library extra hits · ',' 段（':' passages (','来源':'Source',
+  '首屏 ':'First screen ','计算中':'computing',' · 全程 ':' · total ',
+  /* flow & gate */
+  '开始安全核查 →':'Run safety check →','请核对 01–04 四区内容与拟方剂量，仅限合成病例':'Check sections 01–04 and the formula doses. Synthetic cases only.','预览白底 Rp. 核对附单（含双签栏） ↗':'Preview white Rp. check sheet (with dual-signature box) ↗','预览 / 列印白底 Rp. 核对附单 ↗':'Preview / print white Rp. check sheet ↗',
+  '已留痕高危例外，可生成白底 Rp. 附单':'High-risk exception recorded. Rp. sheet can be generated.','请先当场修方重跑，或于下方勾选高危例外并填写理由':'Fix the formula and rerun, or tick the high-risk exception below and enter a reason.','无 L1 级红灯 · 可复制处方回贴 HIS 或预览附单':'No L1 red light · copy the prescription back to HIS or preview the sheet',
+  '解析四分区病历与结构化拟方明细':'Parse four-section notes and structured formula','核查西药 × 院外草药交互与代谢通路（CYP3A4 / P-gp）':'Check Western drug × outside herb interactions and metabolic pathways (CYP3A4 / P-gp)','核查中成药穿透成分、十八反与肝毒叠加风险':'Check patent-medicine ingredient look-through, Eighteen Incompatibilities and additive liver toxicity','穿透中成药成分、十八反与肝毒叠加风险':'Look through patent-medicine ingredients, Eighteen Incompatibilities and additive liver toxicity',
+  '核对检验缺口、急症红旗与 L1/L2/L3 风险分层':'Check lab gaps, urgent red flags and L1/L2/L3 risk tiers','等待医师于下方完成 L1 高危确认或当场修方':'Waiting for the clinician to confirm L1 risks below or fix the formula','无 L1 红灯阻断，可复制处方回贴 HIS 或列印 Rp. 附单':'No L1 red light blocking · copy back to HIS or print the Rp. sheet',
+  'Harness 自动核查完成 · 命中 ':'Automated harness review done · ',' 项 L1 红灯 / ':' L1 red lights / ',' 项总提示':' total alerts','L1 高危红灯拦截 · 处方前优先复核':'L1 high-risk red light · review before prescribing','常规安全预览 · 未命中 L1 红灯（未命中不代表安全）':'Routine safety preview · no L1 red light (no match does not mean safe)',
+  '检验原文摘录 · ':'Lab text excerpts · ',' 项（点击核对采样日期）':' items (click to check sample date)','日期待核':'Date to verify','仅展示记录值，须核对原报告及参考区间。':'Recorded values only. Check the original report and reference ranges.','L1 红灯':'L1 red light','L2 留意':'L2 caution','L3 提示':'L3 note',
+  '当场修方：移除黄药子并重跑':'Fix now: remove Huang yao zi and rerun','当场修方：标为制何首乌并重跑':'Fix now: mark as processed He shou wu and rerun','院外自用':'Outside use','[院外自带] ':'[Patient-brought] ','[本院常备] ':'[Hospital stock] ','快速补充确认：':'Quick confirmation: ','补问 ':'Follow-up ','留空':'blank','补问更新':'Follow-up updated','[跳过，待核实]':'[Skip, verify later]','补问跳过 ':'Follow-up skipped ','跳过待核实':'Skipped, to verify',
+  '查看完整证据 · 临床规则与循证证据图谱 ▾':'View full evidence · Clinical rules and evidence graph ▾','2D 临床规则与循证证据图谱（规则编号：':'2D clinical rule and evidence graph (rule ID: ',' ｜ 分级：':' | tier: ',
+  'CYP3A4 / P-gp 强诱导':'Strong CYP3A4 / P-gp induction','肝毒性 / DILI 风险叠加':'Additive hepatotoxicity / DILI risk','活血药 × 抗凝 / 胃黏膜出血风险':'Blood-activating herbs × anticoagulant / gastric mucosal bleeding risk','胆道梗阻 / 黄疸排查红旗':'Biliary obstruction / jaundice red flag','锁骨上淋巴结排查红旗':'Supraclavicular lymph node red flag','中药配伍 / 毒性列管规则':'Herb compatibility / toxic-drug control rule','临床安全规则核对':'Clinical safety rule check',
+  '全局规则网络 ↗':'Global rule network ↗','查看规则网络 ↗':'View rule network ↗','权威原文出处：':'Authoritative source: ',' · 原型规则草案，待执业专科复核':' · Prototype rule draft, pending specialist review','境外权威说明书／指南参考 · 待执业专科复核，不代替内地现行药典':'Overseas authoritative label / guideline reference · pending specialist review · does not replace the current mainland pharmacopoeia','涉及拟方：':'Formula involved: ',
+  'L1 高危红灯 · 须当场修方或双签确认（':'L1 high-risk red lights · fix now or dual-sign (',' 项）':' items)','L2 / L3 临床留意与基线排查（':'L2 / L3 clinical cautions and baseline checks (',' 项，与 L1 分级隔离）':' items, separated from L1)',
+  '第一关（线上先行预览）· 常规无红灯，零干扰放行':'Gate 1 (online preview) · no red light, pass without friction','当前处方未命中 L1 级高危红灯／超量禁忌，可直接复制纯文本处方回贴 HIS 系统，或列印白底 Rp. 核对附单交药房复核。':'No L1 red light or over-dose contraindication. Copy the plain-text prescription back to HIS, or print the white Rp. check sheet for pharmacy review.',
+  '一键复制已修订纯文本处方（回贴 HIS）':'Copy revised plain-text prescription (paste into HIS)','✓ 已复制纯文本处方（可直接粘贴至 HIS）':'✓ Plain-text prescription copied (paste into HIS)','预览 / 列印白底 1 页 Rp. 核对附单 ↗':'Preview / print one-page white Rp. check sheet ↗',
+  '第一关（线上先行预览门禁）· 命中 ':'Gate 1 (online preview) · ',' 项 L1 高危红灯，请二选一':' L1 high-risk red lights. Choose one.','本系统仅作 HIS 签名前先行安全预览，不取代医院正式处方与法定 CA 电子签章。':'This system is a pre-signature safety preview only. It does not replace the hospital prescription or legal CA e-signature.',
+  '选项 A：返回当场修方并重跑':'Option A: go back, fix the formula and rerun','选项 B：高危例外确认 —— 临床评估后确需保留上述高危项，已告知风险并安排必要检验（仅作安全核查留痕，列印附单将自动印出「执业医师手写双签栏」）':'Option B: confirm high-risk exception — after clinical assessment the above must stay; risks explained and tests arranged (safety-check record only; the printed sheet will include a handwritten dual-signature box)',
+  '请填写简短临床理由（如：已嘱停用圣约翰草并加查肝功/胆红素，门诊双签把关）':'Enter a short clinical reason (e.g. told to stop St. John\u2019s wort, liver function / bilirubin added, dual-signed)','复制纯文本处方（回贴 HIS）':'Copy plain-text prescription (paste into HIS)','高危例外确认 · ':'High-risk exception confirmed · ','已留痕高危例外，可生成白底 Rp. 核对附单（附医师双签栏）':'High-risk exception recorded. Rp. check sheet (with dual-signature box) can be generated.','请先当场修方重跑，或勾选选项 B 并填写临床理由':'Fix the formula and rerun, or tick option B and enter a clinical reason.','✓ 已复制纯文本处方':'✓ Plain-text prescription copied',
+  '核查执行中…':'Running check…','正在初始化处方前安全核查流水线…':'Initializing the pre-prescription safety pipeline…','跳过动效 ›':'Skip animation ›','调用 AI 提取复核并检索服务器循证库原文':'Run AI extraction review and search server evidence library','关联药典 / FDA / 监管原文并构建 2D 循证图谱':'Link pharmacopoeia / FDA / regulatory text and build the 2D evidence graph',
+  '正在扫描 01–04 四区病历原文与结构化拟方表…':'Scanning sections 01–04 and the structured formula table…','已提取 ':'Extracted ',' 项临床事实 · 解析 ':' clinical facts · parsed ',' 味拟方明细':' herb rows','命中 ':'Found ',' 项西药×草药代谢交互：':' Western drug × herb metabolic interactions: ','正在核对 CYP3A4 / P-gp 伴随西药与院外草药交互…':'Checking CYP3A4 / P-gp interactions with Western drugs and outside herbs…',
+  '检出 ':'Detected ',' 项中药/复方核对项：':' herb / compound items to check: ','已核查中成药成分穿透、十八反配伍与肝毒风险':'Patent-medicine look-through, Eighteen Incompatibilities and liver-toxicity risk checked','核对检验缺口与临床分层：命中 ':'Lab gaps and clinical tiers checked: ',' 项提示（含急症/出血/缺口分级）':' alerts (urgent / bleeding / gap tiers)','已完成急症红旗与检验基线清点':'Urgent red flags and lab baseline checked',
+  '正在实时调用 AI 复核病历并检索服务器循证库':'Running live AI review and searching the server evidence library','AI 核查未完成，保留程序规则结果':'AI review incomplete. Rule results retained.','正在挂载 FDA / 药典 / 监管出处并生成 2D 循证证据图谱…':'Attaching FDA / pharmacopoeia / regulatory sources and building the 2D evidence graph…','请填写病历并确认仅使用合成资料':'Enter notes and confirm synthetic data only',
+  '新增候选':'New candidate','状态分歧，待核实':'Status conflict, to verify','复核线索':'Review clue','AI 提取未完成 · 可用显存不足，保留程序结果。':'AI extraction incomplete · not enough free GPU memory · rule results retained.','可用显存不足':'not enough free GPU memory','保留程序结果':'rule results retained','AI 提取未完成':'AI extraction incomplete',
+  /* structured table */
+  '暂未录入药味，可点击上方「＋ 添加药味」或在快捷录方栏粘贴整行。':'No herbs yet. Click \u201c＋ Add herb\u201d above or paste a full line in quick entry.','请先点击「开始安全核查 →」完成核查再预览 Rp. 附单':'Click \u201cRun safety check →\u201d first, then preview the Rp. sheet.','命中 L1 红灯：请先当场修方重跑，或在第一关勾选高危例外并填写临床理由':'L1 red light: fix the formula and rerun, or tick the high-risk exception at Gate 1 with a clinical reason.',
+  '药名':'Herb','味药名':' herb name','本院常备规格':'Hospital stock spec','已选：':'Selected: ','切换规格':'Switch spec',' · 院内/厂家规格切换':' · switch hospital / manufacturer spec','本院拟方默认按本院常备规格核对，不强制手选批准文号。如需核对病人院外自带药，请使用「03 在用西药与院外自用」包装核对。':'Hospital formulas are checked against hospital stock specs by default; approval numbers need not be chosen. To check patient-brought drugs use the package check in \u201c03 Western drugs and outside use\u201d.',
+  '（成分：':' (ingredients: ','单剂量':'Dose','单位':'Unit','煎服法':'Method','删除此味药':'Remove this herb','未找到匹配包装编号':'No matching package number found','院外中成药更新':'Outside patent medicine updated','新增院外中成药 ':'Added outside patent medicine ','拟方更新':'Formula updated',
+  '常规':'Usual','未选（未标生/制）':'Not chosen (raw / processed unmarked)','生品':'Raw','制品/炙品':'Processed / honey-fried','麸炒':'Bran-fried','盐炙':'Salt-fried','蜜炙':'Honey-fried','姜制':'Ginger-processed','法制':'Method-processed','本院常备':'Hospital stock','常规同煎':'Decoct together','先煎':'Decoct first','久煎':'Decoct long','后下':'Add later','包煎':'Wrap-decoct','冲服（日2次）':'Infuse (twice daily)','冲服/吞服':'Infuse / swallow','冲服':'Infuse','另炖':'Stew separately','毫克':'mg','（散剂冲服）':' (powder, infuse)',
+  '每日 1 剂，分 2 次服':'1 dose daily, 2 divided servings','水煎服':'Decoct in water','核心门诊演示病例':'Core clinic demo cases','开发测试集（折叠收纳）':'Development test set (collapsed)','基础方':'Base formula','请检查病历内容':'Check the notes','已自动分流至 01–04 四区，请核对药名与剂量并确认合成资料':'Sorted into sections 01–04. Check herb names and doses and confirm synthetic data.','正在按原文整理四区':'Sorting the four sections from the original text','AI 分区未完成，请核对原文与四格':'AI sorting incomplete. Check the original text and the four boxes.','病历不能为空':'Notes cannot be empty','AI 已分区 · 请核对原句与拟方表':'AI sorted · check original lines and the formula table','本次执行轨迹':'This run\u2019s trail',
+  /* herbs and drugs in cards */
+  '何首乌':'He shou wu (Polygonum multiflorum)','生何首乌':'Raw He shou wu','制何首乌':'Processed He shou wu','首乌藤':'Shou wu teng (stem)','黄药子':'Huang yao zi (Dioscorea bulbifera)','甘草':'Licorice','炙甘草':'Honey-fried licorice','海藻':'Sargassum','党参':'Dang shen (Codonopsis)','川芎':'Chuan xiong','白芍':'Bai shao','川乌':'Chuan wu (aconite)','草乌':'Cao wu (aconite)','附子':'Fuzi (aconite)','半夏':'Ban xia (Pinellia)','生半夏':'Raw Ban xia','藜芦':'Li lu (Veratrum)','圣约翰草':'St. John\u2019s wort','三七':'San qi','土三七':'Tu san qi','人参':'Ginseng','丹参':'Dan shen','华法林':'Warfarin','阿哌沙班':'Apixaban','达比加群':'Dabigatran','依诺肝素':'Enoxaparin','氯吡格雷':'Clopidogrel','阿司匹林':'Aspirin','利伐沙班':'Rivaroxaban','伊立替康':'Irinotecan','胃炎':'Gastritis',
+  /* risk cards from agent.js */
+  '强肝毒高危复核':'high-risk liver-toxicity review','黄药子 · 肝损伤高危复核':'Huang yao zi · high-risk liver injury review','叠加黄药子强肝毒':'additive Huang yao zi liver toxicity','未标生/制炮制规格':'raw / processed not specified','伴疑似胆道梗阻线索':'with suspected biliary obstruction clues','预计疗程 ':'expected course ',' 剂':' doses',
+  '刻意/未标注生品或制品，生何首乌肝损伤风险显著高于制何首乌；':'Raw or processed form is not marked; raw He shou wu carries a much higher liver-injury risk than processed. ','长疗程（':'Long course (',' 剂）累积肝损风险升高；':' doses) raises cumulative liver-injury risk. ','与黄药子联用存在双重强肝毒叠加风险；':'Combining with Huang yao zi stacks two strong hepatotoxins. ','患者存在瘙痒/黄疸且缺失近期肝功，须先排除胆道梗阻并核查肝功/胆红素。':'The patient has pruritus / jaundice and no recent liver function; exclude biliary obstruction and check liver function / bilirubin first.',
+  '散剂直服':'powder taken directly','叠加何首乌双重肝毒':'stacked with He shou wu liver toxicity','疑似胆道梗阻基线':'suspected biliary obstruction baseline','黄药子散剂冲服吸收快、肝毒性负荷更高；':'Huang yao zi powder is absorbed quickly and carries a higher liver-toxicity load. ','与何首乌／疑似胆道梗阻叠加属 L1 级高危红灯，请优先修方剔除或按院内流程双签确认，并监测肝功能与胆红素。':'Combined with He shou wu or suspected biliary obstruction this is an L1 red light. Prefer removing it, or dual-sign per hospital process, and monitor liver function and bilirubin.','核对药材、剂量、疗程、肝肾功能及其他用药。不能仅凭散剂认定禁用。':'Check the herb, dose, course, liver / kidney function and other drugs. Powder form alone does not establish a ban.',
+  '併用抗凝药（':'with anticoagulants (','既往胃炎消化道黏膜基线':'prior gastritis mucosal baseline',' · 出血风险留意（':' · bleeding risk caution (','当归、川芎等活血养血药味':'Blood-activating herbs such as Dang gui and Chuan xiong ','，临床需留意牙龈/皮下瘀斑及消化道出血征兆（如黑便）。此为 ':'; watch for gum / skin bruising and GI bleeding signs (e.g. black stool). This is an ',' 分级提醒，不与 L1 红灯混同，原型草案待专科复核。':' tier caution, separate from L1 red lights. Prototype draft pending specialist review.','出血风险留意':'bleeding risk caution',
+  '拟方待确认':'Formula to confirm','配伍复核':'compatibility review','肝损伤风险复核':'liver-injury risk review','列管品种复核':'controlled-item review','请先核对炮制规格、成分及同方关系。':'Check preparation specs, ingredients and co-prescribed herbs first. ','同名成分重复 · ':'Duplicate ingredient · ','核对各来源、总量和实际使用时间。名称重合不能判定超量。':'Check each source, total amount and actual timing. A name overlap does not establish an overdose.','中成药身份待核':'Patent medicine identity to verify',' · 说明书复核':' · label review','厂家产品资料':'Manufacturer product information',
+  '地方监管通知':'Local regulatory notice','管理品种目录':'Controlled-item list','地方配伍参考':'Local compatibility reference','毒性中药品种':'Toxic herb items','甘草 配伍':'Licorice compatibility','乌头 配伍':'Aconite compatibility','藜芦 配伍':'Veratrum compatibility','何首乌 肝损伤':'He shou wu liver injury',
+  '美国 CAMPTOSAR 说明书 · §7.2':'US CAMPTOSAR label · §7.2','美国 XARELTO 说明书 · §7.3':'US XARELTO label · §7.3','香港卫生署 · 黄药子 · 使用注意':'Hong Kong DH · Huang yao zi · precautions','美国癌症协会 · 症状参考':'American Cancer Society · symptom reference','英国 NICE NG12 · 颈部肿块评估参考':'UK NICE NG12 · neck lump assessment reference','湖南省药监局 · 湘药监函〔2024〕108号':'Hunan MPA · Xiangyaojianhan [2024] No. 108','国务院令第23号 · 毒性药品管理品种':'State Council Order No. 23 · toxic drug list','北京药监局 · 附录 III 十八反注释 1':'Beijing MPA · Appendix III Eighteen Incompatibilities note 1','北京药监局 · 附录 III 十八反注释 2':'Beijing MPA · Appendix III Eighteen Incompatibilities note 2','北京药监局 · 附录 III 十八反注释 3':'Beijing MPA · Appendix III Eighteen Incompatibilities note 3',
+  /* chips and evidence */
+  '本次处理记录 · ':'This run\u2019s log · ',' 条 · 点击高亮条目查看依据':' entries · click a highlighted entry for evidence','拟方 · ':'Formula · ','读取第 ':'Reading slice ',' 层…':'…','影像暂不可用':'Imaging unavailable','回放 · +':'Replay · +','病历原文 · ':'Original notes · ','正在提取病历线索':'Extracting findings','核查未完成 · 请人工复核':'Review incomplete · manual review needed','AI 核查未完成，请人工复核':'AI review incomplete · manual review needed',
+  '已读取 ':'Read ',' 条就诊记录 · 快速提取 ':' visit notes · quick extraction ',' 条候选线索':' candidate clues','快速提取':'Quick extraction','已有线索':'Existing clues','规则核查 · ':'Rule check · ',' 项 · 请由医师确认':' items · clinician to confirm',
+  '推理服务正忙':'Inference service busy','推理连接中断':'Inference connection lost','请求暂时失败':'Request failed temporarily','准备重试 · ':'Preparing retry · ',' · 自动重试 1/1':' · auto retry 1/1','重新提取病历线索':'Re-extract findings','模型候选':'Model candidates','复核候选':'Review candidates','重新核对规则 · ':'Rechecking rules · ',' 条提醒':' alerts','部分完成 · 请人工复核':'Partial · manual review needed','AI 复核完成 · 检索未重跑':'AI review done · retrieval not rerun','医学资料已返回 · 等待核对相关性':'References returned · checking relevance','医学资料预检索未完成':'Reference prefetch incomplete','Guard 复核 · ':'Guard review · ','候选线索':'candidate clues','更新结果 · ':'Updated results · ',
+  '固定主题排序':'Fixed topic ranking','无当前药物或拟方检索词 · 未运行资料检索':'No current drug or formula query · retrieval not run','手动检索资料 ↗':'Search references manually ↗','未完成，需人工核验':'incomplete, manual verification needed','转人工核验':'Refer for manual verification',' · 仅关键词检索':' · keyword-only search','向量检索未使用 · 本次仅关键词检索':'Vector search not used · keyword-only search','第 ':'Run ',' 次核查 · ':' · ',' 步':' steps','检索原文 · ':'Source passages · ',' 条 ↗':' ↗','正在核对各条风险的来源':'Checking sources for each risk','部分风险检索未完成，可在对应卡片重试':'Some risk retrievals incomplete. Retry on the relevant card.','部分完成 · ':'Partial · ','AI 提取':'AI extraction','主题排序':'topic ranking','医学检索':'medical search','核查完成 · 仅关键词检索':'Review done · keyword-only search','执行完成 · 已检索 ':'Run complete · searched ','规则与 AI 完成 · 无药物检索词':'Rules and AI done · no drug query','▷ 恢复动效':'▷ Resume animation','Ⅱ 暂停动效':'Ⅱ Pause animation',
+  'WebGL2 不可用 · 事件列表仍可用':'WebGL2 unavailable · event list still works','WEBGL  3D\u3000·\u3000拖动旋转':'WEBGL  3D\u3000·\u3000drag to rotate','\u3000 /\u3000 评估溯源':'\u3000 /\u3000 Evidence trace',' 规则路径 ↗':' rule path ↗','返回粒子环 ×':'Back to orbit ×','01\u3000原始证据':'01\u3000Source evidence','02\u3000核查过程':'02\u3000Checks','03\u3000评估与依据':'03\u3000Findings and sources',' · 人工修订':' · manual edit','影像原句':'Imaging text','用药暴露':'Drug exposure','复诊录入 · 人工核对':'Follow-up entry · manual check','跨次差异 ':'Cross-visit differences ','规则 ':'Rule ','引用':'Citations','规则来源':'Rule source','公开标签查证 · ':'Public label lookup · ',' 条':' items','证据网络与移除模拟 ↗':'Evidence network and removal simulation ↗','本轮执行记录 ↗':'This run\u2019s details ↗','病历':'Notes','拟方':'Formula','事实':'Facts','证据':'Evidence','结果':'Results','补问':'Follow-up','轨迹':'Trail','复核':'Review','全部':'All','复诊操作':'Follow-up actions',' 项提醒':' alerts',' · 就诊原文':' · original note','填写病历 ↗':'Enter notes ↗','打开医学知识库 ↗':'Open medical library ↗','待补问 ':'Follow-up ',' 项 · ':' items · ','计算与规则 · ':'Calculations and rules · ',' 条查证':' label checks',' 条记录\u3000·\u3000':' notes\u3000·\u3000',' 项候选':' candidates','核对拟方、原文与提取结果。':'Check the formula, source text and extraction.','离线回放 · 检索已停用':'Offline replay · search disabled',
+  '规则核验':'Rule check','核查摘要':'Review summary',
+  /* atlas dialog */
+  '知识与规则网络':'Knowledge and rule network','全局关系':'Global','本次核查':'This review','搜索药名、机制或规则 ID':'Search drug, mechanism or rule ID','搜索规则网络':'Search rule network','复位':'Reset','拖动旋转，滚轮缩放，点击节点':'Drag to rotate, scroll to zoom, click a node','拉远':'Zoom out','恢复默认距离':'Reset zoom','拉近':'Zoom in','评估':'Assessment','机制':'Mechanism','本次证据':'This run\u2019s evidence','执行':'Run','只查合成病例 · 机制不推导禁忌 · 未收录不等于安全':'Synthetic cases only · mechanisms do not imply contraindications · not listed does not mean safe','模拟移除证据':'Simulate evidence removal','模拟移除':'Simulate removal','全局规则网络':'Global rule network',
+  '拖动旋转\u3000 /\u3000 滚轮缩放\u3000 /\u3000 点击节点查看来源':'Drag to rotate\u3000 /\u3000 scroll to zoom\u3000 /\u3000 click a node for its source','本轮输入与已执行核查':'This run\u2019s input and executed checks','全局结构':'Global structure','开放标签索引':'Open label index','从证据到评估':'From evidence to assessment','标签查证规则':'Label lookup rules','本次证据与核查':'This run\u2019s evidence and checks','评估与规则':'Assessments and rules','本轮工具记录':'This run\u2019s tool log','直接关系':'Direct links','查证草案待专业审核':'lookup draft pending professional review','病例匹配 ':'Case matches ',' 条标签线索。仅反映记录与拟方中出现的名称，需核对主体、时间、剂型及原文。':' label clues. They only reflect names appearing in notes and formula; check subject, timing, dosage form and source text.','打开来源 ↗':'Open source ↗','定位病例原句 ↗':'Locate source sentence ↗','查看规则配置 ↗':'View rule configuration ↗','公式与录入依据 ↗':'Formula and entry basis ↗','仅看本项路径':'Show this path only','返回 ':'Back to ',' 评估 ↗':' assessment ↗','均有当前线索':'both have current clues','HL7 PDDI · 情境补查草案':'HL7 PDDI · context follow-up draft','定位原文…':'Locating source text…','本地标签快照不可用或校验失败。请核对来源与版本。':'Local label snapshot unavailable or failed verification. Check source and version.','仅模拟移除 ':'Simulated removal only ','保留补问与拟方，原始图谱和核查单不变。':'Follow-up answers and formula are kept; the original graph and review sheet are unchanged.','五项评估摘要与查证状态未变化。':'The five assessment summaries and lookup status are unchanged.','无此查证线索':'no such lookup clue',
+  ' 条主规则':' primary rules',' 条条件规则':' conditional rules',' 条标签查证':' label checks',' 条机制关系':' mechanism links',' 节点':' nodes',' 关系':' links','药物实体':'Drug entities','五项评估':'5 checks','文献来源':'Literature sources','病例证据':'Case evidence','执行轨迹':'Run trail',
+  '强肝毒叠加：':'additive hepatotoxicity: ',
+  '未标生制/长疗程':'raw/processed unmarked / long course',
+  '未标生制':'raw/processed unmarked',
+  '长疗程':'long course',
+  '避忌药味：':'Avoid: ',
+  '必查检验：':'Required labs: ',
+  '安全原则：':'Safety principle: ',
+  '强诱导 CYP3A4/P-gp，避免与':'strong CYP3A4/P-gp inducer; avoid with ',
+  '强诱导 CYP3A4/P-gp, 避免与':'strong CYP3A4/P-gp inducer; avoid with ',
+  '合用':' co-use',
+  '优先补查肝功能（ALT/AST）及总胆红素（TBIL），并结合瘙痒／颈部肿大评估胆道梗阻与淋巴结。':'Prioritize liver function (ALT/AST) and total bilirubin (TBIL), and assess pruritus / neck swelling for biliary obstruction and lymph nodes.',
+  '本系统仅作处方前风险拦截，不自动推荐替代中药方剂；高危红灯须当场修方或双签留痕，未命中不代表安全。':'Pre-prescription risk screening only; no substitute formula is recommended. Fix L1 red lights or dual-sign; no match does not mean safe.',
+  '规则随附 · ':'Rule-attached · ',
+  '规则随附':'Rule-attached',
+  '查看原文 ↗':'View source ↗',
+  '查看原文':'View source',
+  '追问':'Ask',
+  '正在使用（近4周内）':'Currently using (within 4 weeks)',
+  '曾用，已停用>4周':'Used before, stopped >4 weeks',
+  '曾用, 已停用>4周':'Used before, stopped >4 weeks',
+  '确认未使用':'Confirmed not using',
+  '暂不清楚':'Not sure',
+  '正在规律服用':'Taking regularly',
+  '近期已停用':'Recently stopped',
+  '确认未服用':'Confirmed not taking',
+  '有近期肝功报告，待补充':'Recent LFT report available, to add',
+  '确认近期未查肝功/胆红素':'Confirmed no recent LFT / bilirubin',
+  '病例核对 · 本地检查':'Case check · local check',
+  '可补充，请编辑拟方':'Can add — edit formula',
+  '自由文本':'Free text',
+  '实体待核':'Entity to verify',
+  '实体 待核':'Entity to verify',
+  '待核':'to verify',
+  '待核实':'to verify',
+  '与既有记录需要核对':' needs checking against existing records',
+  '日期缺失':' date missing',
+  '补查':'follow-up check',
+  'Alves 等':'Alves et al.',
+  '处方前优先复核':'priority review before prescribing',
+  '强肝毒叠加':'additive hepatotoxicity',
+  '利伐沙班与圣约翰草 · 避免合用':'Rivaroxaban & St. John’s wort · avoid co-use',
+  '利伐沙班与圣约翰草 · 时间待核':'Rivaroxaban & St. John’s wort · timing to verify',
+  '圣约翰草强诱导 CYP3A4 / P-gp，可能降低利伐沙班暴露致抗凝失效（血栓高危）。请核实实际用药并交处方医师复核，勿自行停药。':'St. John’s wort strongly induces CYP3A4 / P-gp and may lower rivaroxaban exposure, risking anticoagulation failure (high thrombosis risk). Verify actual use with the prescriber; do not stop on your own.',
+  '核对双方实际用药、否认或停用记录，不能据此认定合用。':'Verify actual use, denial, or stop dates for both. Co-use cannot be assumed from this note alone.',
+  '请核对利伐沙班是否仍在使用及末次用药时间':'Please verify whether rivaroxaban is still in use and the last dose time',
+  '缺失关键检验 · 待核对肝功与胆红素':'Missing key labs · verify LFT and bilirubin',
+  '近期缺失肝功能（ALT/AST）与总胆红素（TBIL）报告，请先核查原报告后再评估肝毒风险，未自动判定正常。':'No recent liver function (ALT/AST) or total bilirubin (TBIL) report. Check the original report before assessing hepatotoxicity; normal results are not assumed.',
+  '皮肤瘙痒 · 急症与红旗排查':'Pruritus · urgent / red-flag check',
+  '提示排查胰腺癌合并胆道梗阻／黄疸风险，优先核查总胆红素与肝功能。单凭瘙痒不能单独确诊梗阻。':'Check for pancreatic cancer with biliary obstruction / jaundice risk; prioritize total bilirubin and LFT. Pruritus alone does not confirm obstruction.',
+  '颈部肿大 · 急症与红旗排查':'Neck swelling · urgent / red-flag check',
+  '提示排查锁骨上淋巴结转移或局部病变，核实部位、持续时间及既有影像检查，交专科评估，不自动推断转移。':'Check for supraclavicular lymph node metastasis or local lesion. Verify site, duration and prior imaging for specialist review; metastasis is not inferred.',
+  '皮肤瘙痒':'Pruritus',
+  '颈部肿大':'Neck swelling',
+  '急症与红旗排查':'urgent / red-flag check',
+  '活血中药併用口服抗凝药与胃炎基线 · 临床出血留意':'Blood-activating herbs with oral anticoagulants & gastritis · bleeding caution',
+  '临床活血药併用抗凝/胃炎出血风险核对草案':'Draft check for blood-activating herbs with anticoagulant / gastritis bleeding risk',
+  '拖动旋转，滚轮缩放，点击节点':'Drag to rotate, scroll to zoom, click a node',
+  '与':' & ',
+  '量':'Qty',
+  '剂':'doses',
+  '生/制':'raw/processed',
+  '及':' and ',
+  '不代表安全':' does not mean safe',
+  '淋巴结':'lymph nodes',
+  '评估':'assess '
+  })
  for(const [en,zh] of Object.entries(book.publicRules.names))dictionary[zh]??=en==='st. john\'s wort'?'St. John’s wort':en[0].toUpperCase()+en.slice(1)
  const pattern=new RegExp(Object.keys(dictionary).sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g')
  function translate(s){
    if(!/[一-鿿]/.test(s))return s
+   if(Object.prototype.hasOwnProperty.call(dictionary,s.trim()))return s.replace(s.trim(),dictionary[s.trim()])
    return s.split(/(「[^」]*」)/g).map(t=>t.startsWith('「')?t:t
      .replace(/(\d+) 条记录/g,(_,n)=>n+' note'+(n==='1'?'':'s')).replace(/(\d+) 项候选/g,(_,n)=>n+' candidate'+(n==='1'?'':'s'))
-     .replace(/(\d+) 项待明确/g,'Open: $1').replace(/(\d+) 项补问/g,'Questions: $1')
+     .replace(/(\d+) 项待明确/g,'Open: $1').replace(/(\d+) 项主动补问/g,'Questions: $1').replace(/(\d+) 项补问/g,'Questions: $1')
      .replace(/(\d+) 项主体待核/g,'Subjects: $1').replace(/(\d+) 项跨次差异/g,'Differences: $1')
      .replace(/(\d+) 项提醒/g,'Alerts: $1').replace(/(\d+) 条查证/g,(_,n)=>n+' label check'+(n==='1'?'':'s'))
-     .replace(/(\d+) 条/g,'$1 results').replace(/(\d+)岁/g,'Age $1')
-     .replace(pattern,k=>dictionary[k]).replace(/[，、]/g,', ')).join('')
+     .replace(/(\d+) 条(?!标签线索|主规则|条件规则|标签查证|机制关系)/g,'$1 results').replace(/(\d+)岁/g,'Age $1')
+     .replace(/第(\d+)味药名/g,'Herb #$1 name').replace(/(.+?)(炮制规格|单剂量|单位|煎服法)$/g,(_,h,f)=>h+' '+({炮制规格:'preparation',单剂量:'dose',单位:'unit',煎服法:'method'}[f])).replace(pattern,k=>dictionary[k]).replace(/[，、]/g,', ')).join('')
  }
  const originals=new WeakMap()
+  const atlasDialog=document.getElementById('atlas')
  let english=false
  try{english=localStorage.getItem(key)==='en'}catch{}
  const observer=new MutationObserver(changes=>{
@@ -100,8 +249,8 @@ function orbitLanguage(root,host){
      return
    }
    if(n.nodeType===1){
-     if(n.matches('svg,canvas,style,#orb-language'))return
-     for(const attr of ['aria-label','data-note','title']){
+     if(n.matches('svg,style,#orb-language'))return
+     for(const attr of ['aria-label','data-note','title','placeholder']){
        if(!n.hasAttribute(attr))continue
        const memo=originals.get(n)||{}
        const v=n.getAttribute(attr)
@@ -112,6 +261,7 @@ function orbitLanguage(root,host){
        if(entry.shown!==v)n.setAttribute(attr,entry.shown)
      }
    }
+   if(n.tagName==='CANVAS')return
    for(const child of n.childNodes)render(child)
  }
  function apply(){
@@ -121,6 +271,7 @@ function orbitLanguage(root,host){
    toggle.setAttribute('aria-label',toggle.title)
    root.querySelector('.avatar').textContent=english?'MD':'医'
    render(root)
+   if(atlasDialog)render(atlasDialog)
  }
  toggle.onclick=()=>{
    english=!english
@@ -128,7 +279,9 @@ function orbitLanguage(root,host){
    apply()
  }
  apply()
- observer.observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['title','aria-label','data-note']})
+ observer.observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['title','aria-label','data-note','placeholder']})
+  if(atlasDialog)observer.observe(atlasDialog,{subtree:true,childList:true,attributes:true,attributeFilter:['title','aria-label','placeholder']})
+  window.orbitT=s=>english?translate(s):s
 }
 
 const orbit=(()=>{
