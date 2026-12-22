@@ -215,7 +215,29 @@ function orbitLanguage(root,host){
   '及':' and ',
   '不代表安全':' does not mean safe',
   '淋巴结':'lymph nodes',
-  '评估':'assess '
+  '评估':'assess ',
+  '循证 · ':'Evidence · ',
+  '肝损伤':'liver injury',
+  '混合检索':'hybrid search',
+  '仅关键词':'keyword only',
+  '本地快照':'local snapshot',
+  '检索未完成':'retrieval incomplete',
+  '未命中动态资料':'no dynamic evidence found',
+  '标签索引 · 请核对编号':'Label index · verify ID',
+  '仅有导读 · 请核对出处':'Guide only · verify source',
+  '规则出处 · ':'Rule source · ',
+  '待核对实物':'verify product',
+  '证据不足':'insufficient evidence',
+  '正在查找本条依据…':'Looking up evidence…',
+  '正在重试…':'Retrying…',
+  '原文与出处':'Sources and excerpts',
+  '就这条提醒追问':'Ask about this alert',
+  '收起':'Hide',
+  '查原句':'Find quote',
+  '为什么提示？':'Why flagged?',
+  '证据有多强？':'How strong is the evidence?',
+  '还需核实什么？':'What else needs checking?',
+  '本地资料检查':'Local data check'
   })
  for(const [en,zh] of Object.entries(book.publicRules.names))dictionary[zh]??=en==='st. john\'s wort'?'St. John’s wort':en[0].toUpperCase()+en.slice(1)
  const pattern=new RegExp(Object.keys(dictionary).sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g')
@@ -228,7 +250,7 @@ function orbitLanguage(root,host){
      .replace(/(\d+) 项主体待核/g,'Subjects: $1').replace(/(\d+) 项跨次差异/g,'Differences: $1')
      .replace(/(\d+) 项提醒/g,'Alerts: $1').replace(/(\d+) 条查证/g,(_,n)=>n+' label check'+(n==='1'?'':'s'))
      .replace(/(\d+) 条(?!标签线索|主规则|条件规则|标签查证|机制关系)/g,'$1 results').replace(/(\d+)岁/g,'Age $1')
-     .replace(/第(\d+)味药名/g,'Herb #$1 name').replace(/(.+?)(炮制规格|单剂量|单位|煎服法)$/g,(_,h,f)=>h+' '+({炮制规格:'preparation',单剂量:'dose',单位:'unit',煎服法:'method'}[f])).replace(pattern,k=>dictionary[k]).replace(/[，、]/g,', ')).join('')
+     .replace(/检索到 (\d+) 段原文/g,(_,n)=>n+' source passage'+(n==='1'?'':'s')+' found').replace(/[、,]\s*(\d+) 条导读/g,', $1 guide(s)').replace(/第(\d+)味药名/g,'Herb #$1 name').replace(/(.+?)(炮制规格|单剂量|单位|煎服法)$/g,(_,h,f)=>h+' '+({炮制规格:'preparation',单剂量:'dose',单位:'unit',煎服法:'method'}[f])).replace(pattern,k=>dictionary[k]).replace(/[，、]/g,', ')).join('')
  }
  const originals=new WeakMap()
   const atlasDialog=document.getElementById('atlas')
@@ -242,7 +264,7 @@ function orbitLanguage(root,host){
  })
  function render(n){
    if(n.nodeType===3){
-     if(!n.parentElement||n.parentElement.closest('style,.seal,.quote,.record span,.sourceLink,#orb-language'))return
+     if(!n.parentElement||n.parentElement.closest('style,.seal,.record span,.sourceLink,#orb-language')||(n.parentElement.closest('.quote')&&!n.parentElement.closest('#orb-detail17')))return
      if(!originals.has(n))originals.set(n,n.data)
      const s=originals.get(n),value=english?translate(s):s
      if(n.data!==value)n.data=value
