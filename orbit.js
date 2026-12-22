@@ -1294,12 +1294,12 @@ function partition20(raw,labels=[]){
  mapped20=raw
 }
 function replace20(note,rx,example){
- if(playback||intake012||taskTimer16!==null)return
+ if(intake012||taskTimer16!==null)return
  if(!note.trim()||rx.length>450){text('msg15','请检查病历内容');return}
  field('input').value=note;field('input').oninput()
  rxMeta27.rows=parseRxLine27(rx)
  renderRxTable27();syncRxFromTable27(false)
- field('ok').checked=example
+ field('ok').checked=playback?true:example
  mapped20=null;copy15();render15(0)
  if(example)$('paste20').value=''
  else text('msg15','已自动分流至 01–04 四区，请核对药名与剂量并确认合成资料')
@@ -1354,9 +1354,10 @@ $('task16').onclick=()=>{
 $('task16').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();$('task16').click()}}
 function copy15(){
  if(mapped20!==field('input').value)partition20(field('input').value)
- $('import20').hidden=!!playback||!!intake012
- for(const id of parts20)$(id).readOnly=!!playback||!!intake012
- $('ok15').checked=field('ok').checked
+ $('import20').hidden=!!intake012
+ for(const id of parts20)$(id).readOnly=!!intake012
+ $('ok15').checked=playback?true:field('ok').checked
+ if(playback)field('ok').checked=true
  $('full15').parentElement.open=!!intake012
 }
 function quote22(parent,r,ids){
@@ -1821,39 +1822,128 @@ function render15(n,refresh=false){
  }
  scroll.scrollTop=pos
 }
-$('back15').onclick=()=>render15(0)
-$('next15').onclick=async()=>{
- if(step15===1)return report()
- if(!field('input').value.trim()||!$('ok15').checked){text('msg15','请填写病历并确认仅使用合成资料');return}
- clear23()
- const useAI=$('ai16').checked
- const timer=metrics22={start:performance.now(),live:useAI,firstMs:null,totalMs:null}
- clearReel();recording=true;reelStart=performance.now()
+let liveSeq27=0
+async function runLiveHarness27(useAI,timer){
+ const seq=++liveSeq27
+ let skipped=false
+ step15=1
+ $('form15').hidden=true
+ $('back15').hidden=false
+ $('next15').disabled=true
+ text('next15','核查执行中…')
+ root.querySelectorAll('.steps15 span').forEach((s,i)=>i===1?s.setAttribute('aria-current','step'):s.removeAttribute('aria-current'))
+
+ const out=$('output15');out.replaceChildren()
+ const wrap=put(out,'div','','harnessWrap27')
+ const card=put(wrap,'div','','harnessCard27')
+ const capRow=put(wrap,'div','')
+ capRow.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:2px 4px;flex-wrap:wrap'
+ const capText=put(capRow,'span','正在初始化处方前安全核查流水线…')
+ capText.style.cssText='color:#8e8e93;font-size:13px'
+ const rightBox=put(capRow,'span','')
+ rightBox.style.cssText='display:inline-flex;align-items:center;gap:12px'
+ const clock=put(rightBox,'time','0.0s')
+ clock.style.cssText='color:#71717a;font:12px Consolas,monospace'
+ const skipBtn=put(rightBox,'button','跳过动效 ›')
+ skipBtn.type='button';skipBtn.style.cssText='background:none;border:0;color:#a1a1aa;font-size:12px;text-decoration:underline'
+ skipBtn.onclick=()=>{skipped=true}
+
+ const checkSvg='<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2 7.1 10 10.8 6.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+ const pendingSvg='<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.5"><circle cx="8" cy="8" r="6"/></svg>'
+ const stageDefs=[
+   '解析四分区病历与结构化拟方明细',
+   '核查西药 × 院外草药交互与代谢通路（CYP3A4 / P-gp）',
+   '穿透中成药成分、十八反与肝毒叠加风险',
+   '核对检验缺口、急症红旗与 L1/L2/L3 风险分层',
+   useAI?'调用 AI 提取复核并检索服务器循证库原文':'关联药典 / FDA / 监管原文并构建 2D 循证图谱'
+ ]
+ const rowEls=stageDefs.map(title=>{
+   const row=put(card,'div','','hStep27 pending')
+   const ic=put(row,'span','','hIcon27');ic.innerHTML=pendingSvg
+   const label=put(row,'span',title)
+   return {row,ic,label}
+ })
+ const paintStage=(idx,statusText)=>{
+   rowEls.forEach(({row,ic},i)=>{
+     const st=i<idx?'done':i===idx?'active':'pending'
+     row.className='hStep27 '+st
+     ic.innerHTML=st==='done'?checkSvg:st==='active'?'<span class="hDots27"><i></i><i></i><i></i><i></i></span>':pendingSvg
+   })
+   capText.textContent=statusText
+   text('msg15',statusText)
+ }
+ const tickTimer=setInterval(()=>{
+   if(seq!==liveSeq27)return clearInterval(tickTimer)
+   clock.textContent=((performance.now()-timer.start)/1000).toFixed(1)+'s'
+ },100)
+ const pace=ms=>skipped||reduce?Promise.resolve():new Promise(r=>setTimeout(r,ms))
+
  try{
+   paintStage(0,'正在扫描 01–04 四区病历原文与结构化拟方表…')
    if(!ready){
-     rows17=[];cycle17=0;text('detail17','正在读取就诊记录和结构化拟方');task16('正在解析病历并核对规则')
+     rows17=[];cycle17=0
      await parse(false)
    }
-   if(!ready){text('msg15',field('state').textContent);return}
-   requestAnimationFrame(()=>requestAnimationFrame(()=>{
-     if(timer!==metrics22||step15!==1)return
-     timer.firstMs=Math.round(performance.now()-timer.start)
-     timer.high=!!root.querySelector('.lead20:not(.soft)')
-     showTiming22()
-   }))
-   if(useAI)await ai16(true)
-   else {failures=[];collect17();render15(1);await finish23()}
+   if(seq!==liveSeq27)return
+   if(!ready){text('msg15',field('state').textContent);render15(0);return}
+   const herbCount=rxMeta27.rows?.length||draft().length
+   paintStage(0,'已提取 '+facts.length+' 项临床事实 · 解析 '+herbCount+' 味拟方明细')
+   await pace(320)
+   if(seq!==liveSeq27)return
+
+   const cards=lastResult?.cards||[]
+   const ddi=cards.filter(c=>c.id==='HDI-001'||c.id==='HDI-020'||c.id.startsWith('RX-HDI'))
+   paintStage(1,ddi.length?'命中 '+ddi.length+' 项西药×草药代谢交互：'+ddi.map(c=>c.title.split(' · ')[0]).join('、'):'正在核对 CYP3A4 / P-gp 伴随西药与院外草药交互…')
+   await pace(340)
+   if(seq!==liveSeq27)return
+
+   const herbRisks=cards.filter(c=>['RX-HYZ','CN25-HSW','CN25-GC','CN25-WT','CN25-LL','CN25-TOX','CN26-DUP'].includes(c.id))
+   paintStage(2,herbRisks.length?'检出 '+herbRisks.length+' 项中药/复方核对项：'+herbRisks.map(c=>c.title.split(' · ')[0]).join('、'):'已核查中成药成分穿透、十八反配伍与肝毒风险')
+   await pace(340)
+   if(seq!==liveSeq27)return
+
+   const redFlags=cards.filter(c=>['EM-001','OBS-BLEED','OBS-SKIN','OBS-NECK','L1','RX-BLEED'].includes(c.id))
+   paintStage(3,redFlags.length?'核对检验缺口与临床分层：命中 '+redFlags.length+' 项提示（含急症/出血/缺口分级）':'已完成急症红旗与检验基线清点')
+   await pace(300)
+   if(seq!==liveSeq27)return
+
+   paintStage(4,useAI?'正在调用 AI 复核病历原文并检索医学循证库…':'正在挂载 FDA / 药典 / 监管出处并生成 2D 循证证据图谱…')
+   if(useAI){
+     collect17()
+     const summary=(await live())||'核查未完成 · 请人工复核'
+     log17(summary)
+     text('msg15',summary)
+   }else{
+     failures=[];collect17()
+     await Promise.all([finish23(),pace(320)])
+   }
+   if(seq!==liveSeq27)return
+   timer.firstMs=Math.round(performance.now()-timer.start)
+   timer.totalMs=timer.firstMs
+   render15(1)
  }finally{
-   task16('');recording=false
-   if(ready&&metrics22===timer){timer.totalMs=Math.round(performance.now()-timer.start);showTiming22()}
+   clearInterval(tickTimer)
+   recording=false
  }
+}
+$('back15').onclick=()=>{liveSeq27++;render15(0)}
+$('next15').onclick=async()=>{
+ if(step15===1)return report()
+ if(!field('input').value.trim()||(!playback&&!$('ok15').checked)){text('msg15','请填写病历并确认仅使用合成资料');return}
+ if(playback)field('ok').checked=true
+ clear23()
+ const useAI=!playback&&$('ai16').checked
+ const timer=metrics22={start:performance.now(),live:useAI,firstMs:null,totalMs:null}
+ clearReel();recording=true;reelStart=performance.now()
+ await runLiveHarness27(useAI,timer)
 }
 for(const id of parts20)$(id).oninput=()=>{
  select22(-1)
  mapped20=parts20.map(k=>$(k).value).filter(Boolean).join('\n')
  field('input').value=mapped20;field('input').oninput()
  syncRxFromTable27(false)
- $('ok15').checked=false
+ if(playback){field('ok').checked=true;$('ok15').checked=true}
+ else $('ok15').checked=false
 }
 function options26(){
  // Hospital stock patent medicines are handled cleanly inside the structured Rx table;
