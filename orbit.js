@@ -1907,20 +1907,33 @@ async function runLiveHarness27(useAI,timer){
    await pace(300)
    if(seq!==liveSeq27)return
 
-   paintStage(4,useAI?'正在调用 AI 复核病历原文并检索医学循证库…':'正在挂载 FDA / 药典 / 监管出处并生成 2D 循证证据图谱…')
    if(useAI){
      collect17()
-     const summary=(await live())||'核查未完成 · 请人工复核'
-     log17(summary)
-     text('msg15',summary)
+     // Dual-speed review (v0.22+): render fast rule cards immediately while Step 5 runs real-time 27B AI & /api/rag!
+     timer.firstMs=Math.round(performance.now()-timer.start)
+     render15(1)
+     task16('正在实时调用 AI 复核病历并检索服务器循证库')
+     try{
+       const summary=(await live())||'核查未完成 · 请人工复核'
+       log17(summary)
+       text('msg15',summary)
+     }catch{
+       text('msg15','AI 核查未完成，保留程序规则结果')
+     }finally{
+       task16('')
+     }
+     if(seq!==liveSeq27)return
+     timer.totalMs=Math.round(performance.now()-timer.start)
+     render15(1,true)
    }else{
+     paintStage(4,'正在挂载 FDA / 药典 / 监管出处并生成 2D 循证证据图谱…')
      failures=[];collect17()
      await Promise.all([finish23(),pace(320)])
+     if(seq!==liveSeq27)return
+     timer.firstMs=Math.round(performance.now()-timer.start)
+     timer.totalMs=timer.firstMs
+     render15(1)
    }
-   if(seq!==liveSeq27)return
-   timer.firstMs=Math.round(performance.now()-timer.start)
-   timer.totalMs=timer.firstMs
-   render15(1)
  }finally{
    clearInterval(tickTimer)
    recording=false
