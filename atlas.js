@@ -5,7 +5,7 @@ function createAtlasRenderer(onSelect){
  let dx=0,dy=0
  let gl,program,buffer,w,h,dpr,zoom=home,angle=-.16,tilt=.15,drag,selection,hover,activeOnly=false
  let points=[],links=[],frame=0,playing=false
- const palette=['#95b7ff','#70e5d5','#c594ff','#87beff','#8dd6fc','#b2aaff','#f3a7d8','#93e3ce','#95aff9','#fab988']
+ const palette=['#d4d4d8','#6ee7b7','#fcd34d','#a1a1aa','#e4e4e7','#fdba74','#fca5a5','#c4b5fd','#9ca3af','#fde68a']
  function init(){
    try{
      gl=surface.getContext('webgl',{alpha:true,antialias:true})
@@ -72,9 +72,9 @@ function createAtlasRenderer(onSelect){
          n.y=cy+r*Math.sin(j*2.4)
        }
        n.z=.19*Math.sin(theta*2)+.16*Math.cos(j*1.7)
-       n.color=({评估:'#adc5ff',查证:'#81e8d9',病例:'#ffca87',文献:'#efa7cb'})[group]||palette[(i+2)%palette.length]
-       if(n.type==='机制')n.color='#cca5ff'
-       if(n.group==='执行')n.color='#ffafca'
+       n.color=({评估:'#f4f4f5',查证:'#6ee7b7',病例:'#fb923c',文献:'#d4d4d8'})[group]||palette[(i+2)%palette.length]
+       if(n.type==='机制')n.color='#fcd34d'
+       if(n.group==='执行')n.color='#f87171'
        n.hub=!j
      })
    })
@@ -118,7 +118,7 @@ function createAtlasRenderer(onSelect){
    for(const e of links){
      const hot=focus===e.a||focus===e.b
      if(hot){near.add(e.a);near.add(e.b)}
-     const color=hot?'#8effed':e.active?'#ffc482':e.s.color
+     const color=hot?'#fafafa':e.active?'#fbbf24':e.s.color
      const a=hot?.94:focus?.035:e.active?(distant?.4:.68):(distant?.105:.17)
      if(gl){
        vertex(lines,e.s,1,color,a);vertex(lines,e.t,1,color,a)
@@ -149,7 +149,7 @@ function createAtlasRenderer(onSelect){
      const width=ctx.measureText(title).width+12,x=p.u+8+width>w?p.u-9-width:p.u+8,y=p.v
      if(x<0||x+width>w||y<41||y>h-53||used.some(r=>Math.abs(r.y-y)<22&&x<r.x+r.width&&x+width>r.x))continue
      used.push({x,y,width})
-     ctx.fillStyle='#0b1322d9';ctx.fillRect(x,y-10,width,20)
+     ctx.fillStyle='rgba(9,9,12,0.88)';ctx.fillRect(x,y-10,width,20)
      ctx.fillStyle=p.id===focus?'white':p.color;ctx.fillText(title,x+5,y+4)
    }
  }

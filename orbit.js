@@ -141,7 +141,7 @@ new IntersectionObserver(([e])=>visible=e.isIntersecting).observe(host)
 const icons=['M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z','M5 5V19M10 6H21M10 12H17M10 18H19','M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15','M5 4h14v16H5zM8 8h8M8 12h8M8 16h5','M3 12a9 9 0 1 0 2-6M3 2v6h6']
 icons.forEach((path,i)=>{let b=document.createElement('button');b.title=['证据网络','就诊时间轴','医学资料','核查摘要','完整工作台'][i];b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="'+path+'"/></svg>';b.onclick=()=>[()=>layout(0),()=>layout(1),reference,report,()=>jump('workspace')][i]();root.querySelector('nav').append(b)})
 let selected=1,mode=0,paused=reduce,answer=false,timer
-const pins=[],rows=[],colors=['#a4baff','#6ae8d5','#c1aaff','#f5bb76']
+const pins=[],rows=[],colors=['#e4e4e7','#a1a1aa','#fcd34d','#f87171']
 for(let i=0;i<4;i++)pins.push(put($('layer'),'button','','pin'))
 function link(){
  const box=$('stage'),w=box.clientWidth,h=box.clientHeight,small=w<570
@@ -166,9 +166,9 @@ function layout(m){
 const canvas=$('art'),gl=canvas.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true})
 let phase=0,tilt=.14,yaw=-.1,tx=.14,ty=-.1,drag=null,last=0,dt=0,program,stageId='idle',spin=.3,shape=.1,spread=0
 const styles={
- idle:[.3,.1,0,[.29,.61,1]],scan:[.95,.28,.22,[.22,.78,1]],extract:[1.1,.77,.31,[.52,.31,1]],
- verify:[.48,.02,-.17,[.11,.89,.84]],plan:[.94,.68,.19,[.7,.36,1]],review:[.55,.53,.1,[1,.54,.16]],
- ask:[.58,.58,.04,[1,.58,.17]],retrieve:[1.24,.28,.58,[.12,.66,1]],done:[.24,.06,-.07,[.12,.89,.69]],error:[.06,.15,.11,[1,.25,.22]]}
+ idle:[.3,.1,0,[.78,.78,.82]],scan:[.95,.28,.22,[.88,.88,.92]],extract:[1.1,.77,.31,[.72,.72,.78]],
+ verify:[.48,.02,-.17,[.85,.85,.88]],plan:[.94,.68,.19,[.95,.76,.32]],review:[.55,.53,.1,[.96,.68,.24]],
+ ask:[.58,.58,.04,[.96,.68,.24]],retrieve:[1.24,.28,.58,[.86,.86,.9]],done:[.24,.06,-.07,[.42,.88,.68]],error:[.06,.15,.11,[.95,.34,.34]]}
 let rgb=styles.idle[3].slice()
 function init(){
  if(!gl){$('engine').textContent='WebGL2 不可用 · 事件列表仍可用';return}
@@ -200,8 +200,8 @@ function init(){
  float hot=pow(.5+.5*cos(a*3.-t*2.+b*.13),12.);
  float z=clamp(.53+p.z*.7,.17,1.);
  float strand=step(.93,fract(id/7.13));
- vec3 ink=mix(tint,vec3(.26,.96,1.),(.5+.5*sin(a+t*.45))*.71);
- ink=mix(ink,vec3(.87,.96,1.),hot*.61+strand*.2);
+ vec3 ink=mix(tint,vec3(.92,.92,.95),(.5+.5*sin(a+t*.45))*.55);
+ ink=mix(ink,vec3(.99,.99,1.),hot*.61+strand*.2);
  color=vec4(ink,(.48+hot*.4+strand*.2)*(.52+.48*z));
  gl_PointSize=dpr*depth*(1.54+z*.75+hot*.9+strand*.55);
  if(edge>.5){float spark=pow(.5+.5*cos(a*2.+b*8.-t*1.25),210.);gl_PointSize=dpr*(1.72+spark*3.);color=vec4(tint,.45+spark*.76);}
@@ -255,7 +255,7 @@ function assessmentView(){
      if(innerWidth<=760)return
      const box=flow.getBoundingClientRect()
      for(const hub of mid.querySelectorAll('[data-route]')){
-       const hue=['#6fdecf','#ab9fff','#ffbf87'][Array.from(mid.children).indexOf(hub)%3]
+       const hue=['#e4e4e7','#fcd34d','#fca5a5'][Array.from(mid.children).indexOf(hub)%3]
        for(const node of cards){
          if(node.parentNode===mid||!matches(hub,node))continue
          const [a,b]=(node.parentNode===left?[node,hub]:[hub,node]).map(n=>n.getBoundingClientRect())
@@ -596,9 +596,9 @@ function sync(result,round){
  }
  for(const c of result.cards.filter(c=>c.urgent||c.id==='HDI-001'||c.id==='RX-HDI-001').sort((a,b)=>Number(!!b.urgent)-Number(!!a.urgent)).slice(0,3)){
    const names=[...new Set([...c.refs.map(x=>facts.find(f=>f.id===x)?.name),...(c.rx||[])].filter(Boolean))]
-   chip(c.urgent?'A2':'A3',c.title+'　'+names.join(' × '),c.urgent?'#ff9a88':'#ffd589')
+   chip(c.urgent?'A2':'A3',c.title+'　'+names.join(' × '),c.urgent?'#fca5a5':'#fcd34d')
  }
- if(result.pending.length)chip('A5','待补问 '+result.pending.length+' 项 · '+result.pending[0].text,'#9acdef')
+ if(result.pending.length)chip('A5','待补问 '+result.pending.length+' 项 · '+result.pending[0].text,'#d4d4d8')
  text('gaps',visit012.summary(round.profile,result))
  text('audit13',round.computed?.length?'计算与规则 · '+round.computed.length+' ↗':'计算与规则 ↗')
  text('atlas','规则网络'+(round.lookup.length?' · '+round.lookup.length+' 条查证':'')+' ↗')

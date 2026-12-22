@@ -158,8 +158,8 @@ html,body{height:100%;margin:0!important;padding:0!important;overflow:hidden!imp
 <dialog id="report"><div class="bar"><button onclick="this.closest('dialog').close()">返回</button><button type="button" id="copyHis27" onclick="(async()=>{try{await navigator.clipboard.writeText(formatPlainRx27())}catch{}this.textContent='✓ 已复制纯文本处方';setTimeout(()=>this.textContent='复制纯文本处方（回贴 HIS）',2000)})()">复制纯文本处方（回贴 HIS）</button><label><input type="checkbox" id="append20">附第 2 页 · 规则覆盖与程序溯源清单</label><button id="print" class="primary">打印 / 保存 PDF</button></div><div id="content"></div></dialog>
 <div id="paper" hidden><div id="sheet"></div></div>
 <dialog id="library"><div class="bar"><h2>医学知识库 · 演示草案</h2><button onclick="this.closest('dialog').close()">关闭</button></div><details class="rag010" ontoggle="inventory010(this)"><summary>原始资料 · 制剂与版本</summary><div id="sourceList010"></div></details><input id="search"  placeholder="查标准名、别名、编号或来源"><select id="type"></select><div id="catalog"></div></dialog>
-<dialog id="fast13" style="width:min(700px,94vw);background:#102331;color:#d9ecec;border:1px solid #37606b;border-radius:18px;padding:24px">
-<form id="fastForm13"><h2 style="color:#86e9db">快速核查 · 仅限合成病例</h2>
+<dialog id="fast13" style="width:min(700px,94vw);border-radius:18px;padding:24px">
+<form id="fastForm13"><h2>快速核查 · 仅限合成病例</h2>
 <p>每行一条记录，可在行首写日期。缺少日期时保留未知。计算检验趋势请改用 PDAC 复诊录入。</p>
 <textarea id="note13" required maxlength="1800" aria-label="粘贴合成病历" style="height:190px;width:100%"></textarea>
 <label>今日拟方（选填）<input id="rx13" placeholder="药名用顿号分隔"></label>
@@ -180,7 +180,7 @@ html,body{height:100%;margin:0!important;padding:0!important;overflow:hidden!imp
 <input id="atSearch" placeholder="搜索药名、机制或规则 ID" aria-label="搜索规则网络"><button id="atFit">复位</button><button id="atReplay">轨迹回放</button><button id="atRun">实时核查</button></div>
 <div class="atGrid"><div id="atStage"><canvas id="atGL"></canvas><canvas id="atLabels" aria-label="拖动旋转，滚轮缩放，点击节点"></canvas>
 <div id="atZoom"><button id="atOut" aria-label="拉远">−</button><button id="atScale" title="恢复默认距离" aria-label="恢复默认距离">76%</button><button id="atIn" aria-label="拉近">＋</button></div>
-<div id="atLegend">● 评估　 <span>● 标签查证</span>　 <i>● 机制</i>　 <span style="color:#ffca87">● 本次证据</span>　<span style="color:#ffafca">● 执行</span></div>
+<div id="atLegend">● 评估　 <span>● 标签查证</span>　 <i>● 机制</i>　 <span style="color:#fb923c">● 本次证据</span>　<span style="color:#f87171">● 执行</span></div>
 <div id="atStatus" role="status"></div></div>
 <div id="atPanel"><div id="atInfo"></div><div id="atRelated"></div></div></div>
 <div class="atFoot"><span id="atCaution">只查合成病例 · 机制不推导禁忌 · 未收录不等于安全</span><select id="atOmit" aria-label="模拟移除证据"></select><button id="atCompare">模拟移除</button></div>
