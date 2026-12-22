@@ -252,7 +252,7 @@ function assessmentView(){
    const matches=(a,b)=>b.dataset.route==='*'||b.dataset.route===a.dataset.route
    function draw(){
      svg.replaceChildren()
-     if(innerWidth<=760)return
+     if(innerWidth<=1150)return
      const box=flow.getBoundingClientRect()
      for(const hub of mid.querySelectorAll('[data-route]')){
        const hue=['#e4e4e7','#fcd34d','#fca5a5'][Array.from(mid.children).indexOf(hub)%3]
