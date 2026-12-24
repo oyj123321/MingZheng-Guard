@@ -3,7 +3,7 @@ from pilot import SAMPLES, TASKS, FACT, LABEL, program, decide, digest
 from live import infer
 
 def register(app):
-    app.config['MAX_CONTENT_LENGTH'] = 24576
+    app.config['MAX_CONTENT_LENGTH'] = 3200000
     from intake import register_intake
     register_intake(app)
 

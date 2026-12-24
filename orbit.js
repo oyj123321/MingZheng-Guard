@@ -130,6 +130,12 @@ function orbitLanguage(root,host){
   '（成分：':' (ingredients: ','单剂量':'Dose','单位':'Unit','煎服法':'Method','删除此味药':'Remove this herb','未找到匹配包装编号':'No matching package number found','院外中成药更新':'Outside patent medicine updated','新增院外中成药 ':'Added outside patent medicine ','拟方更新':'Formula updated',
   '常规':'Usual','未选（未标生/制）':'Not chosen (raw / processed unmarked)','生品':'Raw','制品/炙品':'Processed / honey-fried','麸炒':'Bran-fried','盐炙':'Salt-fried','蜜炙':'Honey-fried','姜制':'Ginger-processed','法制':'Method-processed','本院常备':'Hospital stock','常规同煎':'Decoct together','先煎':'Decoct first','久煎':'Decoct long','后下':'Add later','包煎':'Wrap-decoct','冲服（日2次）':'Infuse (twice daily)','冲服/吞服':'Infuse / swallow','冲服':'Infuse','另炖':'Stew separately','毫克':'mg','（散剂冲服）':' (powder, infuse)',
   '每日 1 剂，分 2 次服':'1 dose daily, 2 divided servings','水煎服':'Decoct in water','核心门诊演示病例':'Core clinic demo cases','开发测试集（折叠收纳）':'Development test set (collapsed)','基础方':'Base formula','请检查病历内容':'Check the notes','已自动分流至 01–04 四区，请核对药名与剂量并确认合成资料':'Sorted into sections 01–04. Check herb names and doses and confirm synthetic data.','正在按原文整理四区':'Sorting the four sections from the original text','AI 分区未完成，请核对原文与四格':'AI sorting incomplete. Check the original text and the four boxes.','病历不能为空':'Notes cannot be empty','AI 已分区 · 请核对原句与拟方表':'AI sorted · check original lines and the formula table','本次执行轨迹':'This run\u2019s trail',
+ '识别图片文字':'Read image text','选择合成病历图片':'Choose a synthetic note image','仅限合成图片，逐行转录后请对照原图核对。':'Synthetic images only. Check the transcription against the original.',
+ '正在逐行转录，请稍候…':'Transcribing lines, please wait…','请选择 5 MB 以内的合成病历图片':'Choose a synthetic note image under 5 MB',
+ '图片识别未完成，请人工录入或核对原文':'Image reading failed. Enter manually or check the original text.',
+ '未修改字词。请对照原图核对后点「自动分流填入四格」。':'No words changed. Check against the original, then click “Auto-sort into four boxes”.',
+ '低置信度':'Low confidence','行，需重点核对：':' lines need close review:','图片已转录 · 请核对原文再分流':'Image transcribed · check the original before sorting',
+ '共识别':'Recognized','行，超过单次上限 20 行，已保留前 20 行；请精简图片或手工补录其余内容。':'lines, over the 20-line limit; kept the first 20. Simplify the image or enter the rest manually.',
   /* herbs and drugs in cards */
   '何首乌':'He shou wu (Polygonum multiflorum)','生何首乌':'Raw He shou wu','制何首乌':'Processed He shou wu','首乌藤':'Shou wu teng (stem)','黄药子':'Huang yao zi (Dioscorea bulbifera)','甘草':'Licorice','炙甘草':'Honey-fried licorice','海藻':'Sargassum','党参':'Dang shen (Codonopsis)','川芎':'Chuan xiong','白芍':'Bai shao','川乌':'Chuan wu (aconite)','草乌':'Cao wu (aconite)','附子':'Fuzi (aconite)','半夏':'Ban xia (Pinellia)','生半夏':'Raw Ban xia','藜芦':'Li lu (Veratrum)','圣约翰草':'St. John\u2019s wort','三七':'San qi','土三七':'Tu san qi','人参':'Ginseng','丹参':'Dan shen','华法林':'Warfarin','阿哌沙班':'Apixaban','达比加群':'Dabigatran','依诺肝素':'Enoxaparin','氯吡格雷':'Clopidogrel','阿司匹林':'Aspirin','利伐沙班':'Rivaroxaban','伊立替康':'Irinotecan','胃炎':'Gastritis',
   /* risk cards from agent.js */
@@ -1133,7 +1139,7 @@ function task16(label){
  const running=!!label
  $('task16').hidden=!running
  const gateLocked=!running&&step15===1&&redGateAlerts(alerts).length>0&&!(gate27.confirmed&&gate27.reason.trim().length>=2)
- for(const id of ['next15','back15','caseSelect27','hx20','med20','paste20','aiSort20','sort20','note15','rx15','ok15','ai16','full15','example15','rxAdd27','rxSplit27','rxPaste27']){
+ for(const id of ['next15','back15','caseSelect27','hx20','med20','paste20','aiSort20','sort20','ocrFile','ocrBtn','note15','rx15','ok15','ai16','full15','example15','rxAdd27','rxSplit27','rxPaste27']){
    if($(id))$(id).disabled=id==='next15'?(running||gateLocked):running
  }
  if(!running){clearInterval(taskTimer16);taskTimer16=null;return}
@@ -1505,6 +1511,37 @@ $('aiSort20').onclick=async()=>{
  }catch{task16('');text('msg15','AI 分区未完成，请核对原文与四格')}
 }
 $('sort20').onclick=()=>sort20([])
+$('ocrBtn').onclick=async()=>{
+ const file=$('ocrFile').files[0],out=$('ocrOut')
+ out.hidden=false;out.replaceChildren()
+ if(!file||file.size>5000000){put(out,'p','请选择 5 MB 以内的合成病历图片','ocrWarn28');return}
+ if(playback||intake012||taskTimer16!==null)return
+ $('ocrBtn').disabled=true
+ put(out,'p','正在逐行转录，请稍候…')
+ try{
+   const image=await createImageBitmap(file)
+   const k=Math.min(1,1600/Math.max(image.width,image.height))
+   const canvas=document.createElement('canvas')
+   canvas.width=Math.round(image.width*k);canvas.height=Math.round(image.height*k)
+   canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);image.close()
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.85))
+   const res=await fetch('/api/ocr',{method:'POST',headers:{'X-Guard':'assist','X-Synthetic':'yes','Content-Type':'image/jpeg'},body:blob,signal:AbortSignal.timeout(65000)})
+   out.replaceChildren()
+   if(!res.ok){put(out,'p','图片识别未完成，请人工录入或核对原文','ocrWarn28');return}
+   const d=await res.json()
+   if(d.warning){put(out,'p',d.warning,'ocrWarn28');return}
+   $('paste20').value=d.text||''
+   const p=put(out,'p','已逐行转录 '+(d.lines||[]).length+' 行，未修改字词。请对照原图核对后点「自动分流填入四格」。')
+   if(d.low_count>0){
+     const low=(d.lines||[]).filter(r=>r.low).map(r=>r.text).join('；')
+     put(out,'p','低置信度 '+d.low_count+' 行，需重点核对：'+low,'ocrLow28')
+   }
+   if(d.truncated)put(out,'p','共识别 '+d.total_lines+' 行，超过单次上限 20 行，已保留前 20 行；请精简图片或手工补录其余内容。','ocrWarn28')
+   text('msg15','图片已转录 · 请核对原文再分流')
+ }catch{out.replaceChildren();put(out,'p','图片识别未完成，请人工录入或核对原文','ocrWarn28')}
+ finally{$('ocrBtn').disabled=false}
+}
+$('ocrFile').onchange=()=>{$('ocrOut').hidden=true;$('ocrOut').replaceChildren()}
 function sort20(labels){
  const notes=[],rx=[],slots=[]
  let i=0

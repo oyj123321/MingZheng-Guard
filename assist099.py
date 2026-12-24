@@ -11,6 +11,7 @@ from retrieval099 import retrieve, QUERIES
 
 api = Blueprint('assist', __name__)
 vision_lock = Lock()
+ocr_lock = Lock()
 
 
 @api.before_request
@@ -74,6 +75,30 @@ def tongue():
         abort(503)
     finally:
         vision_lock.release()
+
+
+# Faithful line-by-line OCR of a synthetic image. Never supplies rule text or
+# rewrites records; the UI always shows the transcription for manual confirmation.
+# Optional VLM fallback (GUARD_OCR_VLM=1) is gated separately, off by default.
+@api.post('/api/ocr')
+def ocr():
+    if not os.getenv('GUARD_OCR_PY') or not ocr_lock.acquire(False):
+        abort(503)
+    try:
+        blob = request.get_data()
+        if (request.mimetype != 'image/jpeg' or request.headers.get('X-Synthetic') != 'yes'
+                or not blob or len(blob) > 3_000_000):
+            abort(400)
+        proc = subprocess.run([os.environ['GUARD_OCR_PY'], str(Path(__file__).with_name('ocr099.py'))],
+                              input=blob, capture_output=True, timeout=60,
+                              env=dict(os.environ, CUDA_VISIBLE_DEVICES=''))
+        if proc.returncode:
+            abort(503)
+        return jsonify(json.loads(proc.stdout.decode('utf-8')))
+    except (subprocess.TimeoutExpired, ValueError, UnicodeDecodeError):
+        abort(503)
+    finally:
+        ocr_lock.release()
 
 
 def analyze():

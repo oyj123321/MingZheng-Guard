@@ -618,6 +618,13 @@ dialog::backdrop{background:#020914bd;backdrop-filter:blur(8px)}
 .extBox27 summary{cursor:pointer;color:#8ee4d5;font-weight:600}
 .extRow27{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .extRow27 input,.extRow27 select{padding:6px 8px;border-radius:7px;border:1px solid #335568;background:#102233;color:#e8f5ff;font-size:13px}
+.ocrRow28{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 4px}
+.ocrRow28 input[type=file]{width:auto;flex:1 1 200px;padding:6px 8px;font-size:12.5px}
+.ocrRow28 button{flex:0 0 auto}
+.ocrRow28 small{color:#7f9aab;font-size:11.5px;flex:1 1 100%}
+#orb-ocrOut{margin:6px 0 2px;padding:8px 10px;border-radius:8px;border:1px solid #2b4659;background:#0b1c2b;color:#cfe3ef;font-size:12.5px;line-height:1.6}
+#orb-ocrOut .ocrLow28{color:#f0c987}
+#orb-ocrOut .ocrWarn28{color:#e9a07a}
 .extChip27{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;background:#153442;border:1px solid #427d8b;color:#ccf6ee;font-size:12px;margin:4px 6px 0 0}
 .extChip27 button{color:#fda4af;font-weight:700;padding:0 3px}
 .rxHead27{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
@@ -1060,6 +1067,8 @@ button.proofCard:hover,.sourceLink:hover{border-color:rgba(255,255,255,.26)!impo
 <p id="orb-hint22" hidden></p>
 <div id="orb-import20">
 <details><summary>粘贴整段病历 ／ 拍照 OCR 文本 → 自动分流填入四格</summary>
+<div class="ocrRow28"><input id="orb-ocrFile" type="file" accept="image/jpeg,image/png" aria-label="选择合成病历图片"><button id="orb-ocrBtn" type="button">识别图片文字</button><small>仅限合成图片，逐行转录后请对照原图核对。</small></div>
+<div id="orb-ocrOut" hidden></div>
 <textarea id="orb-paste20" placeholder="仅限合成资料。可粘贴整段病历，拟方另起一行以“今日拟方：”开头，系统将自动分流至 01–04 四区并拆行填表。"></textarea>
 <button id="orb-sort20" type="button">自动分流填入四格</button> <button id="orb-aiSort20" type="button">用 AI 智能分区</button> <small>按关键词自动分流，请核对混合语句及剂量规格。</small></details></div>
 <div id="orb-grid20">
