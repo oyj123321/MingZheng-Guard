@@ -122,20 +122,22 @@ with sync_playwright() as pw:
     assert '执业医师签核：李医师' in p.inner_text('#report #content')
     p.keyboard.press('Escape')
 
-    # 8. Candidate formula drafting: rule-based, avoids L1 herbs with reasons, clinician adopts
+    # 8. Post-interception negative guardrails: NO whole-formula auto-draft, NO one-click adopt
     p.click('#orb-back15')
     p.select_option('#orb-caseSelect27','case:0')
     expect(p.locator('#orb-candBtn27')).to_be_visible()
+    assert '避坑引导' in p.inner_text('#orb-candBtn27')
+    rows_before = p.locator('#orb-rxBody27 tr').count()
     p.click('#orb-candBtn27')
-    expect(p.locator('#orb-candOut27 .candCard27').first).to_be_visible()
-    assert '已规避：' in p.inner_text('#orb-candOut27')
-    assert '为什么出这个方' in p.inner_text('#orb-candOut27')
-    p.locator('#orb-candOut27 .candCard27').first.locator('button.candApply27').click()
-    assert p.locator('#orb-rxBody27 tr').count()==7
-    expect(p.locator('#orb-candTrace28')).to_be_visible()
-    assert '养血祛风止痒方' in p.inner_text('#orb-candTrace28') or '温中健脾和胃方' in p.inner_text('#orb-candTrace28')
+    expect(p.locator('#orb-candOut27 .guardWarn28').first).to_be_visible()
+    assert p.locator('#orb-candOut27 button.candApply27').count() == 0
+    guide_txt = p.inner_text('#orb-candOut27')
+    assert '白鲜皮' in guide_txt
+    assert '玄参' in guide_txt
+    assert '非代开方' in guide_txt
+    assert p.locator('#orb-rxBody27 tr').count() == rows_before
 
-    # 9. Source risk annotation + trace persistence through edit & print on Rp. sheet
+    # 9. Source risk annotation + auto-shown guardrail panel on L1 + Rp. sheet without candidate trace
     p.uncheck('#orb-ai16')
     p.click('#orb-next15')
     p.wait_for_selector('.annSec28',timeout=25000)
@@ -143,20 +145,16 @@ with sync_playwright() as pw:
     assert p.locator('.annSec28 mark.hl28').count() > 0
     p.locator('.annSec28 mark.hl28').first.click()
     expect(p.locator('.annSec28 .annDetail28 .annCard28').first).to_be_visible()
-    p.click('#orb-back15')
-    # Modify one dose -> trace is retained and records the edit delta
-    p.locator('#orb-rxBody27 input[aria-label$="单剂量"]').first.fill('15')
-    p.locator('#orb-rxBody27 input[aria-label$="单剂量"]').first.dispatch_event('change')
-    assert '医师后续调整' in p.text_content('#orb-candTrace28')
-    p.click('#orb-next15')
+    expect(p.locator('#orb-guardGuide28')).to_be_visible()
+    assert '白鲜皮' in p.inner_text('#orb-guardGuide28')
     p.wait_for_selector('#orb-signoff28',timeout=25000)
     if p.locator('#orb-gateConfirm27').count():
         p.check('#orb-gateConfirm27')
-        p.fill('#orb-gateReason27','已复核风险并确认医师调整剂量')
+        p.fill('#orb-gateReason27','已复核风险并确认医师独立开方')
     p.fill('#orb-signoff28 input[type=text]','王医师')
     p.check('#orb-signoff28 input[type=checkbox]')
     p.click('#orb-next15')
-    expect(p.locator('#report .rp-trace')).to_be_visible()
+    expect(p.locator('#report .rp-trace')).to_have_count(0)
     assert '王医师' in p.inner_text('#report')
     p.keyboard.press('Escape')
 

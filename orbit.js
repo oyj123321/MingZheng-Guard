@@ -117,7 +117,7 @@ function orbitLanguage(root,host){
   '第一关（线上先行预览）· 常规无红灯，零干扰放行':'Gate 1 (online preview) · no red light, pass without friction','当前处方未命中 L1 级高危红灯／超量禁忌，可直接复制纯文本处方回贴 HIS 系统，或列印白底 Rp. 核对附单交药房复核。':'No L1 red light or over-dose contraindication. Copy the plain-text prescription back to HIS, or print the white Rp. check sheet for pharmacy review.',
   '一键复制已修订纯文本处方（回贴 HIS）':'Copy revised plain-text prescription (paste into HIS)','✓ 已复制纯文本处方（可直接粘贴至 HIS）':'✓ Plain-text prescription copied (paste into HIS)','预览 / 列印白底 1 页 Rp. 核对附单 ↗':'Preview / print one-page white Rp. check sheet ↗',
   '第一关（线上先行预览门禁）· 命中 ':'Gate 1 (online preview) · ',' 项 L1 高危红灯，请二选一':' L1 high-risk red lights. Choose one.','本系统仅作 HIS 签名前先行安全预览，不取代医院正式处方与法定 CA 电子签章。':'This system is a pre-signature safety preview only. It does not replace the hospital prescription or legal CA e-signature.',
-  '选项 A：返回当场修方并重跑':'Option A: go back, fix the formula and rerun','选项 B：高危例外确认 —— 临床评估后确需保留上述高危项，已告知风险并安排必要检验（仅作安全核查留痕，列印附单将自动印出「执业医师手写双签栏」）':'Option B: confirm high-risk exception — after clinical assessment the above must stay; risks explained and tests arranged (safety-check record only; the printed sheet will include a handwritten dual-signature box)',
+  '选项 A：返回当场修方并重跑':'Option A: go back, fix the formula and rerun','选项 B：高危例外确认 —— 临床评估后确需保留上述高危项，已完成评估并安排必要检验（仅作医师核查留痕，列印附单将自动印出「执业医师手写双签栏」）':'Option B: confirm high-risk exception — after clinical assessment the above must stay; evaluation completed and tests arranged (clinician check record only; the printed sheet will include a handwritten dual-signature box)',
   '请填写简短临床理由（如：已嘱停用圣约翰草并加查肝功/胆红素，门诊双签把关）':'Enter a short clinical reason (e.g. told to stop St. John\u2019s wort, liver function / bilirubin added, dual-signed)','复制纯文本处方（回贴 HIS）':'Copy plain-text prescription (paste into HIS)','高危例外确认 · ':'High-risk exception confirmed · ','已留痕高危例外，可生成白底 Rp. 核对附单（附医师双签栏）':'High-risk exception recorded. Rp. check sheet (with dual-signature box) can be generated.','请先当场修方重跑，或勾选选项 B 并填写临床理由':'Fix the formula and rerun, or tick option B and enter a clinical reason.','✓ 已复制纯文本处方':'✓ Plain-text prescription copied',
   '核查执行中…':'Running check…','正在初始化处方前安全核查流水线…':'Initializing the pre-prescription safety pipeline…','跳过动效 ›':'Skip animation ›','调用 AI 提取复核并检索服务器循证库原文':'Run AI extraction review and search server evidence library','关联药典 / FDA / 监管原文并构建 2D 循证图谱':'Link pharmacopoeia / FDA / regulatory text and build the 2D evidence graph',
   '正在扫描 01–04 四区病历原文与结构化拟方表…':'Scanning sections 01–04 and the structured formula table…','已提取 ':'Extracted ',' 项临床事实 · 解析 ':' clinical facts · parsed ',' 味拟方明细':' herb rows','命中 ':'Found ',' 项西药×草药代谢交互：':' Western drug × herb metabolic interactions: ','正在核对 CYP3A4 / P-gp 伴随西药与院外草药交互…':'Checking CYP3A4 / P-gp interactions with Western drugs and outside herbs…',
@@ -176,9 +176,9 @@ function orbitLanguage(root,host){
   '合用':' co-use',
   '优先补查肝功能（ALT/AST）及总胆红素（TBIL），并结合瘙痒／颈部肿大评估胆道梗阻与淋巴结。':'Prioritize liver function (ALT/AST) and total bilirubin (TBIL), and assess pruritus / neck swelling for biliary obstruction and lymph nodes.',
   '本系统仅作处方前风险拦截，不自动推荐替代中药方剂；高危红灯须当场修方或双签留痕，未命中不代表安全。':'Pre-prescription risk screening only; no substitute formula is recommended. Fix L1 red lights or dual-sign; no match does not mean safe.',
-  '安全原则：本系统仅作处方前风险预览，候选方为规则辅助草稿、须医师逐味确认并签核，不自动开方、不取代 HIS 正式处方与法定 CA 电子签章；高危红灯须当场修方或双签留痕，未命中不代表安全。':'Safety principle: pre-prescription risk preview only. Candidate formulas are rule-based drafts requiring per-herb clinician confirmation and sign-off; the system never prescribes automatically or replaces the official HIS prescription / statutory CA e-signature. Fix L1 red lights or dual-sign; no match does not mean safe.',
-  '自动拟候选方':'Draft candidate formula','规则辅助草稿':'Rule-based draft','采纳已勾选药味填入 04 拟方表':'Adopt checked herbs into section 04','全选/全不选':'Select / deselect all','已规避：':'Excluded:','第二关 · 执业医师确认与签核':'Gate 2 · Clinician confirmation and sign-off','执业医师签名：':'Clinician signature:','签核日期：':'Sign-off date:','签核时自动生成':'Generated on sign-off','我已逐味核对 04 拟方的药名、炮制、剂量与煎服法，知悉上述风险提示，确认对本处方承担执业医师责任':'I have verified each herb, preparation, dose and decoction in section 04, acknowledged the risk alerts, and accept clinician responsibility for this prescription','✓ 医师签核完成 · 可复制处方回贴 HIS 或列印 Rp. 附单':'✓ Signed off · may copy back to HIS or print the Rp. sheet','待医师签名并勾选责任确认后方可输出处方':'Clinician signature and responsibility confirmation required before output','请先完成第二关医师签名与责任确认后方可输出处方':'Complete Gate 2 clinician signature and confirmation before output','请先完成第二关医师签名与责任确认再预览 Rp. 附单':'Complete Gate 2 clinician signature and confirmation before previewing the Rp. sheet','已签核 · 可复制处方回贴 HIS 或列印 Rp. 附单':'Signed off · may copy back to HIS or print the Rp. sheet','已留痕高危例外并签核，可生成白底 Rp. 核对附单（附医师双签栏）':'High-risk exception recorded and signed off · Rp. sheet with dual-signature box available','请完成第二关医师签名与责任确认':'Complete Gate 2 clinician signature and confirmation','当前暂无可生成的候选方，请核对 01–03 病历或直接录入拟方。':'No candidate formula available; check sections 01–03 or enter the formula manually.','自动拟候选方 · 规则辅助草稿':'Candidate formula · rule-based draft','按 01–03 病历与当前已命中的风险信号生成，逐味附依据、主动剔除禁忌药味。候选方不构成处方建议，须医师逐味勾选确认、修改或否决后采纳，并由执业医师签核。':'Generated from sections 01–03 and active risk signals, with a per-herb rationale and contraindicated herbs removed. This is not a prescription recommendation; the clinician must confirm, edit or reject each herb and sign off.',
-  '自动拟候选方 · 规则辅助草稿（可溯源）':'Candidate formula · traceable rule-based draft','按 01–03 病历与当前已命中的风险信号生成，逐味附依据、主动剔除禁忌药味，并给出可追溯的来源原文与规避理由。候选方不构成处方建议，须医师逐味确认并签核。':'Generated from sections 01–03 and active risk signals, with per-herb rationale, contraindicated herbs removed, and traceable source lines and exclusion reasons. Not a prescription recommendation; clinician confirmation and sign-off required.','为什么出这个方：命中病历原文，匹配规则模板「':'Why this formula: matched case text, template ','为什么出这个方：默认模板（未命中证型关键词）':'Why this formula: default template (no syndrome keyword matched)','（命中词：':' (matched: ','逐味依据：':'Per-herb rationale: ','逐味依据（采纳草稿快照）：':'Per-herb rationale (adopted draft snapshot): ',' 味 · 规避了什么、为什么：':' herbs · excluded herbs and why: ','医师后续调整（相对采纳草稿，共 ':'Post-adoption clinician edits (vs adopted draft, ',' 处）：':' changes): ','当前 04 拟方与采纳草稿一致（':'Current section 04 matches the adopted draft (',' 味，未再改动）。':' herbs, unmodified).','规避了什么、为什么：':'Excluded herbs and why: ','依据：':'Evidence: ','关联规则：':'Rule: ','候选方溯源 · ':'Candidate trace · ','候选方采纳 · ':'Candidate adopted · ','味 · 已规避 ':' herbs · excluded ','味（可溯源）':' herbs (traceable)','（可溯源）':' (traceable)','已采纳候选草稿 ':'Adopted candidate draft · ',' 味 · 溯源已留存，请核对并签核':' herbs · trace recorded. Verify and sign off','01 主诉症状':'01 Chief complaint','02 既往史与基线':'02 History & baseline','03 在用西药':'03 Current western drugs',
+  '安全原则：本系统仅作开单前安全副驾，不自动代开整方、不替代医院 HIS 正式处方与法定 CA 电子签章；高危红灯须当场修方或由医师填理由勾选例外留痕，未命中不代表安全。':'Safety principle: pre-prescription safety copilot only. The system never prescribes full formulas automatically or replaces the official HIS prescription / statutory CA e-signature. Fix L1 red lights or record a clinician exception with rationale; no match does not mean safe.',
+  '避坑引导（非代开方）':'Avoidance guide (no auto-Rx)','第二关 · 执业医师确认与签核':'Gate 2 · Clinician confirmation and sign-off','执业医师签名：':'Clinician signature:','签核日期：':'Sign-off date:','签核时自动生成':'Generated on sign-off','我已逐味核对 04 拟方的药名、炮制、剂量与煎服法，知悉上述风险提示，确认对本处方承担执业医师责任':'I have verified each herb, preparation, dose and decoction in section 04, acknowledged the risk alerts, and accept clinician responsibility for this prescription','✓ 医师签核完成 · 可复制处方回贴 HIS 或列印 Rp. 附单':'✓ Signed off · may copy back to HIS or print the Rp. sheet','待医师签名并勾选责任确认后方可输出处方':'Clinician signature and responsibility confirmation required before output','请先完成第二关医师签名与责任确认后方可输出处方':'Complete Gate 2 clinician signature and confirmation before output','请先完成第二关医师签名与责任确认再预览 Rp. 附单':'Complete Gate 2 clinician signature and confirmation before previewing the Rp. sheet','已签核 · 可复制处方回贴 HIS 或列印 Rp. 附单':'Signed off · may copy back to HIS or print the Rp. sheet','已留痕高危例外并签核，可生成白底 Rp. 核对附单（附医师双签栏）':'High-risk exception recorded and signed off · Rp. sheet with dual-signature box available','请完成第二关医师签名与责任确认':'Complete Gate 2 clinician signature and confirmation',
+  '避坑引导 · 负向排雷与参考方向（非代开方）':'Avoidance guide · negative guardrails & reference directions (no auto-Rx)','仅在拦截/风险核查后做同通路负向排雷与方向提示；不提供成方、不给剂量、不自动填入 04 拟方表，不替代医师自主辨证开方。':'Negative pathway guardrails and directional notes only; no full formula, no doses, no auto-fill into section 04, never replaces clinician syndrome differentiation.','01 主诉症状':'01 Chief complaint','02 既往史与基线':'02 History & baseline','03 在用西药':'03 Current western drugs',
   '原文风险标注 · 共 ':'Source risk annotation · ',' 处重点已标色（红=高危红灯 L1、橙=临床留意 L2、蓝=提示 L3），点击色块查看可能造成什么':' highlights (red = L1 high risk, orange = L2 caution, blue = L3 note). Click a highlight to see what it may cause','点击查看风险提示':'Click to view risk alerts','点击查看可能造成什么':'Click to see what this may cause','风险提示与来源依据':'Risk alerts and evidence','原文片段：':'Source excerpt: ','状态：':'State: ','这句话命中了 1 条规则提醒，可能造成以下影响：':'This text matched 1 rule alert. Possible impact: ','这句话涉及 ':'This text involves ',' 条规则提醒，可能造成的影响如下：':' rule alerts. Possible impacts: ','依据来源：':'Source: ','查看完整原文与出处 ↗':'Full source and citation ↗','查看证据链 ↗':'View evidence chain ↗','当前规则核查未在原文定位到可标注的重点片段。':'No highlightable source spans were located by current rules.','提示：带色块的重点片段可直接点击查看可能造成什么。':'Tip: click highlighted spans to see what they may cause.','高危红灯':' high risk','临床留意':' caution',
   '规则随附 · ':'Rule-attached · ',
   '规则随附':'Rule-attached',
@@ -1275,24 +1275,7 @@ function rowToDraftToken27(r){
  const extra=(r.prep==='散剂'||/冲服/.test(r.decoct||''))?'（散剂冲服）':''
  return (base+(dose?' '+dose:'')+extra).trim()
 }
-function candTraceDiff28(tr){
- if(!tr||!Array.isArray(tr.herbs))return []
- const out=[]
- const fmt=h=>h.name+' '+(h.dose||'')+(h.unit||'g')+(h.prep&&h.prep!=='常规'?'（'+h.prep+'）':'')
- const cur=(rxMeta27.rows||[]).filter(r=>r&&r.name)
- for(const ch of tr.herbs){
-   const m=cur.find(r=>r.name===ch.name)
-   if(!m){out.push('删去 '+fmt(ch));continue}
-   const a=[],b=[]
-   if(String(m.dose||'')!==String(ch.dose||'')){a.push(ch.dose+ch.unit);b.push(m.dose+m.unit)}
-   if((m.prep||'常规')!==(ch.prep||'常规')){a.push(ch.prep);b.push(m.prep)}
-   if(a.length)out.push('调整 '+ch.name+'：'+a.join('、')+' → '+b.join('、'))
- }
- for(const r of cur){if(!tr.herbs.some(h=>h.name===r.name))out.push('新增 '+fmt(r))}
- return out
-}
-function syncRxFromTable27(triggerCheck=true,fromCand=false){
- if(!fromCand&&rxMeta27.candTrace27){rxMeta27.candTrace27.changes=candTraceDiff28(rxMeta27.candTrace27);if(typeof renderCandTrace28==='function')renderCandTrace28()}
+function syncRxFromTable27(triggerCheck=true){
  rxMeta27.formula={
    name:rxMeta27.formula?.name||'',
    form:$('rxForm27')?.value||'汤剂',
@@ -1411,44 +1394,9 @@ if($('rxSplit27'))$('rxSplit27').onclick=()=>{
 }
 if($('rxPaste27'))$('rxPaste27').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('rxSplit27').click()}}
 
-// --- Rule-based Candidate Formula Drafting (deterministic, explainable, clinician-confirmed) ---
-// Templates are transparent base formulas anchored to the project's own synthetic demo cases.
-// Every herb carries a single-herb rationale; any herb hitting an active risk signal is REMOVED
-// with an explicit reason. Candidates are NEVER auto-filled: clinician checks each herb and adopts.
-const CAND_TEMPLATES27=[
- {id:'jianpi',name:'健脾益气基础方',fit:/乏力|纳差|便溏|术后|间歇|脾虚|复诊|常规|低风险/,
-  why:'对应脾虚气虚、术后/间歇期扶正健脾，源自低风险直通示例，避开活血与肝毒药味。',
-  herbs:[
-   {name:'黄芪',prep:'常规',dose:'15',unit:'g',decoct:'常规同煎',why:'补中益气、扶正固本'},
-   {name:'白术',prep:'麸炒',dose:'10',unit:'g',decoct:'常规同煎',why:'健脾燥湿、助运'},
-   {name:'茯苓',prep:'常规',dose:'12',unit:'g',decoct:'常规同煎',why:'健脾渗湿、宁心'},
-   {name:'陈皮',prep:'常规',dose:'6',unit:'g',decoct:'常规同煎',why:'理气健脾、和胃'},
-   {name:'山药',prep:'常规',dose:'15',unit:'g',decoct:'常规同煎',why:'补脾益肺、顾护胃黏膜'}]},
- {id:'yangxue',name:'养血祛风止痒方',fit:/瘙痒|瘾疹|风燥|皮肤|皮疹|止痒/,
-  why:'对应血虚风燥型皮肤瘙痒（当归饮子思路）；活血与肝毒药味按当前风险自动剔除。',
-  herbs:[
-   {name:'当归',prep:'常规',dose:'10',unit:'g',decoct:'常规同煎',why:'养血活血、润燥止痒'},
-   {name:'白芍',prep:'常规',dose:'10',unit:'g',decoct:'常规同煎',why:'养血柔肝、缓急'},
-   {name:'川芎',prep:'常规',dose:'6',unit:'g',decoct:'常规同煎',why:'活血行气、祛风'},
-   {name:'生地黄',prep:'常规',dose:'12',unit:'g',decoct:'常规同煎',why:'清热凉血、养阴润燥'},
-   {name:'白蒺藜',prep:'常规',dose:'10',unit:'g',decoct:'常规同煎',why:'祛风明目、止痒'},
-   {name:'防风',prep:'常规',dose:'9',unit:'g',decoct:'常规同煎',why:'祛风解表、止痒'},
-   {name:'荆芥',prep:'常规',dose:'9',unit:'g',decoct:'常规同煎',why:'疏风止痒'},
-   {name:'黄芪',prep:'常规',dose:'15',unit:'g',decoct:'常规同煎',why:'益气固表、扶正'},
-   {name:'甘草',prep:'常规',dose:'6',unit:'g',decoct:'常规同煎',why:'调和诸药'},
-   {name:'何首乌',prep:'未选（未标生/制）',dose:'15',unit:'g',decoct:'常规同煎',why:'补肝肾、益精血（生制须明确）'},
-   {name:'黄药子',prep:'散剂',dose:'6',unit:'g',decoct:'冲服（日2次）',why:'散结（肝毒高危，通常剔除）'}]},
- {id:'wenzhong',name:'温中健脾和胃方',fit:/畏寒|肢冷|便溏|纳差|虚寒|胃炎/,
-  why:'对应脾胃虚寒、纳差便溏；含海藻时与甘草十八反按规则核避。',
-  herbs:[
-   {name:'党参',prep:'常规',dose:'15',unit:'g',decoct:'常规同煎',why:'补中益气、健脾'},
-   {name:'白术',prep:'麸炒',dose:'10',unit:'g',decoct:'常规同煎',why:'健脾燥湿'},
-   {name:'茯苓',prep:'常规',dose:'12',unit:'g',decoct:'常规同煎',why:'健脾渗湿'},
-   {name:'陈皮',prep:'常规',dose:'6',unit:'g',decoct:'常规同煎',why:'理气健脾、和胃'},
-   {name:'山药',prep:'常规',dose:'15',unit:'g',decoct:'常规同煎',why:'补脾益肺'},
-   {name:'海藻',prep:'常规',dose:'10',unit:'g',decoct:'常规同煎',why:'软坚散结（与甘草同方须核十八反）'}]}
-]
-// Derive forbidden herbs + explicit, traceable reasons from 01-03 text and current L1/L2 cards.
+// --- Post-interception Negative Guardrails & Reference Directions (NEVER auto-prescribes) ---
+// AI / rules do NOT draft whole formulas or overwrite section 04. They only surface same-pathway
+// avoidance warnings and text-only low-risk directions for the clinician to evaluate independently.
 const BOX_LABEL27=['01 主诉症状','02 既往史与基线','03 在用西药']
 function candLines27(){
  const out=[]
@@ -1465,170 +1413,86 @@ function candRisk27(){
  const txt=lines.map(l=>l.text).join('\n')
  const forb=new Map() // name -> {why, kind, quotes[], ruleIds[]}
  const ban=(name,why,kind,quotes,ruleIds)=>{if(!forb.has(name))forb.set(name,{name,why,kind,quotes:[...new Set((quotes||[]).slice(0,2))],ruleIds:[...new Set(ruleIds||[])]})}
- // 1. Active L1 / red-gate cards that involve specific formula herbs (traceable to rule + facts).
+ // 1. Active L1 / red-gate cards that involve specific herbs.
  for(const c of (alerts||[])){
    if(!(c.level==='L1'||c.redGate))continue
    const factQuotes=(c.refs||[]).map(id=>(facts||[]).find(f=>f.id===id)).filter(Boolean).map(f=>f.raw)
    for(const h of (c.rx||[])){
      const nm=String(h).replace(/\s*\d.*$/,'')
      const q=factQuotes.length?factQuotes:[lines.find(l=>l.text.includes(nm))?.text].filter(Boolean)
-     ban(nm,'命中高危红灯「'+(c.title||c.id)+'」，须先剔除或双签','rule-card',q,[c.id])
+     ban(nm,'命中高危红灯「'+(c.title||c.id)+'」，须先剔除或由医师填理由留痕','rule-card',q,[c.id])
    }
  }
- // 2. Text signals from 01–03, each carrying the exact original line(s) it matched.
+ // 2. Same-pathway avoidance signals derived from 01–03 text.
  const signals=[
-   {key:'anticoag',re:/利伐沙班|华法林|阿哌沙班|达比加群|依诺肝素|氯吡格雷|阿司匹林|抗凝/,why:'抗凝/胃黏膜出血基线，活血药须留意出血风险',herbs:['当归','川芎','三七','丹参']},
-   {key:'gastritis',re:/胃炎|黑便|呕血|消化道出血/,why:'既往胃炎/消化道出血基线，活血药须留意出血风险',herbs:['当归','川芎','三七','丹参']},
-   {key:'liver',re:/伊立替康|肝功|肝损伤|胆红素|黄疸|瘙痒|胆道支架|胆道梗阻|ALT|AST|TBIL/i,why:'肝毒性/肝功或胆道风险基线，须先排除并保证监测',herbs:['黄药子','生何首乌','何首乌','土三七']}
+   {key:'anticoag',re:/利伐沙班|华法林|阿哌沙班|达比加群|依诺肝素|氯吡格雷|阿司匹林|抗凝/,why:'抗凝基线，活血药可能叠加出血风险（须留意或规避）',herbs:['丹参','红花','三七','当归','川芎']},
+   {key:'gastritis',re:/胃炎|黑便|呕血|消化道出血/,why:'既往胃炎/消化道出血基线，活血药须留意出血风险',herbs:['丹参','红花','三七','当归','川芎']},
+   {key:'liver',re:/伊立替康|肝功|肝损伤|胆红素|黄疸|瘙痒|胆道支架|胆道梗阻|ALT|AST|TBIL/i,why:'肝毒性/肝功或胆道风险基线，应避开同类易伤肝药味',herbs:['黄药子','生何首乌','何首乌','白鲜皮','土三七']},
+   {key:'hdi',re:/圣约翰草|贯叶连翘|伊立替康|利伐沙班/,why:'CYP3A4 / P-gp 强诱导交互风险，建议停用自服草药并复核',herbs:['圣约翰草']}
  ]
  for(const s of signals){
    const q=lines.filter(l=>s.re.test(l.text)).map(l=>l.boxLabel+'：'+l.text)
    if(!q.length)continue
    for(const n of s.herbs){const prev=forb.get(n);if(prev){prev.quotes=[...new Set([...prev.quotes,...q])].slice(0,2)}else ban(n,s.why,s.key,q,[])}
  }
- // 3. Toxic herbs requiring explicit processing — excluded from auto-draft by default.
- for(const n of ['附子','川乌','草乌','半夏','天南星','甘遂','马钱子'])ban(n,'毒性列管药材，须医师另行核定炮制与剂量，不进入自动草稿','toxic-policy',[],[])
- return {lines,txt,forb,anticoag:signals[0].re.test(txt),gastritis:signals[1].re.test(txt),liver:signals[2].re.test(txt)}
+ // 3. Toxic herbs requiring explicit processing check.
+ for(const n of ['附子','川乌','草乌','半夏','天南星','甘遂','马钱子'])ban(n,'毒性列管药材，须医师另行核定炮制与剂量','toxic-policy',[],[])
+ const itch=/瘙痒|皮疹|风燥|皮肤/.test(txt)
+ return {lines,txt,forb,anticoag:signals[0].re.test(txt),gastritis:signals[1].re.test(txt),liver:signals[2].re.test(txt),hdi:signals[3].re.test(txt),itch}
 }
-function buildCandidates27(){
+function buildGuardrailGuide28(){
  const risk=candRisk27()
- const scored=CAND_TEMPLATES27.map(t=>{
-   const matches=risk.lines.map(l=>({l,kw:(l.text.match(new RegExp(t.fit.source,t.fit.flags.includes('i')?'i':'','g'))||[])})).filter(m=>m.kw.length)
-   return {t,matches,score:matches.reduce((a,m)=>a+m.kw.length,0)}
- })
- const matched=scored.filter(x=>x.score>0).sort((a,b)=>b.score-a.score)
- const chosen=(matched.length?matched:scored).slice(0,2)
- return chosen.map(({t,matches})=>{
-   const rows=[],avoid=[]
-   let hasGanCao=false,hasHaiZao=false
-   for(const h of t.herbs){
-     if(risk.forb.has(h.name)){avoid.push(risk.forb.get(h.name));continue}
-     if(h.name==='甘草')hasGanCao=true
-     if(h.name==='海藻')hasHaiZao=true
-     rows.push({...h})
-   }
-   // Eighteen Incompatibilities: 甘草 × 海藻 — keep the earlier herb, drop the later with reason.
-   if(hasGanCao&&hasHaiZao){
-     const gz=rows.findIndex(r=>r.name==='甘草'),hz=rows.findIndex(r=>r.name==='海藻')
-     const drop=gz>=0&&hz>=0?(gz<=hz?'海藻':'甘草'):null
-     if(drop){const i=rows.findIndex(r=>r.name===drop)
-       if(i>=0){avoid.push({name:drop,why:'十八反：甘草 × 海藻配伍须复核，草稿先行规避',kind:'incompat',quotes:['模板内同时含甘草与海藻'],ruleIds:['CN25-GC']});rows.splice(i,1)}}
-   }
-   const uniqAvoid=avoid.filter((a,i)=>avoid.findIndex(b=>b.name===a.name)===i)
-   const basis=matches.length
-     ?{mode:'matched',lines:matches.map(m=>({boxLabel:m.l.boxLabel,text:m.l.text,kw:m.kw}))}
-     :{mode:'fallback',lines:[],reason:'01–03 未命中证型关键词，默认列出全部基础模板供医师参考'}
-   const reason=matches.length?t.why+'（已剔除 '+uniqAvoid.length+' 味风险药）':t.why
-   return {id:t.id,name:t.name,why:reason,rows,avoid:uniqAvoid,basis}
- })
+ const groups=[]
+ const pick=(kinds)=>[...risk.forb.values()].filter(x=>kinds.includes(x.kind))
+ const hdi=pick(['hdi'])
+ const liver=pick(['liver','rule-card']).filter(x=>/黄药子|何首乌|白鲜皮|土三七/.test(x.name))
+ const bleed=pick(['anticoag','gastritis'])
+ if(hdi.length)groups.push({title:'西药 × 草药交互避坑',items:hdi,tone:'warn'})
+ if(liver.length)groups.push({title:'肝毒 / 止痒同通路避坑（避开易伤肝药味）',items:liver,tone:'warn'})
+ if(bleed.length)groups.push({title:'出血同通路避坑（抗凝 / 胃炎基线）',items:bleed,tone:'caution'})
+ const dirs=[]
+ if(risk.liver||risk.itch){
+   dirs.push('若已排查非胆道梗阻、且经医师独立辨证确认后，可参考低肝毒方向（如玄参、麦冬等；仅作方向提示，不给成方与剂量，须由医师自主开方）。')
+ }
+ if(risk.anticoag||risk.gastritis){
+   dirs.push('若需止痒/养阴或扶正，注意与抗凝/胃炎用药核对出血风险；是否保留或替换由接诊医师自主决定。')
+ }
+ return {risk,groups,dirs}
 }
-function renderCandTraceBox28(parent,tr){
- if(!tr)return
- const box=put(parent,'div','','candTraceBox28')
- box.style.cssText='margin-top:8px;padding:8px 10px;border-radius:8px;border:1px dashed rgba(143,216,204,.35);background:rgba(15,118,110,.06);font-size:12px;color:#cfe9e4;line-height:1.55'
- put(box,'b',tr.basis?.mode==='fallback'?'为什么出这个方：默认模板（未命中证型关键词）':'为什么出这个方：命中病历原文，匹配规则模板「'+tr.templateName+'」')
- if(tr.basis?.lines?.length){
-   const ul=put(box,'ul','');ul.style.cssText='margin:4px 0;padding-left:16px'
-   for(const l of tr.basis.lines){
+function renderGuardrailPanel28(out,collapsible=true){
+ if(!out)return
+ out.hidden=false;out.replaceChildren()
+ out.classList.add('guardGuide28')
+ const head=put(out,'div','','candHead27')
+ put(head,'strong','避坑引导 · 负向排雷与参考方向（非代开方）')
+ if(collapsible){const close=put(head,'button','收起');close.type='button';close.onclick=()=>{out.hidden=true}}
+ put(out,'p','仅在拦截/风险核查后做同通路负向排雷与方向提示；不提供成方、不给剂量、不自动填入 04 拟方表，不替代医师自主辨证开方。','candNote27')
+ const {groups,dirs}=buildGuardrailGuide28()
+ if(!groups.length&&!dirs.length){
+   put(out,'p','当前 01–03 病历未命中需展开的同通路避坑项；仍请医师独立辨证核对剂量与炮制。','candNote27')
+   return
+ }
+ for(const g of groups){
+   const card=put(out,'div','','candCard27 guardWarn28 '+g.tone)
+   put(card,'h4',g.title)
+   const ul=put(card,'ul','');ul.style.cssText='margin:4px 0 0;padding-left:18px;font-size:12.5px;line-height:1.55'
+   for(const a of g.items){
      const li=put(ul,'li','')
-     put(li,'span',l.boxLabel+'：'+l.text+' ')
-     const s=put(li,'small','（命中词：'+l.kw.join('、')+'）');s.style.cssText='color:#8fd8cc'
-   }
- }else if(tr.basis?.reason)put(box,'div',tr.basis.reason)
- put(box,'div',(tr.at?'逐味依据（采纳草稿快照）：':'逐味依据：')+tr.herbs.map(h=>h.name+' '+(h.dose||'')+(h.unit||'g')+'（'+h.why+'）').join('；'))
- const changes=tr.changes||[]
- if(changes.length){
-   const mod=put(box,'div','医师后续调整（相对采纳草稿，共 '+changes.length+' 处）：','candMod28')
-   mod.style.cssText='margin-top:4px;color:#fbbf24;font-weight:600'
-   const ul=put(box,'ul','');ul.style.cssText='margin:2px 0;padding-left:16px;color:#fde68a'
-   for(const c of changes)put(ul,'li',c)
- }else if(tr.at)put(box,'div','当前 04 拟方与采纳草稿一致（'+tr.herbs.length+' 味，未再改动）。')
- if(tr.avoided?.length){
-   put(box,'div','已规避：'+tr.avoided.length+' 味 · 规避了什么、为什么：')
-   const ul=put(box,'ul','');ul.style.cssText='margin:2px 0 0;padding-left:16px'
-   for(const a of tr.avoided){
-     const li=put(ul,'li','')
-     li.append(a.name+' — '+a.why)
+     put(li,'strong',a.name+'：')
+     li.append(a.why)
      if(a.quotes?.length){const s=put(li,'small','　依据：'+a.quotes.join('；'));s.style.cssText='display:block;color:#9fb6c4'}
      if(a.ruleIds?.length){const s=put(li,'small','　关联规则：'+a.ruleIds.join('、'));s.style.cssText='display:block;color:#f0c987'}
    }
  }
- return box
-}
-function renderCandidates27(){
- const out=$('candOut27');if(!out)return
- out.hidden=false;out.replaceChildren()
- const head=put(out,'div','','candHead27')
- put(head,'strong','自动拟候选方 · 规则辅助草稿（可溯源）')
- const close=put(head,'button','收起');close.type='button';close.onclick=()=>{out.hidden=true}
- put(out,'p','按 01–03 病历与当前已命中的风险信号生成，逐味附依据、主动剔除禁忌药味，并给出可追溯的来源原文与规避理由。候选方不构成处方建议，须医师逐味确认并签核。','candNote27')
- const cands=buildCandidates27()
- let any=false
- for(const c of cands){if(!c.rows.length)continue;any=true
-   const card=put(out,'div','','candCard27')
-   put(card,'h4',c.name)
-   put(card,'p',c.why,'candWhy27')
-   // Pre-adoption trace: why this template and which source lines matched
-   renderCandTraceBox28(card,{templateName:c.name,basis:c.basis,herbs:c.rows,avoided:c.avoid})
-   const list=put(card,'div','','candHerbs27')
-   list.style.marginTop='8px'
-   const checks=[]
-   for(const h of c.rows){
-     const lbl=put(list,'label','')
-     const cb=put(lbl,'input','');cb.type='checkbox';cb.checked=true
-     checks.push({cb,h})
-     lbl.append(' '+h.name+' '+(h.dose||'')+(h.unit||'g'))
-     const sm=put(lbl,'small','（'+h.why+'）');sm.title=h.why
-   }
-   const acts=put(card,'div','','candActs27')
-   const apply=put(acts,'button','采纳已勾选药味填入 04 拟方表','candApply27');apply.type='button'
-   const sync=()=>{apply.disabled=!checks.some(x=>x.cb.checked)}
-   for(const x of checks)x.cb.onchange=sync
-   const allBtn=put(acts,'button','全选/全不选');allBtn.type='button'
-   allBtn.onclick=()=>{const on=!checks.every(x=>x.cb.checked);for(const x of checks)x.cb.checked=on;sync()}
-   apply.onclick=()=>{
-     const chosen=checks.filter(x=>x.cb.checked)
-     const adopt=chosen.map(x=>({...x.h}))
-     if(!adopt.length)return
-     // Build trace from EXACTLY the confirmed herbs, plus the full candidate context
-     const trace={
-       templateId:c.id,templateName:c.name,basis:c.basis,
-       herbs:chosen.map(x=>({name:x.h.name,dose:x.h.dose,unit:x.h.unit,prep:x.h.prep,decoct:x.h.decoct,why:x.h.why})),
-       avoided:c.avoid,
-       at:new Date().toLocaleString('zh-CN')
-     }
-     rxMeta27.candTrace27=trace
-     rxMeta27.rows=adopt
-     rxMeta27.formula={...(rxMeta27.formula||{}),name:c.name+'（候选草稿）'}
-     log17({label:'候选方采纳 · '+c.name+' · '+adopt.length+' 味 · 已规避 '+c.avoid.length+' 味（可溯源）',target:()=>{ $('candTrace28')?.scrollIntoView({behavior:'smooth',block:'center'}) }})
-     renderRxTable27();syncRxFromTable27(true,true)
-     renderCandTrace28()
-     if($('candTrace28'))$('candTrace28').open=true
-     out.hidden=true
-     text('msg15','已采纳候选草稿 '+adopt.length+' 味 · 溯源已留存，请核对并签核')
-   }
-   sync()
+ if(dirs.length){
+   const dirCard=put(out,'div','','candCard27 guardDir28')
+   put(dirCard,'h4','低风险参考方向（仅作思路提示，非处方建议）')
+   const ul=put(dirCard,'ul','');ul.style.cssText='margin:4px 0 0;padding-left:18px;font-size:12.5px;line-height:1.55'
+   for(const d of dirs)put(ul,'li',d)
  }
- if(!any)put(out,'p','当前暂无可生成的候选方，请核对 01–03 病历或直接录入拟方。','candNote27')
+ put(out,'small','注：示范避坑药味与参考方向仅用于合成用例演示，入库前须对照现行版《中国药典》核对标准上限与炮制规定。','guardNote28')
 }
-function renderCandTrace28(){
- let box=$('candTrace28')
- if(!box){
-   const anchor=$('candOut27');if(!anchor||!anchor.parentNode)return
-   box=document.createElement('details');box.id='orb-candTrace28';box.className='candTrace28'
-   box.style.cssText='margin:6px 0;padding:8px 12px;border-radius:9px;border:1px solid rgba(16,185,129,.35);background:rgba(16,185,129,.06)'
-   anchor.parentNode.insertBefore(box,anchor.nextSibling)
- }
- box.replaceChildren()
- const tr=rxMeta27.candTrace27
- if(!tr){box.hidden=true;return}
- tr.changes=candTraceDiff28(tr)
- box.hidden=false
- const sum=put(box,'summary','候选方溯源 · '+tr.templateName+'（'+tr.herbs.length+' 味 · '+tr.at+'）');sum.style.cssText='cursor:pointer;color:#9ce7dc;font-size:12.5px;font-weight:600'
- renderCandTraceBox28(box,tr)
-}
-window.guardCandTrace28=()=>{const tr=rxMeta27.candTrace27;if(!tr)return null;return {...tr,changes:candTraceDiff28(tr)}}
-if($('candBtn27'))$('candBtn27').onclick=()=>renderCandidates27()
+if($('candBtn27'))$('candBtn27').onclick=()=>renderGuardrailPanel28($('candOut27'),true)
 
 // --- Gate 2: Mandatory physician sign-off before prescription output ---
 let syncGate27=null
@@ -2508,6 +2372,13 @@ function render15(n,refresh=false){
  // 2b. Inline source risk annotation (click a highlight -> what it may cause)
  renderAnnSection28(out)
 
+ // 2c. Post-interception negative guardrails (only after L1 red lights fire — never auto-prescribes)
+ if(l1Cards.length){
+   const guide=put(out,'section','','guardGuide28')
+   guide.id='orb-guardGuide28'
+   renderGuardrailPanel28(guide,false)
+ }
+
  // 3. Gate 1 (Online Preview Layer Sign-Off Bar)
  const gate=put(out,'section','','gate27 '+(redCards.length?'red':'ok'))
  gate.id='orb-gate27'
@@ -2539,7 +2410,7 @@ function render15(n,refresh=false){
    const lbl=put(choiceB,'label','')
    const chk=put(lbl,'input','')
    chk.type='checkbox';chk.id='orb-gateConfirm27';chk.checked=!!gate27.confirmed
-   lbl.append('选项 B：高危例外确认 —— 临床评估后确需保留上述高危项，已告知风险并安排必要检验（仅作安全核查留痕，列印附单将自动印出「执业医师手写双签栏」）')
+   lbl.append('选项 B：高危例外确认 —— 临床评估后确需保留上述高危项，已完成评估并安排必要检验（仅作医师核查留痕，列印附单将自动印出「执业医师手写双签栏」）')
    const reasonIn=put(choiceB,'input','')
    reasonIn.type='text';reasonIn.id='orb-gateReason27';reasonIn.maxLength=120
    reasonIn.placeholder='请填写简短临床理由（如：已嘱停用圣约翰草并加查肝功/胆红素，门诊双签把关）'

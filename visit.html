@@ -541,7 +541,7 @@ function brief20(cards){
  const step2=urgent.length?'必查检验：优先急诊排查胆管炎／活动性出血，复核血常规、肝功及胆红素。':
    liver?'必查检验：优先补查肝功能（ALT/AST）及总胆红素（TBIL），并结合瘙痒／颈部肿大评估胆道梗阻与淋巴结。':
    '必查检验：核对当前化疗周期血常规、肝肾功能及报告采样日期。'
- const step3='安全原则：本系统仅作处方前风险预览，候选方为规则辅助草稿、须医师逐味确认并签核，不自动开方、不取代 HIS 正式处方与法定 CA 电子签章；高危红灯须当场修方或双签留痕，未命中不代表安全。'
+ const step3='安全原则：本系统仅作开单前安全副驾，不自动代开整方、不替代医院 HIS 正式处方与法定 CA 电子签章；高危红灯须当场修方或由医师填理由勾选例外留痕，未命中不代表安全。'
  return {red,title,steps:[step1,step2,step3]}
 }
 function formatPlainRx27(){
@@ -662,23 +662,10 @@ function sheet(){
    put(sign,'span','签核日期：________________')
  }
 
- // Candidate formula trace (rule-based draft provenance) — printed for auditability when adopted
- const tr28=typeof window.guardCandTrace28==='function'?window.guardCandTrace28():null
- if(tr28){
-   const tb=put(box,'div','','rp-trace')
-   put(tb,'div','【候选方溯源（规则辅助草稿）】模板：'+tr28.templateName+'　采纳时间：'+tr28.at,'rp-trace-title')
-   for(const l of (tr28.basis?.lines||[]))put(tb,'div','来源原文（'+l.boxLabel+'）：'+l.text+' → 命中证型词「'+l.kw.join('、')+'」')
-   if(tr28.basis?.mode==='fallback')put(tb,'div',tr28.basis.reason||'默认模板')
-   put(tb,'div','采纳药味与单味依据：'+tr28.herbs.map(h=>h.name+(h.dose?(' '+h.dose+h.unit):'')+'（'+h.why+'）').join('；'))
-   if(tr28.changes?.length)put(tb,'div','医师后续调整（相对采纳草稿）：'+tr28.changes.join('；')).style.fontWeight='700'
-   if(tr28.avoided?.length)put(tb,'div','规避药味与理由：'+tr28.avoided.map(a=>a.name+'（'+a.why+(a.ruleIds?.length?'，关联 '+a.ruleIds.join('、'):'')+'）').join('；'))
-   put(tb,'small','上述候选方为规则模板草稿，非自动处方；最终处方以医师修改与签核为准。')
- }
-
- // Gate 2: mandatory physician sign-off record (always shown, distinct from L1 dual-sign box)
+ // Gate 2: preview sign-off record (distinct from conditional L1 dual-sign box)
  const so=typeof window.guardSignoff28==='function'?window.guardSignoff28():null
  const signoff=put(box,'div','','rp-signoff')
- put(signoff,'div','【执业医师签核栏（处方输出前须逐味核对并签核）】','rp-exception-title')
+ put(signoff,'div','【执业医师复核签核栏（非高危例外双签）】','rp-exception-title')
  const soLine=put(signoff,'div','')
  const soName=(so&&so.name)||'________________'
  const soDate=(so&&so.stamp)||'________'

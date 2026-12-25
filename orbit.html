@@ -669,12 +669,16 @@ mark.hl-L3,#orb-flow mark.hl-L3,#orb-flow .quote mark.hl-L3{background:#2563eb!i
 .rxPasteRow27{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .rxPasteRow27 input{flex:1;min-width:220px;padding:7px 10px;border-radius:8px;border:1px solid #335668;background:#091521;color:#e6f4ff;font-size:13px}
 .rxPasteRow27 button,.rxAdd27{padding:6px 12px;border-radius:8px;border:1px solid #3b6f7a;background:#13323e;color:#9df2e3;font-size:12.5px;font-weight:600}
-#orb-candOut27{margin:8px 0 12px;padding:12px 14px;border-radius:10px;border:1px solid #2f5c66;background:#091722}
-#orb-candOut27 .candHead27{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
-#orb-candOut27 .candHead27 strong{color:#9ce7dc;font-size:13.5px}
-#orb-candOut27 .candNote27{font-size:12px;color:#9fb6c4;line-height:1.5;margin:0 0 10px}
-#orb-candOut27 .candCard27{border:1px solid #274553;border-radius:9px;background:#0c1c29;padding:10px 12px;margin-top:8px}
-#orb-candOut27 .candCard27 h4{margin:0 0 4px;font-size:13.5px;color:#e6f4ff}
+#orb-candOut27,#orb-guardGuide28{margin:8px 0 12px;padding:12px 14px;border-radius:10px;border:1px solid #2f5c66;background:#091722}
+#orb-candOut27 .candHead27,#orb-guardGuide28 .candHead27{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+#orb-candOut27 .candHead27 strong,#orb-guardGuide28 .candHead27 strong{color:#9ce7dc;font-size:13.5px}
+#orb-candOut27 .candNote27,#orb-guardGuide28 .candNote27{font-size:12px;color:#9fb6c4;line-height:1.5;margin:0 0 10px}
+#orb-candOut27 .candCard27,#orb-guardGuide28 .candCard27{border:1px solid #274553;border-radius:9px;background:#0c1c29;padding:10px 12px;margin-top:8px}
+#orb-candOut27 .candCard27 h4,#orb-guardGuide28 .candCard27 h4{margin:0 0 4px;font-size:13.5px;color:#e6f4ff}
+#orb-guardGuide28 .guardWarn28.warn,#orb-candOut27 .guardWarn28.warn{border-color:rgba(248,113,113,.38)}
+#orb-guardGuide28 .guardWarn28.caution,#orb-candOut27 .guardWarn28.caution{border-color:rgba(251,191,36,.35)}
+#orb-guardGuide28 .guardDir28,#orb-candOut27 .guardDir28{border-color:rgba(16,185,129,.35)}
+.guardNote28{display:block;margin-top:8px;font-size:11.5px;color:#94a3b8;line-height:1.45}
 #orb-candOut27 .candCard27 .candWhy27{font-size:12px;color:#8fd8cc;margin:0 0 8px}
 #orb-candOut27 .candHerbs27{display:flex;flex-wrap:wrap;gap:6px 12px;margin-bottom:8px}
 #orb-candOut27 .candHerbs27 label{display:flex;align-items:center;gap:5px;font-size:12.5px;color:#e6f4ff;cursor:pointer}
@@ -993,8 +997,8 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
 .gate27.ok{border-color:rgba(16,185,129,.35)!important;background:linear-gradient(145deg,rgba(6,78,59,.16),#0b0b0e 58%)!important}
 .gateChoice27{background:#070709!important;border:1px solid rgba(255,255,255,.09)!important}
 .gateChoice27 label{color:#e4e4e7!important}
-#orb-candOut27{background:#0b0b0e!important;border-color:rgba(255,255,255,.12)!important}
-#orb-candOut27 .candCard27{background:#101014!important;border-color:rgba(255,255,255,.09)!important}
+#orb-candOut27,#orb-guardGuide28{background:#0b0b0e!important;border-color:rgba(255,255,255,.12)!important}
+#orb-candOut27 .candCard27,#orb-guardGuide28 .candCard27{background:#101014!important;border-color:rgba(255,255,255,.09)!important}
 #orb-signoff28{background:#0b0b0e!important;border-color:rgba(255,255,255,.14)!important}
 #orb-signoff28.ready{background:linear-gradient(145deg,rgba(6,78,59,.16),#0b0b0e 58%)!important;border-color:rgba(16,185,129,.4)!important}
 .ocrRow28 small{color:#a1a1aa!important}
@@ -1162,7 +1166,7 @@ button.proofCard:hover,.sourceLink:hover{border-color:rgba(255,255,255,.26)!impo
 <div class="sec27 secFull27">
 <div class="rxHead27">
 <strong>04　今日中药拟方（结构化明细表）</strong>
-<div><button id="orb-candBtn27" type="button" class="rxAdd27">自动拟候选方</button> <button id="orb-rxAdd27" type="button" class="rxAdd27">＋ 添加药味</button></div>
+<div><button id="orb-candBtn27" type="button" class="rxAdd27">避坑引导（非代开方）</button> <button id="orb-rxAdd27" type="button" class="rxAdd27">＋ 添加药味</button></div>
 </div>
 <div id="orb-candOut27" hidden></div>
 <div class="rxPasteRow27">
