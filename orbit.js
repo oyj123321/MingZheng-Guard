@@ -136,6 +136,13 @@ function orbitLanguage(root,host){
  '未修改字词。请对照原图核对后点「自动分流填入四格」。':'No words changed. Check against the original, then click “Auto-sort into four boxes”.',
  '低置信度':'Low confidence','行，需重点核对：':' lines need close review:','图片已转录 · 请核对原文再分流':'Image transcribed · check the original before sorting',
  '共识别':'Recognized','行，超过单次上限 20 行，已保留前 20 行；请精简图片或手工补录其余内容。':'lines, over the 20-line limit; kept the first 20. Simplify the image or enter the rest manually.',
+ '图片类型：':'Image type: ','检验单／报告单（建议仅转录留档，不自动填方）':'lab / report sheet (transcribe only, do not auto-sort)','病历／便签（可分流填入四格）':'notes / slip (can be sorted into four boxes)','待人工判断':'review manually',
+ '；预清洗将忽略 ':' ; preclean will skip ',' 行页眉／水印／合成声明。':' header / watermark / synthetic lines.',
+ '行，超过单次上限 20 行，已保留前 20 行；表格类图片建议仅转录留档，勿自动填方。':'lines, over the 20-line limit; kept the first 20. Table-type images are for transcription only, do not auto-sort.','行，超过单次上限 20 行，已保留前 20 行，可能漏掉末尾拟方；请精简图片或手工补录其余内容。':'lines, over the 20-line limit; kept the first 20 and the final formula may be missed. Simplify the image or enter the rest manually.',
+ '检测到检验单／报告单类内容，建议仅逐行转录留档，不自动填入四格，以免检验数值灌入「01 主诉症状」。':'Lab / report sheet detected. Transcribe only; do not auto-sort so numeric values do not flood section 01.','仍要强制分流填入四格':'Force sort into four boxes anyway','检验／报告类内容 · 建议仅转录留档':'Lab / report content · transcribe only',
+ '已分流 ':'Sorted ',' 行 · 已忽略 ':' lines · skipped ',' 行页眉／水印／合成声明；请核对四格内容与原句。':' header / watermark / synthetic lines. Check the four boxes against the original.','撤销分流 · 回到原文':'Undo sort · back to original','已回到转录原文，可修改后重新分流':'Back to transcribed text. Edit and sort again.',
+ '先过滤页眉/水印，再按小节与关键词分流；请核对混合语句及剂量规格。':'Filters headers/watermarks, then routes by section and keywords. Check mixed sentences and dose specifications.',
+ '已识别到合成／测试声明，可作为合成资料继续。':'Synthetic / test marker found. You may continue with synthetic data.','未识别到「合成／测试」声明，请核对是否传错图、切勿上传真实患者资料；确认无误后方可分流填入四格。':'No “synthetic / test” marker found. Check that you did not upload the wrong image or real patient data. Confirm before sorting into four boxes.','我已核对原图，确认这是合成测试资料、未上传真实患者信息':'I have checked the original and confirm this is synthetic test data, with no real patient information','图片已转录 · 需确认合成资料后再分流':'Image transcribed · confirm synthetic data before sorting','已确认合成资料 · 可点「自动分流填入四格」':'Synthetic data confirmed · click “Auto-sort into four boxes”','未识别到合成声明 · 请核对并确认后再分流':'No synthetic marker found · check and confirm before sorting','优先 AI 按语义分区，不可用时自动回退本地规则；先过滤页眉/水印，请核对混合语句及剂量规格。':'AI semantic sorting first, auto-falls back to local rules if unavailable; filters headers/watermarks. Check mixed sentences and dose specifications.','正在智能分区…':'Sorting with AI…','AI 分区暂不可用 · 已按本地规则分流，请核对四格':'AI sorting unavailable · fell back to local rules. Check the four boxes.',
   /* herbs and drugs in cards */
   '何首乌':'He shou wu (Polygonum multiflorum)','生何首乌':'Raw He shou wu','制何首乌':'Processed He shou wu','首乌藤':'Shou wu teng (stem)','黄药子':'Huang yao zi (Dioscorea bulbifera)','甘草':'Licorice','炙甘草':'Honey-fried licorice','海藻':'Sargassum','党参':'Dang shen (Codonopsis)','川芎':'Chuan xiong','白芍':'Bai shao','川乌':'Chuan wu (aconite)','草乌':'Cao wu (aconite)','附子':'Fuzi (aconite)','半夏':'Ban xia (Pinellia)','生半夏':'Raw Ban xia','藜芦':'Li lu (Veratrum)','圣约翰草':'St. John\u2019s wort','三七':'San qi','土三七':'Tu san qi','人参':'Ginseng','丹参':'Dan shen','华法林':'Warfarin','阿哌沙班':'Apixaban','达比加群':'Dabigatran','依诺肝素':'Enoxaparin','氯吡格雷':'Clopidogrel','阿司匹林':'Aspirin','利伐沙班':'Rivaroxaban','伊立替康':'Irinotecan','胃炎':'Gastritis',
   /* risk cards from agent.js */
@@ -169,6 +176,10 @@ function orbitLanguage(root,host){
   '合用':' co-use',
   '优先补查肝功能（ALT/AST）及总胆红素（TBIL），并结合瘙痒／颈部肿大评估胆道梗阻与淋巴结。':'Prioritize liver function (ALT/AST) and total bilirubin (TBIL), and assess pruritus / neck swelling for biliary obstruction and lymph nodes.',
   '本系统仅作处方前风险拦截，不自动推荐替代中药方剂；高危红灯须当场修方或双签留痕，未命中不代表安全。':'Pre-prescription risk screening only; no substitute formula is recommended. Fix L1 red lights or dual-sign; no match does not mean safe.',
+  '安全原则：本系统仅作处方前风险预览，候选方为规则辅助草稿、须医师逐味确认并签核，不自动开方、不取代 HIS 正式处方与法定 CA 电子签章；高危红灯须当场修方或双签留痕，未命中不代表安全。':'Safety principle: pre-prescription risk preview only. Candidate formulas are rule-based drafts requiring per-herb clinician confirmation and sign-off; the system never prescribes automatically or replaces the official HIS prescription / statutory CA e-signature. Fix L1 red lights or dual-sign; no match does not mean safe.',
+  '自动拟候选方':'Draft candidate formula','规则辅助草稿':'Rule-based draft','采纳已勾选药味填入 04 拟方表':'Adopt checked herbs into section 04','全选/全不选':'Select / deselect all','已规避：':'Excluded:','第二关 · 执业医师确认与签核':'Gate 2 · Clinician confirmation and sign-off','执业医师签名：':'Clinician signature:','签核日期：':'Sign-off date:','签核时自动生成':'Generated on sign-off','我已逐味核对 04 拟方的药名、炮制、剂量与煎服法，知悉上述风险提示，确认对本处方承担执业医师责任':'I have verified each herb, preparation, dose and decoction in section 04, acknowledged the risk alerts, and accept clinician responsibility for this prescription','✓ 医师签核完成 · 可复制处方回贴 HIS 或列印 Rp. 附单':'✓ Signed off · may copy back to HIS or print the Rp. sheet','待医师签名并勾选责任确认后方可输出处方':'Clinician signature and responsibility confirmation required before output','请先完成第二关医师签名与责任确认后方可输出处方':'Complete Gate 2 clinician signature and confirmation before output','请先完成第二关医师签名与责任确认再预览 Rp. 附单':'Complete Gate 2 clinician signature and confirmation before previewing the Rp. sheet','已签核 · 可复制处方回贴 HIS 或列印 Rp. 附单':'Signed off · may copy back to HIS or print the Rp. sheet','已留痕高危例外并签核，可生成白底 Rp. 核对附单（附医师双签栏）':'High-risk exception recorded and signed off · Rp. sheet with dual-signature box available','请完成第二关医师签名与责任确认':'Complete Gate 2 clinician signature and confirmation','当前暂无可生成的候选方，请核对 01–03 病历或直接录入拟方。':'No candidate formula available; check sections 01–03 or enter the formula manually.','自动拟候选方 · 规则辅助草稿':'Candidate formula · rule-based draft','按 01–03 病历与当前已命中的风险信号生成，逐味附依据、主动剔除禁忌药味。候选方不构成处方建议，须医师逐味勾选确认、修改或否决后采纳，并由执业医师签核。':'Generated from sections 01–03 and active risk signals, with a per-herb rationale and contraindicated herbs removed. This is not a prescription recommendation; the clinician must confirm, edit or reject each herb and sign off.',
+  '自动拟候选方 · 规则辅助草稿（可溯源）':'Candidate formula · traceable rule-based draft','按 01–03 病历与当前已命中的风险信号生成，逐味附依据、主动剔除禁忌药味，并给出可追溯的来源原文与规避理由。候选方不构成处方建议，须医师逐味确认并签核。':'Generated from sections 01–03 and active risk signals, with per-herb rationale, contraindicated herbs removed, and traceable source lines and exclusion reasons. Not a prescription recommendation; clinician confirmation and sign-off required.','为什么出这个方：命中病历原文，匹配规则模板「':'Why this formula: matched case text, template ','为什么出这个方：默认模板（未命中证型关键词）':'Why this formula: default template (no syndrome keyword matched)','（命中词：':' (matched: ','逐味依据：':'Per-herb rationale: ','逐味依据（采纳草稿快照）：':'Per-herb rationale (adopted draft snapshot): ',' 味 · 规避了什么、为什么：':' herbs · excluded herbs and why: ','医师后续调整（相对采纳草稿，共 ':'Post-adoption clinician edits (vs adopted draft, ',' 处）：':' changes): ','当前 04 拟方与采纳草稿一致（':'Current section 04 matches the adopted draft (',' 味，未再改动）。':' herbs, unmodified).','规避了什么、为什么：':'Excluded herbs and why: ','依据：':'Evidence: ','关联规则：':'Rule: ','候选方溯源 · ':'Candidate trace · ','候选方采纳 · ':'Candidate adopted · ','味 · 已规避 ':' herbs · excluded ','味（可溯源）':' herbs (traceable)','（可溯源）':' (traceable)','已采纳候选草稿 ':'Adopted candidate draft · ',' 味 · 溯源已留存，请核对并签核':' herbs · trace recorded. Verify and sign off','01 主诉症状':'01 Chief complaint','02 既往史与基线':'02 History & baseline','03 在用西药':'03 Current western drugs',
+  '原文风险标注 · 共 ':'Source risk annotation · ',' 处重点已标色（红=高危红灯 L1、橙=临床留意 L2、蓝=提示 L3），点击色块查看可能造成什么':' highlights (red = L1 high risk, orange = L2 caution, blue = L3 note). Click a highlight to see what it may cause','点击查看风险提示':'Click to view risk alerts','点击查看可能造成什么':'Click to see what this may cause','风险提示与来源依据':'Risk alerts and evidence','原文片段：':'Source excerpt: ','状态：':'State: ','这句话命中了 1 条规则提醒，可能造成以下影响：':'This text matched 1 rule alert. Possible impact: ','这句话涉及 ':'This text involves ',' 条规则提醒，可能造成的影响如下：':' rule alerts. Possible impacts: ','依据来源：':'Source: ','查看完整原文与出处 ↗':'Full source and citation ↗','查看证据链 ↗':'View evidence chain ↗','当前规则核查未在原文定位到可标注的重点片段。':'No highlightable source spans were located by current rules.','提示：带色块的重点片段可直接点击查看可能造成什么。':'Tip: click highlighted spans to see what they may cause.','高危红灯':' high risk','临床留意':' caution',
   '规则随附 · ':'Rule-attached · ',
   '规则随附':'Rule-attached',
   '查看原文 ↗':'View source ↗',
@@ -641,6 +652,12 @@ function report(){
      text('msg15','命中 L1 红灯：请先当场修方重跑，或在第一关勾选高危例外并填写临床理由')
      return
    }
+   if(!signoffReady28()){
+     render15(1,true)
+     $('signoff28')?.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})
+     text('msg15','请先完成第二关医师签名与责任确认再预览 Rp. 附单')
+     return
+   }
  }
  if(ready)field('preview').click();else jump('input')
 }
@@ -687,7 +704,10 @@ function pick(n,peek=false){
  text('detail','')
  if(!r)return
  put($('detail'),'small',r.id+'　 /　 '+(r.date||'未标日期'))
- put($('detail'),'p',r.text,'quote')
+ const annMap=factAnnMap28()
+ const detailBox=put($('detail'),'div','','annDetail28');detailBox.hidden=true
+ annotateQuote28($('detail'),r,annMap,detailBox)
+ if(annMap.size)put($('detail'),'small','提示：带色块的重点片段可直接点击查看可能造成什么。','annHint28')
  for(const f of facts.filter(f=>f.record===r.id)){
    const b=put($('detail'),'button',f.name+' · '+f.state+' ↗　','link')
    b.onclick=()=>locate(f)
@@ -1139,7 +1159,7 @@ function task16(label){
  const running=!!label
  $('task16').hidden=!running
  const gateLocked=!running&&step15===1&&redGateAlerts(alerts).length>0&&!(gate27.confirmed&&gate27.reason.trim().length>=2)
- for(const id of ['next15','back15','caseSelect27','hx20','med20','paste20','aiSort20','sort20','ocrFile','ocrBtn','note15','rx15','ok15','ai16','full15','example15','rxAdd27','rxSplit27','rxPaste27']){
+ for(const id of ['next15','back15','caseSelect27','hx20','med20','paste20','sort20','ocrFile','ocrBtn','note15','rx15','ok15','ai16','full15','example15','rxAdd27','rxSplit27','rxPaste27']){
    if($(id))$(id).disabled=id==='next15'?(running||gateLocked):running
  }
  if(!running){clearInterval(taskTimer16);taskTimer16=null;return}
@@ -1255,7 +1275,24 @@ function rowToDraftToken27(r){
  const extra=(r.prep==='散剂'||/冲服/.test(r.decoct||''))?'（散剂冲服）':''
  return (base+(dose?' '+dose:'')+extra).trim()
 }
-function syncRxFromTable27(triggerCheck=true){
+function candTraceDiff28(tr){
+ if(!tr||!Array.isArray(tr.herbs))return []
+ const out=[]
+ const fmt=h=>h.name+' '+(h.dose||'')+(h.unit||'g')+(h.prep&&h.prep!=='常规'?'（'+h.prep+'）':'')
+ const cur=(rxMeta27.rows||[]).filter(r=>r&&r.name)
+ for(const ch of tr.herbs){
+   const m=cur.find(r=>r.name===ch.name)
+   if(!m){out.push('删去 '+fmt(ch));continue}
+   const a=[],b=[]
+   if(String(m.dose||'')!==String(ch.dose||'')){a.push(ch.dose+ch.unit);b.push(m.dose+m.unit)}
+   if((m.prep||'常规')!==(ch.prep||'常规')){a.push(ch.prep);b.push(m.prep)}
+   if(a.length)out.push('调整 '+ch.name+'：'+a.join('、')+' → '+b.join('、'))
+ }
+ for(const r of cur){if(!tr.herbs.some(h=>h.name===r.name))out.push('新增 '+fmt(r))}
+ return out
+}
+function syncRxFromTable27(triggerCheck=true,fromCand=false){
+ if(!fromCand&&rxMeta27.candTrace27){rxMeta27.candTrace27.changes=candTraceDiff28(rxMeta27.candTrace27);if(typeof renderCandTrace28==='function')renderCandTrace28()}
  rxMeta27.formula={
    name:rxMeta27.formula?.name||'',
    form:$('rxForm27')?.value||'汤剂',
@@ -1269,6 +1306,7 @@ function syncRxFromTable27(triggerCheck=true){
  $('rx15').value=joined
  field('draft').value=joined
  if(triggerCheck){
+   if(typeof resetSignoff28==='function')resetSignoff28()
    if(!playback)select22(-1)
    if(ready){invalidate();delete answers['D1.composition'];check('拟方更新')}
  }
@@ -1373,6 +1411,264 @@ if($('rxSplit27'))$('rxSplit27').onclick=()=>{
 }
 if($('rxPaste27'))$('rxPaste27').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('rxSplit27').click()}}
 
+// --- Rule-based Candidate Formula Drafting (deterministic, explainable, clinician-confirmed) ---
+// Templates are transparent base formulas anchored to the project's own synthetic demo cases.
+// Every herb carries a single-herb rationale; any herb hitting an active risk signal is REMOVED
+// with an explicit reason. Candidates are NEVER auto-filled: clinician checks each herb and adopts.
+const CAND_TEMPLATES27=[
+ {id:'jianpi',name:'健脾益气基础方',fit:/乏力|纳差|便溏|术后|间歇|脾虚|复诊|常规|低风险/,
+  why:'对应脾虚气虚、术后/间歇期扶正健脾，源自低风险直通示例，避开活血与肝毒药味。',
+  herbs:[
+   {name:'黄芪',prep:'常规',dose:'15',unit:'g',decoct:'常规同煎',why:'补中益气、扶正固本'},
+   {name:'白术',prep:'麸炒',dose:'10',unit:'g',decoct:'常规同煎',why:'健脾燥湿、助运'},
+   {name:'茯苓',prep:'常规',dose:'12',unit:'g',decoct:'常规同煎',why:'健脾渗湿、宁心'},
+   {name:'陈皮',prep:'常规',dose:'6',unit:'g',decoct:'常规同煎',why:'理气健脾、和胃'},
+   {name:'山药',prep:'常规',dose:'15',unit:'g',decoct:'常规同煎',why:'补脾益肺、顾护胃黏膜'}]},
+ {id:'yangxue',name:'养血祛风止痒方',fit:/瘙痒|瘾疹|风燥|皮肤|皮疹|止痒/,
+  why:'对应血虚风燥型皮肤瘙痒（当归饮子思路）；活血与肝毒药味按当前风险自动剔除。',
+  herbs:[
+   {name:'当归',prep:'常规',dose:'10',unit:'g',decoct:'常规同煎',why:'养血活血、润燥止痒'},
+   {name:'白芍',prep:'常规',dose:'10',unit:'g',decoct:'常规同煎',why:'养血柔肝、缓急'},
+   {name:'川芎',prep:'常规',dose:'6',unit:'g',decoct:'常规同煎',why:'活血行气、祛风'},
+   {name:'生地黄',prep:'常规',dose:'12',unit:'g',decoct:'常规同煎',why:'清热凉血、养阴润燥'},
+   {name:'白蒺藜',prep:'常规',dose:'10',unit:'g',decoct:'常规同煎',why:'祛风明目、止痒'},
+   {name:'防风',prep:'常规',dose:'9',unit:'g',decoct:'常规同煎',why:'祛风解表、止痒'},
+   {name:'荆芥',prep:'常规',dose:'9',unit:'g',decoct:'常规同煎',why:'疏风止痒'},
+   {name:'黄芪',prep:'常规',dose:'15',unit:'g',decoct:'常规同煎',why:'益气固表、扶正'},
+   {name:'甘草',prep:'常规',dose:'6',unit:'g',decoct:'常规同煎',why:'调和诸药'},
+   {name:'何首乌',prep:'未选（未标生/制）',dose:'15',unit:'g',decoct:'常规同煎',why:'补肝肾、益精血（生制须明确）'},
+   {name:'黄药子',prep:'散剂',dose:'6',unit:'g',decoct:'冲服（日2次）',why:'散结（肝毒高危，通常剔除）'}]},
+ {id:'wenzhong',name:'温中健脾和胃方',fit:/畏寒|肢冷|便溏|纳差|虚寒|胃炎/,
+  why:'对应脾胃虚寒、纳差便溏；含海藻时与甘草十八反按规则核避。',
+  herbs:[
+   {name:'党参',prep:'常规',dose:'15',unit:'g',decoct:'常规同煎',why:'补中益气、健脾'},
+   {name:'白术',prep:'麸炒',dose:'10',unit:'g',decoct:'常规同煎',why:'健脾燥湿'},
+   {name:'茯苓',prep:'常规',dose:'12',unit:'g',decoct:'常规同煎',why:'健脾渗湿'},
+   {name:'陈皮',prep:'常规',dose:'6',unit:'g',decoct:'常规同煎',why:'理气健脾、和胃'},
+   {name:'山药',prep:'常规',dose:'15',unit:'g',decoct:'常规同煎',why:'补脾益肺'},
+   {name:'海藻',prep:'常规',dose:'10',unit:'g',decoct:'常规同煎',why:'软坚散结（与甘草同方须核十八反）'}]}
+]
+// Derive forbidden herbs + explicit, traceable reasons from 01-03 text and current L1/L2 cards.
+const BOX_LABEL27=['01 主诉症状','02 既往史与基线','03 在用西药']
+function candLines27(){
+ const out=[]
+ const ids=['note15','hx20','med20']
+ ids.forEach((id,i)=>{
+   for(const line of (($(id)?.value)||'').split(/\r?\n/)){
+     if(line.trim())out.push({box:i,boxLabel:BOX_LABEL27[i],text:line.trim()})
+   }
+ })
+ return out
+}
+function candRisk27(){
+ const lines=candLines27()
+ const txt=lines.map(l=>l.text).join('\n')
+ const forb=new Map() // name -> {why, kind, quotes[], ruleIds[]}
+ const ban=(name,why,kind,quotes,ruleIds)=>{if(!forb.has(name))forb.set(name,{name,why,kind,quotes:[...new Set((quotes||[]).slice(0,2))],ruleIds:[...new Set(ruleIds||[])]})}
+ // 1. Active L1 / red-gate cards that involve specific formula herbs (traceable to rule + facts).
+ for(const c of (alerts||[])){
+   if(!(c.level==='L1'||c.redGate))continue
+   const factQuotes=(c.refs||[]).map(id=>(facts||[]).find(f=>f.id===id)).filter(Boolean).map(f=>f.raw)
+   for(const h of (c.rx||[])){
+     const nm=String(h).replace(/\s*\d.*$/,'')
+     const q=factQuotes.length?factQuotes:[lines.find(l=>l.text.includes(nm))?.text].filter(Boolean)
+     ban(nm,'命中高危红灯「'+(c.title||c.id)+'」，须先剔除或双签','rule-card',q,[c.id])
+   }
+ }
+ // 2. Text signals from 01–03, each carrying the exact original line(s) it matched.
+ const signals=[
+   {key:'anticoag',re:/利伐沙班|华法林|阿哌沙班|达比加群|依诺肝素|氯吡格雷|阿司匹林|抗凝/,why:'抗凝/胃黏膜出血基线，活血药须留意出血风险',herbs:['当归','川芎','三七','丹参']},
+   {key:'gastritis',re:/胃炎|黑便|呕血|消化道出血/,why:'既往胃炎/消化道出血基线，活血药须留意出血风险',herbs:['当归','川芎','三七','丹参']},
+   {key:'liver',re:/伊立替康|肝功|肝损伤|胆红素|黄疸|瘙痒|胆道支架|胆道梗阻|ALT|AST|TBIL/i,why:'肝毒性/肝功或胆道风险基线，须先排除并保证监测',herbs:['黄药子','生何首乌','何首乌','土三七']}
+ ]
+ for(const s of signals){
+   const q=lines.filter(l=>s.re.test(l.text)).map(l=>l.boxLabel+'：'+l.text)
+   if(!q.length)continue
+   for(const n of s.herbs){const prev=forb.get(n);if(prev){prev.quotes=[...new Set([...prev.quotes,...q])].slice(0,2)}else ban(n,s.why,s.key,q,[])}
+ }
+ // 3. Toxic herbs requiring explicit processing — excluded from auto-draft by default.
+ for(const n of ['附子','川乌','草乌','半夏','天南星','甘遂','马钱子'])ban(n,'毒性列管药材，须医师另行核定炮制与剂量，不进入自动草稿','toxic-policy',[],[])
+ return {lines,txt,forb,anticoag:signals[0].re.test(txt),gastritis:signals[1].re.test(txt),liver:signals[2].re.test(txt)}
+}
+function buildCandidates27(){
+ const risk=candRisk27()
+ const scored=CAND_TEMPLATES27.map(t=>{
+   const matches=risk.lines.map(l=>({l,kw:(l.text.match(new RegExp(t.fit.source,t.fit.flags.includes('i')?'i':'','g'))||[])})).filter(m=>m.kw.length)
+   return {t,matches,score:matches.reduce((a,m)=>a+m.kw.length,0)}
+ })
+ const matched=scored.filter(x=>x.score>0).sort((a,b)=>b.score-a.score)
+ const chosen=(matched.length?matched:scored).slice(0,2)
+ return chosen.map(({t,matches})=>{
+   const rows=[],avoid=[]
+   let hasGanCao=false,hasHaiZao=false
+   for(const h of t.herbs){
+     if(risk.forb.has(h.name)){avoid.push(risk.forb.get(h.name));continue}
+     if(h.name==='甘草')hasGanCao=true
+     if(h.name==='海藻')hasHaiZao=true
+     rows.push({...h})
+   }
+   // Eighteen Incompatibilities: 甘草 × 海藻 — keep the earlier herb, drop the later with reason.
+   if(hasGanCao&&hasHaiZao){
+     const gz=rows.findIndex(r=>r.name==='甘草'),hz=rows.findIndex(r=>r.name==='海藻')
+     const drop=gz>=0&&hz>=0?(gz<=hz?'海藻':'甘草'):null
+     if(drop){const i=rows.findIndex(r=>r.name===drop)
+       if(i>=0){avoid.push({name:drop,why:'十八反：甘草 × 海藻配伍须复核，草稿先行规避',kind:'incompat',quotes:['模板内同时含甘草与海藻'],ruleIds:['CN25-GC']});rows.splice(i,1)}}
+   }
+   const uniqAvoid=avoid.filter((a,i)=>avoid.findIndex(b=>b.name===a.name)===i)
+   const basis=matches.length
+     ?{mode:'matched',lines:matches.map(m=>({boxLabel:m.l.boxLabel,text:m.l.text,kw:m.kw}))}
+     :{mode:'fallback',lines:[],reason:'01–03 未命中证型关键词，默认列出全部基础模板供医师参考'}
+   const reason=matches.length?t.why+'（已剔除 '+uniqAvoid.length+' 味风险药）':t.why
+   return {id:t.id,name:t.name,why:reason,rows,avoid:uniqAvoid,basis}
+ })
+}
+function renderCandTraceBox28(parent,tr){
+ if(!tr)return
+ const box=put(parent,'div','','candTraceBox28')
+ box.style.cssText='margin-top:8px;padding:8px 10px;border-radius:8px;border:1px dashed rgba(143,216,204,.35);background:rgba(15,118,110,.06);font-size:12px;color:#cfe9e4;line-height:1.55'
+ put(box,'b',tr.basis?.mode==='fallback'?'为什么出这个方：默认模板（未命中证型关键词）':'为什么出这个方：命中病历原文，匹配规则模板「'+tr.templateName+'」')
+ if(tr.basis?.lines?.length){
+   const ul=put(box,'ul','');ul.style.cssText='margin:4px 0;padding-left:16px'
+   for(const l of tr.basis.lines){
+     const li=put(ul,'li','')
+     put(li,'span',l.boxLabel+'：'+l.text+' ')
+     const s=put(li,'small','（命中词：'+l.kw.join('、')+'）');s.style.cssText='color:#8fd8cc'
+   }
+ }else if(tr.basis?.reason)put(box,'div',tr.basis.reason)
+ put(box,'div',(tr.at?'逐味依据（采纳草稿快照）：':'逐味依据：')+tr.herbs.map(h=>h.name+' '+(h.dose||'')+(h.unit||'g')+'（'+h.why+'）').join('；'))
+ const changes=tr.changes||[]
+ if(changes.length){
+   const mod=put(box,'div','医师后续调整（相对采纳草稿，共 '+changes.length+' 处）：','candMod28')
+   mod.style.cssText='margin-top:4px;color:#fbbf24;font-weight:600'
+   const ul=put(box,'ul','');ul.style.cssText='margin:2px 0;padding-left:16px;color:#fde68a'
+   for(const c of changes)put(ul,'li',c)
+ }else if(tr.at)put(box,'div','当前 04 拟方与采纳草稿一致（'+tr.herbs.length+' 味，未再改动）。')
+ if(tr.avoided?.length){
+   put(box,'div','已规避：'+tr.avoided.length+' 味 · 规避了什么、为什么：')
+   const ul=put(box,'ul','');ul.style.cssText='margin:2px 0 0;padding-left:16px'
+   for(const a of tr.avoided){
+     const li=put(ul,'li','')
+     li.append(a.name+' — '+a.why)
+     if(a.quotes?.length){const s=put(li,'small','　依据：'+a.quotes.join('；'));s.style.cssText='display:block;color:#9fb6c4'}
+     if(a.ruleIds?.length){const s=put(li,'small','　关联规则：'+a.ruleIds.join('、'));s.style.cssText='display:block;color:#f0c987'}
+   }
+ }
+ return box
+}
+function renderCandidates27(){
+ const out=$('candOut27');if(!out)return
+ out.hidden=false;out.replaceChildren()
+ const head=put(out,'div','','candHead27')
+ put(head,'strong','自动拟候选方 · 规则辅助草稿（可溯源）')
+ const close=put(head,'button','收起');close.type='button';close.onclick=()=>{out.hidden=true}
+ put(out,'p','按 01–03 病历与当前已命中的风险信号生成，逐味附依据、主动剔除禁忌药味，并给出可追溯的来源原文与规避理由。候选方不构成处方建议，须医师逐味确认并签核。','candNote27')
+ const cands=buildCandidates27()
+ let any=false
+ for(const c of cands){if(!c.rows.length)continue;any=true
+   const card=put(out,'div','','candCard27')
+   put(card,'h4',c.name)
+   put(card,'p',c.why,'candWhy27')
+   // Pre-adoption trace: why this template and which source lines matched
+   renderCandTraceBox28(card,{templateName:c.name,basis:c.basis,herbs:c.rows,avoided:c.avoid})
+   const list=put(card,'div','','candHerbs27')
+   list.style.marginTop='8px'
+   const checks=[]
+   for(const h of c.rows){
+     const lbl=put(list,'label','')
+     const cb=put(lbl,'input','');cb.type='checkbox';cb.checked=true
+     checks.push({cb,h})
+     lbl.append(' '+h.name+' '+(h.dose||'')+(h.unit||'g'))
+     const sm=put(lbl,'small','（'+h.why+'）');sm.title=h.why
+   }
+   const acts=put(card,'div','','candActs27')
+   const apply=put(acts,'button','采纳已勾选药味填入 04 拟方表','candApply27');apply.type='button'
+   const sync=()=>{apply.disabled=!checks.some(x=>x.cb.checked)}
+   for(const x of checks)x.cb.onchange=sync
+   const allBtn=put(acts,'button','全选/全不选');allBtn.type='button'
+   allBtn.onclick=()=>{const on=!checks.every(x=>x.cb.checked);for(const x of checks)x.cb.checked=on;sync()}
+   apply.onclick=()=>{
+     const chosen=checks.filter(x=>x.cb.checked)
+     const adopt=chosen.map(x=>({...x.h}))
+     if(!adopt.length)return
+     // Build trace from EXACTLY the confirmed herbs, plus the full candidate context
+     const trace={
+       templateId:c.id,templateName:c.name,basis:c.basis,
+       herbs:chosen.map(x=>({name:x.h.name,dose:x.h.dose,unit:x.h.unit,prep:x.h.prep,decoct:x.h.decoct,why:x.h.why})),
+       avoided:c.avoid,
+       at:new Date().toLocaleString('zh-CN')
+     }
+     rxMeta27.candTrace27=trace
+     rxMeta27.rows=adopt
+     rxMeta27.formula={...(rxMeta27.formula||{}),name:c.name+'（候选草稿）'}
+     log17({label:'候选方采纳 · '+c.name+' · '+adopt.length+' 味 · 已规避 '+c.avoid.length+' 味（可溯源）',target:()=>{ $('candTrace28')?.scrollIntoView({behavior:'smooth',block:'center'}) }})
+     renderRxTable27();syncRxFromTable27(true,true)
+     renderCandTrace28()
+     if($('candTrace28'))$('candTrace28').open=true
+     out.hidden=true
+     text('msg15','已采纳候选草稿 '+adopt.length+' 味 · 溯源已留存，请核对并签核')
+   }
+   sync()
+ }
+ if(!any)put(out,'p','当前暂无可生成的候选方，请核对 01–03 病历或直接录入拟方。','candNote27')
+}
+function renderCandTrace28(){
+ let box=$('candTrace28')
+ if(!box){
+   const anchor=$('candOut27');if(!anchor||!anchor.parentNode)return
+   box=document.createElement('details');box.id='orb-candTrace28';box.className='candTrace28'
+   box.style.cssText='margin:6px 0;padding:8px 12px;border-radius:9px;border:1px solid rgba(16,185,129,.35);background:rgba(16,185,129,.06)'
+   anchor.parentNode.insertBefore(box,anchor.nextSibling)
+ }
+ box.replaceChildren()
+ const tr=rxMeta27.candTrace27
+ if(!tr){box.hidden=true;return}
+ tr.changes=candTraceDiff28(tr)
+ box.hidden=false
+ const sum=put(box,'summary','候选方溯源 · '+tr.templateName+'（'+tr.herbs.length+' 味 · '+tr.at+'）');sum.style.cssText='cursor:pointer;color:#9ce7dc;font-size:12.5px;font-weight:600'
+ renderCandTraceBox28(box,tr)
+}
+window.guardCandTrace28=()=>{const tr=rxMeta27.candTrace27;if(!tr)return null;return {...tr,changes:candTraceDiff28(tr)}}
+if($('candBtn27'))$('candBtn27').onclick=()=>renderCandidates27()
+
+// --- Gate 2: Mandatory physician sign-off before prescription output ---
+let syncGate27=null
+let signoff28={name:'',confirmed:false,stamp:''}
+window.guardSignoff28=()=>signoff28
+const signoffReady28=()=>!!(signoff28.name.trim().length>=2&&signoff28.confirmed&&signoff28.stamp)
+function resetSignoff28(){signoff28={name:'',confirmed:false,stamp:''}}
+function renderSignoff28(box){
+ box=box||$('signoff28');if(!box)return
+ box.id='orb-signoff28'
+ box.replaceChildren()
+ const ready=signoffReady28();box.classList.toggle('ready',ready)
+ put(box,'div','第二关 · 执业医师确认与签核','signHead27')
+ put(box,'p','本系统仅作处方前风险预览，不自动开方、不取代 HIS 正式处方与法定 CA 电子签章。无论有无高危红灯，输出处方（复制回贴 HIS / 列印 Rp. 附单）前均须执业医师逐味核对并签核留痕。','signDesc27')
+ const row=put(box,'div','','signRow27')
+ const nameLbl=put(row,'label','')
+ put(nameLbl,'span','执业医师签名：')
+ const nameIn=put(nameLbl,'input','');nameIn.type='text';nameIn.maxLength=40;nameIn.placeholder='输入医师姓名 / 工号'
+ nameIn.value=signoff28.name
+ const dateLbl=put(row,'label','')
+ put(dateLbl,'span','签核日期：')
+ const dateTxt=put(dateLbl,'span',signoff28.stamp||'签核时自动生成')
+ const chkLbl=put(box,'label','我已逐味核对 04 拟方的药名、炮制、剂量与煎服法，知悉上述风险提示，确认对本处方承担执业医师责任','signChk27')
+ const chk=put(chkLbl,'input','');chk.type='checkbox';chk.checked=signoff28.confirmed
+ const state=put(box,'div',ready?'✓ 医师签核完成 · 可复制处方回贴 HIS 或列印 Rp. 附单':'待医师签名并勾选责任确认后方可输出处方','signState27')
+ const sync=()=>{
+   signoff28.name=nameIn.value.trim()
+   signoff28.confirmed=chk.checked
+   const base=signoff28.name.trim().length>=2&&signoff28.confirmed
+   signoff28.stamp=base?(signoff28.stamp||new Date().toLocaleDateString('zh-CN')):''
+   dateTxt.textContent=signoff28.stamp||'签核时自动生成'
+   const ok=signoffReady28();box.classList.toggle('ready',ok)
+   state.textContent=ok?'✓ 医师签核完成 · 可复制处方回贴 HIS 或列印 Rp. 附单':'待医师签名并勾选责任确认后方可输出处方'
+   state.style.color=ok?'#6ee7b7':'#f0c987'
+   if(typeof syncGate27==='function')syncGate27()
+ }
+ nameIn.oninput=sync;chk.onchange=sync
+ box.dataset.ready=String(ready)
+}
+
 // Section 03: Optional External Patent Medicine Verification (Z vs HKC)
 function refreshExtCodes27(){
  const name=($('extInput27')?.value||'').trim()
@@ -1427,7 +1723,7 @@ populateCaseSelect27()
 function loadCase27(i){
  const c=cases22[i]
  if(!c||taskTimer16!==null)return
- clear();field('sample').selectedIndex=samples.length-1
+ resetSignoff28();clear();field('sample').selectedIndex=samples.length-1
  const meta=c[4]||{}
  rxMeta27={
    rows:(meta.rows||parseRxLine27(c[3])).map(r=>({...r})),
@@ -1461,15 +1757,78 @@ if($('caseSelect27'))$('caseSelect27').onchange=()=>{
 
 const parts20=['note15','hx20','med20']
 let mapped20=null
+/* ---- v0.28 intake refinement: preclean + section-aware routing + doc-type gate ---- */
+const NOISE28=[
+ /^(?:临床|门诊|住院|急诊)?(?:复诊)?(?:病历|检验|检查|报告|超声|CT|病理|诊断|便签)\s*(?:记录|报告单|单|书)?(?:\s*[（(].*[）)])?\s*$/i,
+ /^(?:家属口述)?(?:用药)?便签/,
+ /^(?:姓名|性别|年龄|就诊日期|病历号|门诊号|住院号|科别|标本|送检|床号|联系电话|检查号|报告日期|仪器|设备|送检医师|送诊医师|患者|测试患者|脱敏)\s*[:：]/,
+ /^(?:测试患者|患者|脱敏)(?:\s*[（(].*[）)])?\s*$/,
+ /^SYN-|^20\d\d[-/.]\d\d[-/.]\d\d(?:\s|$)/,
+ /^(?:合成|SYNTHETIC|THETIC|TEST\s*[\.．]?\s*ONLY|TEST\.ONLY)/i,
+ /软件测试|仅供本院医生|不作证明用|非真实患者|非真实病历|仅供合成|仅限合成|虚构家属叙述/,
+ /^(?:医师签名|复核|审核|报告医师|诊断医师|签名)\s*[:：]?\s*$/,
+ /^\*{3,}|温馨提示|胶片费|扫码浏览|二维码|^(?:检验项目|结果|参考范围|参考区间|单位|提示)\s*$/
+]
+const SECTION28=[
+ {re:/^(?:主诉|当前主诉与症状)\s*[:：]?\s*$/,slot:0},
+ {re:/^(?:现病史|病史)\s*[:：]?\s*$/,slot:1},
+ {re:/^(?:既往史(?:与肿瘤基线)?|肿瘤基线|既往)\s*[:：]?\s*$/,slot:1},
+ {re:/^(?:在用西药与院外自用|在用西药|用药史|目前用药|伴随用药)\s*[:：]?\s*$/,slot:2},
+ {re:/^(?:今日拟方|当日拟方|今日中药拟方)/,slot:3}
+]
+const RX28=/^\s*(?:今日|当日|今日中药)?(?:中药)?(?:拟方|处方|开方)\s*[:：]\s*(.+)$/
+function isNoise28(line){
+ const t=line.trim()
+ return !t||NOISE28.some(p=>p.test(t))
+}
+function preclean28(text){
+ const kept=[],dropped=[]
+ for(const line of text.split(/\r?\n/)){
+   if(!line.trim())continue
+   if(isNoise28(line))dropped.push(line.trim())
+   else kept.push(line)
+ }
+ return {kept,dropped}
+}
+function docType28(lines){
+ const joined=lines.join('\n')
+ const hasNarrative=/主诉|现病史|既往史|拟方|服用|否认|瘙痒|乏力|黄疸|肿块|化疗|支架|口述/.test(joined)
+ const hasRx=lines.some(l=>RX28.test(l))
+ if(hasNarrative||hasRx)return 'narrative'
+ const tableHeaders=/检验项目|参考范围|参考区间|超声所见|影像所见|影像诊断|检查部位|检查设备|检验报告单|检查报告单|超声检查|CT诊断|病理诊断/.test(joined)
+ const numericRatio=lines.length?lines.filter(l=>/^\s*\d+(?:\.\d+)?\s*$/.test(l)).length/lines.length:0
+ if(tableHeaders||numericRatio>=0.25)return 'report'
+ return 'unknown'
+}
+const SYNTHETIC28=/合成|仅供.{0,8}测试|非真实(?:病历|患者|资料)|虚构|演示|SYNTHETIC|THETIC|TEST\s*[\.．]?\s*ONLY|SYN-\d|测试患者|仅供软件/i
+let synthConfirmed28=false
+function hasSynthetic28(text){return SYNTHETIC28.test(text||'')}
+function renderSynthGate28(el,onConfirm){
+ const chk=put(el,'label','我已核对原图，确认这是合成测试资料、未上传真实患者信息','ocrConfirm28')
+ const input=document.createElement('input');input.type='checkbox'
+ chk.prepend(input)
+ input.onchange=()=>{if(input.checked){synthConfirmed28=true;if(onConfirm)onConfirm()}}
+ return input
+}
+function sectionSlot28(line,section){
+ const t=line.trim()
+ if(/院外自带|院外自用|包装编号|国药准字|HKC|附子理中丸|香砂六君丸|中成药|自带药/.test(t))return 2
+ if(/用药|服用|方案|现用|目前使用|西药|保健品|利伐沙班|伊立替康|圣约翰草|抗凝|化疗|taking|treatment/i.test(t))return 2
+ if(/既往|病史|分期|基线|PDAC|胰腺|胃炎|化验|肝功|PLT|ALT|TBIL|CA19|支架|术后/.test(t))return 1
+ if(/主诉|症状|瘙痒|肿大|黑便|发热|畏寒|便溏|乏力|黄疸|腹痛|肿块/.test(t))return 0
+ return section
+}
 function partition20(raw,labels=[]){
- let idx=0
  const bins=[[],[],[]]
+ let section=0,li=0
  for(const line of raw.split(/\r?\n/)){
    if(!line.trim())continue
-   const slot=/主诉|症状|瘙痒|肿大|黑便|发热|畏寒|便溏|乏力/.test(line)?0:
-     /用药|服用|方案|现用|西药|保健品|利伐沙班|伊立替康|圣约翰草|抗凝|taking|treatment/i.test(line)?2:
-     /既往|病史|分期|基线|PDAC|胰腺|胃炎|化验|肝功|PLT|ALT|TBIL|支架/i.test(line)?1:0
-   bins[labels[idx++]??slot].push(line)
+   const t=line.trim()
+   const sec=SECTION28.find(s=>s.re.test(t))
+   if(sec){section=sec.slot;continue}
+   const label=labels.length?labels[li++]:undefined
+   const slot=labels.length?(label===3?undefined:label):sectionSlot28(line,section)
+   if(slot!==undefined&&slot!==null&&slot>=0&&slot<=2)bins[slot].push(line)
  }
  parts20.forEach((id,i)=>$(id).value=bins[i].join('\n'))
  mapped20=raw
@@ -1497,20 +1856,37 @@ function select22(i){
  selected22=i
  $('hint22').hidden=true
 }
-$('aiSort20').onclick=async()=>{
+function sortGate28(full){
+ if(!hasSynthetic28(full)&&!synthConfirmed28){
+   sortMeta28={blocked:'synth',raw:full}
+   renderSortMeta28();text('msg15','未识别到合成声明 · 请核对并确认后再分流');return true
+ }
+ if(docType28(full.split(/\r?\n/))==='report'&&!(sortMeta28&&sortMeta28.force)){
+   sortMeta28={blocked:true,raw:full}
+   renderSortMeta28();text('msg15','检验／报告类内容 · 建议仅转录留档');return true
+ }
+ return false
+}
+$('sort20').onclick=async()=>{
  const raw=$('paste20').value
  if(!raw.trim()||playback||intake012||taskTimer16!==null)return
+ if(sortGate28(raw))return
  const rev=epoch
- task16('正在按原文整理四区')
+ task16('正在智能分区…')
  try{
-   const response=await fetch('/api/partition',{method:'POST',headers:{'Content-Type':'application/json','X-Guard':'synthetic'},body:JSON.stringify({text:raw}),signal:AbortSignal.timeout(195000)})
+   const response=await fetch('/api/partition',{method:'POST',headers:{'Content-Type':'application/json','X-Guard':'synthetic'},body:JSON.stringify({text:raw}),signal:AbortSignal.timeout(20000)})
    if(!response.ok)throw Error()
    const {labels}=await response.json()
    task16('')
    if(rev===epoch&&raw===$('paste20').value)sort20(labels)
- }catch{task16('');text('msg15','AI 分区未完成，请核对原文与四格')}
+ }catch{
+   task16('')
+   if(rev===epoch&&raw===$('paste20').value){
+     sort20([])
+     if(!(sortMeta28&&sortMeta28.blocked))text('msg15','AI 分区暂不可用 · 已按本地规则分流，请核对四格')
+   }
+ }
 }
-$('sort20').onclick=()=>sort20([])
 $('ocrBtn').onclick=async()=>{
  const file=$('ocrFile').files[0],out=$('ocrOut')
  out.hidden=false;out.replaceChildren()
@@ -1530,34 +1906,76 @@ $('ocrBtn').onclick=async()=>{
    if(!res.ok){put(out,'p','图片识别未完成，请人工录入或核对原文','ocrWarn28');return}
    const d=await res.json()
    if(d.warning){put(out,'p',d.warning,'ocrWarn28');return}
+   synthConfirmed28=false
+   sortMeta28=null;renderSortMeta28()
    $('paste20').value=d.text||''
+   const {kept:ocrKept,dropped:ocrDropped}=preclean28(d.text||'')
+   const ocrType=docType28((d.text||'').split(/\r?\n/))
+   const synthOK=hasSynthetic28(d.text||'')
    const p=put(out,'p','已逐行转录 '+(d.lines||[]).length+' 行，未修改字词。请对照原图核对后点「自动分流填入四格」。')
+   put(out,'p','图片类型：'+(ocrType==='report'?'检验单／报告单（建议仅转录留档，不自动填方）':ocrType==='narrative'?'病历／便签（可分流填入四格）':'待人工判断')+'；预清洗将忽略 '+ocrDropped.length+' 行页眉／水印／合成声明。')
+   if(synthOK)put(out,'p','已识别到合成／测试声明，可作为合成资料继续。','ocrOk28')
+   else{
+     put(out,'p','未识别到「合成／测试」声明，请核对是否传错图、切勿上传真实患者资料；确认无误后方可分流填入四格。','ocrWarn28')
+     renderSynthGate28(out,()=>{text('msg15','已确认合成资料 · 可点「自动分流填入四格」')})
+   }
    if(d.low_count>0){
      const low=(d.lines||[]).filter(r=>r.low).map(r=>r.text).join('；')
      put(out,'p','低置信度 '+d.low_count+' 行，需重点核对：'+low,'ocrLow28')
    }
-   if(d.truncated)put(out,'p','共识别 '+d.total_lines+' 行，超过单次上限 20 行，已保留前 20 行；请精简图片或手工补录其余内容。','ocrWarn28')
-   text('msg15','图片已转录 · 请核对原文再分流')
+   if(d.truncated)put(out,'p',ocrType==='report'?'共识别 '+d.total_lines+' 行，超过单次上限 20 行，已保留前 20 行；表格类图片建议仅转录留档，勿自动填方。':'共识别 '+d.total_lines+' 行，超过单次上限 20 行，已保留前 20 行，可能漏掉末尾拟方；请精简图片或手工补录其余内容。','ocrWarn28')
+   text('msg15',synthOK?'图片已转录 · 请核对原文再分流':'图片已转录 · 需确认合成资料后再分流')
  }catch{out.replaceChildren();put(out,'p','图片识别未完成，请人工录入或核对原文','ocrWarn28')}
  finally{$('ocrBtn').disabled=false}
 }
-$('ocrFile').onchange=()=>{$('ocrOut').hidden=true;$('ocrOut').replaceChildren()}
-function sort20(labels){
+$('ocrFile').onchange=()=>{synthConfirmed28=false;$('ocrOut').hidden=true;$('ocrOut').replaceChildren()}
+let sortMeta28=null
+function renderSortMeta28(){
+ const el=$('sortMeta28')
+ if(!sortMeta28){el.hidden=true;el.replaceChildren();return}
+ el.hidden=false;el.replaceChildren()
+ const m=sortMeta28
+ if(m.blocked==='synth'){
+   put(el,'p','未识别到「合成／测试」声明，请核对是否传错图、切勿上传真实患者资料；确认无误后方可分流填入四格。','ocrWarn28 ocrMeta28')
+   renderSynthGate28(el,()=>sort20([]))
+   return
+ }
+ if(m.blocked){
+   put(el,'p','检测到检验单／报告单类内容，建议仅逐行转录留档，不自动填入四格，以免检验数值灌入「01 主诉症状」。','ocrWarn28 ocrMeta28')
+   const force=put(el,'button','仍要强制分流填入四格')
+   force.type='button';force.onclick=()=>{sortMeta28={force:true};sort20([])}
+   return
+ }
+ put(el,'p','已分流 '+m.kept+' 行 · 已忽略 '+m.dropped+' 行页眉／水印／合成声明；请核对四格内容与原句。','ocrMeta28')
+ const undo=put(el,'button','撤销分流 · 回到原文')
+ undo.type='button';undo.onclick=()=>{
+   if(sortMeta28&&sortMeta28.raw)$('paste20').value=sortMeta28.raw
+   sortMeta28=null;renderSortMeta28()
+   text('msg15','已回到转录原文，可修改后重新分流')
+ }
+}
+function sort20(labels=[]){
+ const full=$('paste20').value
+ if(sortGate28(full))return
+ const {kept,dropped}=preclean28(full)
  const notes=[],rx=[],slots=[]
  let i=0
- for(const line of $('paste20').value.split(/\r?\n/)){
-   const m=line.match(/^\s*(?:今日|当日|今日中药)?(?:中药)?拟方\s*[:：]\s*(.+)$/)
+ for(const line of full.split(/\r?\n/)){
    if(!line.trim())continue
    const label=labels[i++]
-   if(m)rx.push(m[1])
-   else {notes.push(line);slots.push(label===3?undefined:label)}
+   if(isNoise28(line))continue
+   const m=line.match(RX28)
+   if(m){rx.push(m[1].trim());continue}
+   notes.push(line);slots.push(label===3?undefined:label)
  }
  const raw=notes.join('\n')
  if(!raw.trim()||rx.join('、').length>450){text('msg15','病历不能为空');return}
  replace20(raw,rx.join('、'),false)
  if(labels.length){partition20(raw,slots);text('msg15','AI 已分区 · 请核对原句与拟方表')}
+ sortMeta28={kept:kept.length,dropped:dropped.length,raw:full}
+ renderSortMeta28()
 }
-$('paste20').onpaste=()=>setTimeout(()=>$('sort20').click(),0)
+$('paste20').onpaste=()=>{synthConfirmed28=false;sortMeta28=null;renderSortMeta28();setTimeout(()=>$('sort20').click(),0)}
 $('task16').onclick=()=>{
  const list=put(modal('本次执行轨迹'),'ol','')
  for(const row of rows17)put(list,'li',row.label)
@@ -1582,6 +2000,86 @@ function quote22(parent,r,ids){
    pos=f.end
  }
  row.append(chars.slice(pos).join(''))
+}
+
+// --- Inline Source Risk Annotation (click a highlight -> what it may cause, with evidence trace) ---
+function cardLevel28(c){
+ if(c.level==='L1'||c.redGate||c.urgent)return 'L1'
+ if(c.level==='L2'||c.high)return 'L2'
+ return 'L3'
+}
+function factAnnMap28(){
+ const map=new Map()
+ for(const c of (alerts||[])){
+   for(const id of (c.refs||[])){
+     if(!map.has(id))map.set(id,[])
+     map.get(id).push(c)
+   }
+ }
+ return map
+}
+function annotateQuote28(parent,r,annMap,outEl){
+ const p=put(parent,'p',r.id+'　','quote'),chars=Array.from(r.text||'')
+ let pos=0,count=0
+ const list=(facts||[]).filter(f=>f.record===r.id&&annMap.has(f.id)).sort((a,b)=>a.start-b.start||b.end-a.end)
+ for(const f of list){
+   if(!Number.isInteger(f.start)||!Number.isInteger(f.end)||f.start<pos||f.end>chars.length||chars.slice(f.start,f.end).join('')!==f.raw)continue
+   p.append(chars.slice(pos,f.start).join(''))
+   const cards=annMap.get(f.id)
+   const lvl=cards.some(c=>cardLevel28(c)==='L1')?'L1':cards.some(c=>cardLevel28(c)==='L2')?'L2':'L3'
+   const m=document.createElement('mark')
+   m.className='hl28 hl-'+lvl
+   m.dataset.factId=f.id
+   m.textContent=f.raw
+   m.tabIndex=0
+   m.setAttribute('role','button')
+   m.setAttribute('aria-label',f.raw+' · 点击查看风险提示')
+   m.title=f.name+' · 点击查看可能造成什么'
+   m.onclick=()=>renderFactRisk28(outEl,f,cards,r)
+   m.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();m.onclick()}}
+   p.append(m)
+   pos=f.end;count++
+ }
+ p.append(chars.slice(pos).join(''))
+ return count
+}
+function renderFactRisk28(outEl,f,cards,r){
+ if(!outEl)return
+ outEl.replaceChildren();outEl.hidden=false
+ const head=put(outEl,'div','','annHead28')
+ const b=put(head,'b',(cards[0]?('「'+f.raw+'」 · '):'')+'风险提示与来源依据')
+ const close=put(head,'button','收起');close.type='button';close.onclick=()=>{outEl.hidden=true;outEl.replaceChildren()}
+ put(outEl,'p','原文片段：'+(r?r.text:f.raw)+(f.state?('　状态：'+f.state):''),'quote')
+ put(outEl,'p',cards.length===1?'这句话命中了 1 条规则提醒，可能造成以下影响：':'这句话涉及 '+cards.length+' 条规则提醒，可能造成的影响如下：','annLead28')
+ for(const c of cards){
+   const lvl=cardLevel28(c)
+   const item=put(outEl,'div','','annCard28 ann-'+lvl)
+   put(item,'span',lvl+(lvl==='L1'?' 高危红灯':lvl==='L2'?' 临床留意':' 提示'),'annBadge28')
+   put(item,'strong',c.title||c.id)
+   put(item,'p',c.msg||'请人工复核。')
+   const foot=put(item,'div','','annFoot28')
+   put(foot,'small',c.source?('依据来源：'+c.source+(c.review?(' · '+c.review):'')):'规则核查')
+   const srcBtn=put(foot,'button','查看完整原文与出处 ↗');srcBtn.type='button'
+   srcBtn.onclick=()=>ruleSource17(c)
+   const atlasBtn=put(foot,'button','查看证据链 ↗');atlasBtn.type='button'
+   atlasBtn.onclick=()=>{const f0=facts.find(x=>x.id===f.id);if(f0)trace17(f0)}
+ }
+}
+function renderAnnSection28(out){
+ const annMap=factAnnMap28()
+ if(!records.length||!annMap.size)return
+ const sec=put(out,'details','','annSec28')
+ sec.open=true
+ const sum=put(sec,'summary','原文风险标注 · 共 '+annMap.size+' 处重点已标色（红=高危红灯 L1、橙=临床留意 L2、蓝=提示 L3），点击色块查看可能造成什么')
+ const wrap=put(sec,'div','','annWrap28')
+ const detail=put(wrap,'div','');detail.hidden=true;detail.className='annDetail28'
+ let total=0
+ for(const r of records){
+   const block=put(wrap,'div','','annRec28')
+   const n=annotateQuote28(block,r,annMap,detail)
+   total+=n
+ }
+ if(!total)put(wrap,'p','当前规则核查未在原文定位到可标注的重点片段。')
 }
 
 // --- Unified Local + Server Medical Evidence Search (v0.27) ---
@@ -1984,23 +2482,29 @@ function render15(n,refresh=false){
    for(const c of otherCards)renderCard(c,out)
  }
 
+ // 2b. Inline source risk annotation (click a highlight -> what it may cause)
+ renderAnnSection28(out)
+
  // 3. Gate 1 (Online Preview Layer Sign-Off Bar)
  const gate=put(out,'section','','gate27 '+(redCards.length?'red':'ok'))
  gate.id='orb-gate27'
  const gHead=put(gate,'div','','gateHead27')
+ const signSection=put(out,'section','','',/*append after gate*/)
+ let copyBtn,rpBtn
  if(!redCards.length){
    put(gHead,'strong','第一关（线上先行预览）· 常规无红灯，零干扰放行')
-   put(gate,'p','当前处方未命中 L1 级高危红灯／超量禁忌，可直接复制纯文本处方回贴 HIS 系统，或列印白底 Rp. 核对附单交药房复核。')
+   put(gate,'p','当前处方未命中 L1 级高危红灯／超量禁忌，可按下方第二关完成医师签核后复制纯文本处方回贴 HIS 系统，或列印白底 Rp. 核对附单交药房复核。')
    const btns=put(gate,'div','','gateBtns27')
-   const copyBtn=put(btns,'button','一键复制已修订纯文本处方（回贴 HIS）','gateCopy27')
+   copyBtn=put(btns,'button','一键复制已修订纯文本处方（回贴 HIS）','gateCopy27')
    copyBtn.type='button'
    copyBtn.onclick=async()=>{
+     if(!signoffReady28()){signSection.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});return}
      const txt=formatPlainRx27()
      try{await navigator.clipboard.writeText(txt)}catch{}
      copyBtn.textContent='✓ 已复制纯文本处方（可直接粘贴至 HIS）'
      setTimeout(()=>{copyBtn.textContent='一键复制已修订纯文本处方（回贴 HIS）'},2500)
    }
-   const rpBtn=put(btns,'button','预览 / 列印白底 1 页 Rp. 核对附单 ↗','gatePrimary27')
+   rpBtn=put(btns,'button','预览 / 列印白底 1 页 Rp. 核对附单 ↗','gatePrimary27')
    rpBtn.type='button';rpBtn.onclick=()=>report()
  }else{
    put(gHead,'strong','第一关（线上先行预览门禁）· 命中 '+redCards.length+' 项 L1 高危红灯，请二选一')
@@ -2018,27 +2522,34 @@ function render15(n,refresh=false){
    reasonIn.placeholder='请填写简短临床理由（如：已嘱停用圣约翰草并加查肝功/胆红素，门诊双签把关）'
    reasonIn.value=gate27.reason||''
    const actRow=put(gate,'div','','gateBtns27')
-   const copyBtn=put(actRow,'button','复制纯文本处方（回贴 HIS）','gateCopy27')
+   copyBtn=put(actRow,'button','复制纯文本处方（回贴 HIS）','gateCopy27')
    copyBtn.type='button'
-   const rpBtn=put(actRow,'button','预览 / 列印白底 1 页 Rp. 核对附单 ↗','gatePrimary27')
+   rpBtn=put(actRow,'button','预览 / 列印白底 1 页 Rp. 核对附单 ↗','gatePrimary27')
    rpBtn.type='button'
-   const syncGate=()=>{
-     gate27.confirmed=chk.checked
-     gate27.reason=reasonIn.value.trim()
-     const ok=gate27.confirmed&&gate27.reason.length>=2
-     rpBtn.disabled=!ok;copyBtn.disabled=!ok;$('next15').disabled=!ok
-     if(ok){review='高危例外确认 · '+gate27.reason;sheet()}
-     text('msg15',ok?'已留痕高危例外，可生成白底 Rp. 核对附单（附医师双签栏）':'请先当场修方重跑，或勾选选项 B 并填写临床理由')
-   }
-   chk.onchange=syncGate;reasonIn.oninput=syncGate
-   syncGate()
+   chk.onchange=()=>{gate27.confirmed=chk.checked;if(gate27.confirmed&&gate27.reason.length>=2){review='高危例外确认 · '+gate27.reason;sheet()}syncGate27()}
+   reasonIn.oninput=()=>{gate27.reason=reasonIn.value.trim();if(gate27.confirmed&&gate27.reason.length>=2){review='高危例外确认 · '+gate27.reason;sheet()}syncGate27()}
    copyBtn.onclick=async()=>{
+     if(!(gate27.confirmed&&gate27.reason.length>=2&&signoffReady28())){signSection.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});return}
      try{await navigator.clipboard.writeText(formatPlainRx27())}catch{}
      copyBtn.textContent='✓ 已复制纯文本处方'
      setTimeout(()=>{copyBtn.textContent='复制纯文本处方（回贴 HIS）'},2200)
    }
    rpBtn.onclick=()=>report()
  }
+ // Second gate: mandatory physician sign-off for EVERY prescription output.
+ signSection.id='orb-signoffWrap28'
+ renderSignoff28(signSection)
+ syncGate27=()=>{
+   const l1ok=!redCards.length||(gate27.confirmed&&gate27.reason.trim().length>=2)
+   const signok=signoffReady28()
+   const ok=l1ok&&signok
+   if(copyBtn)copyBtn.disabled=!ok
+   if(rpBtn)rpBtn.disabled=!ok
+   $('next15').disabled=!ok
+   if(redCards.length)text('msg15',ok?'已留痕高危例外并签核，可生成白底 Rp. 核对附单（附医师双签栏）':(!l1ok?'请先当场修方重跑，或勾选选项 B 并填写临床理由':'请完成第二关医师签名与责任确认'))
+   else text('msg15',ok?'已签核 · 可复制处方回贴 HIS 或列印 Rp. 附单':'请完成第二关医师签名与责任确认后方可输出处方')
+ }
+ syncGate27()
  scroll.scrollTop=pos
 }
 let liveSeq27=0
@@ -2190,6 +2701,30 @@ $('switch15').onclick=()=>mode15(!simple15())
 if(!playback&&!['#professional','#ontology','#workspace'].includes(location.hash)){
  host.classList.add('simple15');render15(0)
 }else {text('switch15','返回核查单');$('switch15').hidden=!!playback}
+
+// Outer html/body are overflow:hidden (app shell); only #orb-scroll15 scrolls.
+// Forward wheel events from margins/headers/non-scrollable areas into #orb-scroll15,
+// while letting inner scrollable controls (e.g. long textareas) scroll natively first.
+window.addEventListener('wheel',e=>{
+ if(e.ctrlKey||e.metaKey||!e.deltaY)return
+ if(document.querySelector('dialog[open]')||root.querySelector('dialog[open]'))return
+ const sc=$('scroll15')
+ if(!sc||!sc.getClientRects().length)return
+ const canScrollEl=el=>{
+   if(!el||el.nodeType!==1)return false
+   const oy=getComputedStyle(el).overflowY
+   if(!['auto','scroll','overlay'].includes(oy)||el.scrollHeight<=el.clientHeight+1)return false
+   if(e.deltaY<0&&el.scrollTop>0)return true
+   if(e.deltaY>0&&el.scrollTop+el.clientHeight<el.scrollHeight-1)return true
+   return false
+ }
+ for(const n of e.composedPath()){
+   if(n===sc||n===root||n===document)break
+   if(canScrollEl(n))return
+ }
+ e.preventDefault()
+ sc.scrollTop+=e.deltaY
+},{capture:true,passive:false})
 
 orbitLanguage(root,host)
 layout(0)

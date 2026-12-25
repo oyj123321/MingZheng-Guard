@@ -67,10 +67,13 @@ with sync_playwright() as pw:
     if snap_dir:
         p.screenshot(path=str(snap_dir/'02_review.png'),full_page=True)
 
-    # 4. Gate 1 blocks until high-risk exception confirmed with clinical reason -> white 1-page Rp. checklist with double-sign box
+    # 4. Gate 1 blocks until high-risk exception confirmed with clinical reason, Gate 2 requires physician sign-off
     assert p.locator('#orb-next15').is_disabled()
     p.check('#orb-gateConfirm27')
     p.fill('#orb-gateReason27','已告知患者停用圣约翰草并急查肝功胆红素，门诊双签确认')
+    assert p.locator('#orb-next15').is_disabled()
+    p.fill('#orb-signoff28 input[type=text]','张医师')
+    p.check('#orb-signoff28 input[type=checkbox]')
     expect(p.locator('#orb-next15')).to_be_enabled()
     p.click('#orb-next15')
     expect(p.locator('#report #content .rp-sheet')).to_be_visible()
@@ -80,6 +83,7 @@ with sync_playwright() as pw:
     assert '【非本方高危干扰与急症排查置顶栏】' in rp_text
     assert '伊立替康' in rp_text and '利伐沙班' in rp_text
     assert '执业医师手写双签' in rp_text
+    assert '执业医师签核：张医师' in rp_text
     assert '调配：' in rp_text and '发药：' in rp_text
     if snap_dir:
         p.locator('#report #content .rp-sheet').screenshot(path=str(snap_dir/'04_rp_sheet.png'))
@@ -103,15 +107,57 @@ with sync_playwright() as pw:
     expect(p.locator('#orb-output15')).to_contain_text('甘草 × 海藻')
     expect(p.locator('#orb-output15')).to_contain_text('同名成分重复 · 党参')
 
-    # 7. Demo Case 4: Low-risk zero-friction pass + white Rp. sheet without double-signature box
+    # 7. Demo Case 4: Low-risk zero-friction pass (Gate 1) + mandatory Gate 2 sign-off, no double-signature box
     p.click('#orb-back15')
     p.select_option('#orb-caseSelect27','case:3')
     p.uncheck('#orb-ai16')
     p.click('#orb-next15')
     expect(p.locator('#orb-gate27')).to_contain_text('常规无红灯，零干扰放行')
+    assert p.locator('#orb-next15').is_disabled()
+    p.fill('#orb-signoff28 input[type=text]','李医师')
+    p.check('#orb-signoff28 input[type=checkbox]')
     p.click('#orb-next15')
     expect(p.locator('#report #content .rp-sheet')).to_be_visible()
     assert '执业医师手写双签' not in p.inner_text('#report #content')
+    assert '执业医师签核：李医师' in p.inner_text('#report #content')
+    p.keyboard.press('Escape')
+
+    # 8. Candidate formula drafting: rule-based, avoids L1 herbs with reasons, clinician adopts
+    p.click('#orb-back15')
+    p.select_option('#orb-caseSelect27','case:0')
+    expect(p.locator('#orb-candBtn27')).to_be_visible()
+    p.click('#orb-candBtn27')
+    expect(p.locator('#orb-candOut27 .candCard27').first).to_be_visible()
+    assert '已规避：' in p.inner_text('#orb-candOut27')
+    assert '为什么出这个方' in p.inner_text('#orb-candOut27')
+    p.locator('#orb-candOut27 .candCard27').first.locator('button.candApply27').click()
+    assert p.locator('#orb-rxBody27 tr').count()==7
+    expect(p.locator('#orb-candTrace28')).to_be_visible()
+    assert '养血祛风止痒方' in p.inner_text('#orb-candTrace28') or '温中健脾和胃方' in p.inner_text('#orb-candTrace28')
+
+    # 9. Source risk annotation + trace persistence through edit & print on Rp. sheet
+    p.uncheck('#orb-ai16')
+    p.click('#orb-next15')
+    p.wait_for_selector('.annSec28',timeout=25000)
+    expect(p.locator('.annSec28')).to_be_visible()
+    assert p.locator('.annSec28 mark.hl28').count() > 0
+    p.locator('.annSec28 mark.hl28').first.click()
+    expect(p.locator('.annSec28 .annDetail28 .annCard28').first).to_be_visible()
+    p.click('#orb-back15')
+    # Modify one dose -> trace is retained and records the edit delta
+    p.locator('#orb-rxBody27 input[aria-label$="单剂量"]').first.fill('15')
+    p.locator('#orb-rxBody27 input[aria-label$="单剂量"]').first.dispatch_event('change')
+    assert '医师后续调整' in p.text_content('#orb-candTrace28')
+    p.click('#orb-next15')
+    p.wait_for_selector('#orb-signoff28',timeout=25000)
+    if p.locator('#orb-gateConfirm27').count():
+        p.check('#orb-gateConfirm27')
+        p.fill('#orb-gateReason27','已复核风险并确认医师调整剂量')
+    p.fill('#orb-signoff28 input[type=text]','王医师')
+    p.check('#orb-signoff28 input[type=checkbox]')
+    p.click('#orb-next15')
+    expect(p.locator('#report .rp-trace')).to_be_visible()
+    assert '王医师' in p.inner_text('#report')
     p.keyboard.press('Escape')
 
     assert not errors,errors

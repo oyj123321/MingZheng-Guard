@@ -107,6 +107,12 @@ html,body{height:100%;margin:0!important;padding:0!important;overflow:hidden!imp
 .rp-exception{border:1.5px solid #b91c1c;background:#fff5f5;padding:10px 14px;margin:14px 0 10px;border-radius:4px;color:#111827}
 .rp-exception-title{color:#991b1b;font-weight:700;margin-bottom:6px;font-size:13.5px}
 .rp-sign-row{display:flex;justify-content:space-between;gap:16px;margin-top:8px;font-weight:600;flex-wrap:wrap}
+.rp-signoff{border:1.5px solid #0f766e;background:#f0fdfa;padding:9px 14px;margin:12px 0 10px;border-radius:4px;color:#111827}
+.rp-signoff .rp-exception-title{color:#0f766e}
+.rp-signoff small{color:#374151;font-size:11.5px}
+.rp-trace{border:1px solid #9ca3af;background:#f8fafc;padding:8px 12px;margin:10px 0;border-radius:4px;color:#1f2937;font-size:11.5px;line-height:1.5}
+.rp-trace-title{font-weight:700;color:#0f4c81;margin-bottom:4px}
+.rp-trace small{display:block;color:#4b5563;margin-top:4px;font-size:11px}
 .rp-pharm{width:100%;border-collapse:collapse;margin:12px 0 10px;border:1px solid #4b5563}
 .rp-pharm td{width:25%;padding:7px 10px;border:1px solid #6b7280;font-weight:700;font-size:13px;color:#111827}
 .rp-tips{font-size:12.5px;line-height:1.65;color:#1f2937;margin-top:8px;padding-top:6px;border-top:1px dashed #9ca3af}
@@ -119,7 +125,7 @@ html,body{height:100%;margin:0!important;padding:0!important;overflow:hidden!imp
  body,html,#paper,#sheet{height:auto!important;overflow:visible!important;width:auto!important;padding:0!important;margin:0!important;background:#ffffff!important;color:#111827!important}
  #paper{display:block!important}
  .rp-sheet{border:1.5px solid #111827!important;box-shadow:none!important;padding:16px 18px!important;font-size:12px!important}
- .rp-pinned,.rp-exception{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .rp-pinned,.rp-exception,.rp-signoff{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .rp-tag-l1,.rp-pinned-title,.rp-exception-title,.rp-stamp{color:#b91c1c!important}
  .rp-tag-l2{color:#b45309!important}
  #sheet .audit20{break-before:page;margin:0;font-size:11px;line-height:1.4;color:#111827!important}
@@ -535,7 +541,7 @@ function brief20(cards){
  const step2=urgent.length?'必查检验：优先急诊排查胆管炎／活动性出血，复核血常规、肝功及胆红素。':
    liver?'必查检验：优先补查肝功能（ALT/AST）及总胆红素（TBIL），并结合瘙痒／颈部肿大评估胆道梗阻与淋巴结。':
    '必查检验：核对当前化疗周期血常规、肝肾功能及报告采样日期。'
- const step3='安全原则：本系统仅作处方前风险拦截，不自动推荐替代中药方剂；高危红灯须当场修方或双签留痕，未命中不代表安全。'
+ const step3='安全原则：本系统仅作处方前风险预览，候选方为规则辅助草稿、须医师逐味确认并签核，不自动开方、不取代 HIS 正式处方与法定 CA 电子签章；高危红灯须当场修方或双签留痕，未命中不代表安全。'
  return {red,title,steps:[step1,step2,step3]}
 }
 function formatPlainRx27(){
@@ -655,6 +661,29 @@ function sheet(){
    put(sign,'span','执业医师手写双签：________________')
    put(sign,'span','签核日期：________________')
  }
+
+ // Candidate formula trace (rule-based draft provenance) — printed for auditability when adopted
+ const tr28=typeof window.guardCandTrace28==='function'?window.guardCandTrace28():null
+ if(tr28){
+   const tb=put(box,'div','','rp-trace')
+   put(tb,'div','【候选方溯源（规则辅助草稿）】模板：'+tr28.templateName+'　采纳时间：'+tr28.at,'rp-trace-title')
+   for(const l of (tr28.basis?.lines||[]))put(tb,'div','来源原文（'+l.boxLabel+'）：'+l.text+' → 命中证型词「'+l.kw.join('、')+'」')
+   if(tr28.basis?.mode==='fallback')put(tb,'div',tr28.basis.reason||'默认模板')
+   put(tb,'div','采纳药味与单味依据：'+tr28.herbs.map(h=>h.name+(h.dose?(' '+h.dose+h.unit):'')+'（'+h.why+'）').join('；'))
+   if(tr28.changes?.length)put(tb,'div','医师后续调整（相对采纳草稿）：'+tr28.changes.join('；')).style.fontWeight='700'
+   if(tr28.avoided?.length)put(tb,'div','规避药味与理由：'+tr28.avoided.map(a=>a.name+'（'+a.why+(a.ruleIds?.length?'，关联 '+a.ruleIds.join('、'):'')+'）').join('；'))
+   put(tb,'small','上述候选方为规则模板草稿，非自动处方；最终处方以医师修改与签核为准。')
+ }
+
+ // Gate 2: mandatory physician sign-off record (always shown, distinct from L1 dual-sign box)
+ const so=typeof window.guardSignoff28==='function'?window.guardSignoff28():null
+ const signoff=put(box,'div','','rp-signoff')
+ put(signoff,'div','【执业医师签核栏（处方输出前须逐味核对并签核）】','rp-exception-title')
+ const soLine=put(signoff,'div','')
+ const soName=(so&&so.name)||'________________'
+ const soDate=(so&&so.stamp)||'________'
+ soLine.textContent='执业医师签核：'+soName+'　签核日期：'+soDate+'　责任确认：'+(so&&so.confirmed?'☑ 已逐味核对并承担处方责任':'☐ 未签核')
+ put(signoff,'small','本附单为处方前安全预览留痕，不取代医院正式处方与法定 CA 电子签章。')
 
  // Fixed 4-box pharmacy verification grid
  const pharm=put(box,'table','','rp-pharm')

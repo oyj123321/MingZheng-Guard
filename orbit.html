@@ -543,7 +543,10 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
 .steps15 span[aria-current]:before,.app .top .mono:before,#orb-invite17 strong:before{
  content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#82f2da;margin:0 9px 2px 0;box-shadow:0 0 0 4px #59e4cf13,0 0 12px #64fbd994
 }
-#orb-scroll15{padding:2px 5px 12px 2px;scrollbar-gutter:stable}
+#orb-scroll15{padding:2px 5px 12px 2px;scrollbar-gutter:stable;scrollbar-width:auto;scrollbar-color:#3f8f8a #0b1724}
+#orb-scroll15::-webkit-scrollbar{width:10px}
+#orb-scroll15::-webkit-scrollbar-thumb{background:#3f8f8a;border-radius:6px}
+#orb-scroll15::-webkit-scrollbar-track{background:#0b1724}
 #orb-form15{background:var(--halo);border:1px solid #284557;border-radius:19px;box-shadow:var(--edge);padding:clamp(16px,2.2vw,26px)}
 #orb-flow h2{font-size:clamp(21px,2vw,26px);letter-spacing:.02em;margin:0 0 5px;color:#f0f9ff}
 #orb-flow p{color:#adc3d5;font-size:14px}
@@ -625,13 +628,72 @@ dialog::backdrop{background:#020914bd;backdrop-filter:blur(8px)}
 #orb-ocrOut{margin:6px 0 2px;padding:8px 10px;border-radius:8px;border:1px solid #2b4659;background:#0b1c2b;color:#cfe3ef;font-size:12.5px;line-height:1.6}
 #orb-ocrOut .ocrLow28{color:#f0c987}
 #orb-ocrOut .ocrWarn28{color:#e9a07a}
+#orb-sortMeta28{margin:6px 0 2px;padding:7px 10px;border-radius:8px;border:1px solid #2b4659;background:#0b1c2b;color:#cfe3ef;font-size:12px;line-height:1.6}
+#orb-sortMeta28 .ocrMeta28{margin:0 0 4px}
+#orb-sortMeta28 .ocrMeta28:last-child{margin-bottom:0}
+#orb-sortMeta28 button{margin:2px 6px 0 0;padding:3px 9px;font-size:11.5px}
+#orb-sortMeta28 .ocrWarn28{color:#e9a07a}
+#orb-ocrOut .ocrConfirm28,#orb-sortMeta28 .ocrConfirm28{display:flex;align-items:center;gap:7px;margin:6px 0 0;color:#f0c987;font-size:12px;cursor:pointer}
+#orb-ocrOut .ocrConfirm28 input,#orb-sortMeta28 .ocrConfirm28 input{width:auto;flex:0 0 auto;accent-color:#74e6d3}
+#orb-ocrOut .ocrOk28{color:#9ce7dc}
 .extChip27{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;background:#153442;border:1px solid #427d8b;color:#ccf6ee;font-size:12px;margin:4px 6px 0 0}
 .extChip27 button{color:#fda4af;font-weight:700;padding:0 3px}
+.annSec28{margin:14px 0;padding:12px 14px;border-radius:12px;border:1px solid #2f5c66;background:#0b1a26}
+.annSec28 summary{cursor:pointer;color:#9ce7dc;font-size:13px;font-weight:600;line-height:1.5}
+.annWrap28 .annRec28{margin-top:6px}
+.annWrap28 .quote{margin:8px 0}
+mark.hl28,#orb-flow mark.hl28{display:inline;margin:0 1px;padding:1px 4px;border-radius:5px;font-weight:600;cursor:pointer;transition:filter .12s;font-size:inherit}
+mark.hl28:hover,mark.hl28:focus{filter:brightness(1.12);outline:1px solid currentColor}
+mark.hl-L1,#orb-flow mark.hl-L1,#orb-flow .quote mark.hl-L1{background:#dc2626!important;color:#fff!important;border:0!important}
+mark.hl-L2,#orb-flow mark.hl-L2,#orb-flow .quote mark.hl-L2{background:#d97706!important;color:#fff!important;border:0!important}
+mark.hl-L3,#orb-flow mark.hl-L3,#orb-flow .quote mark.hl-L3{background:#2563eb!important;color:#fff!important;border:0!important}
+.annDetail28{margin:8px 0;padding:10px 12px;border-radius:10px;border:1px solid #3b6f7a;background:#091521}
+.annDetail28 .annHead28{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.annDetail28 .annHead28 b{color:#9ce7dc;font-size:13.5px}
+.annDetail28 .annHead28 button{padding:4px 10px;border-radius:7px;border:1px solid #3b6f7a;background:#13323e;color:#9df2e3;font-size:12px}
+.annDetail28 .annLead28{color:#cfe9e4;font-size:12.5px}
+.annCard28{margin-top:8px;padding:9px 11px;border-radius:9px;border-left:3px solid #2563eb;background:#0e202e}
+.annCard28.ann-L1{border-left-color:#ef4444}
+.annCard28.ann-L2{border-left-color:#f59e0b}
+.annCard28 strong{display:block;color:#e6f4ff;font-size:13px;margin:4px 0 4px}
+.annCard28 p{margin:0 0 6px;color:#cfe2ee;font-size:12.5px;line-height:1.6}
+.annBadge28{display:inline-block;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:700;background:#2563eb;color:#fff}
+.annCard28.ann-L1 .annBadge28{background:#dc2626}
+.annCard28.ann-L2 .annBadge28{background:#d97706}
+.annFoot28{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.annFoot28 small{flex:1;min-width:160px;color:#8aa9b8;font-size:11.5px}
+.annFoot28 button{padding:4px 10px;border-radius:7px;border:1px solid #3b6f7a;background:#13323e;color:#9df2e3;font-size:12px}
+.annHint28{display:block;color:#8aa9b8;font-size:12px;margin-top:4px}
 .rxHead27{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .rxHead27 strong{color:#9ce7dc;font-size:14.5px}
 .rxPasteRow27{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .rxPasteRow27 input{flex:1;min-width:220px;padding:7px 10px;border-radius:8px;border:1px solid #335668;background:#091521;color:#e6f4ff;font-size:13px}
 .rxPasteRow27 button,.rxAdd27{padding:6px 12px;border-radius:8px;border:1px solid #3b6f7a;background:#13323e;color:#9df2e3;font-size:12.5px;font-weight:600}
+#orb-candOut27{margin:8px 0 12px;padding:12px 14px;border-radius:10px;border:1px solid #2f5c66;background:#091722}
+#orb-candOut27 .candHead27{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+#orb-candOut27 .candHead27 strong{color:#9ce7dc;font-size:13.5px}
+#orb-candOut27 .candNote27{font-size:12px;color:#9fb6c4;line-height:1.5;margin:0 0 10px}
+#orb-candOut27 .candCard27{border:1px solid #274553;border-radius:9px;background:#0c1c29;padding:10px 12px;margin-top:8px}
+#orb-candOut27 .candCard27 h4{margin:0 0 4px;font-size:13.5px;color:#e6f4ff}
+#orb-candOut27 .candCard27 .candWhy27{font-size:12px;color:#8fd8cc;margin:0 0 8px}
+#orb-candOut27 .candHerbs27{display:flex;flex-wrap:wrap;gap:6px 12px;margin-bottom:8px}
+#orb-candOut27 .candHerbs27 label{display:flex;align-items:center;gap:5px;font-size:12.5px;color:#e6f4ff;cursor:pointer}
+#orb-candOut27 .candHerbs27 small{color:#8aa9b8;font-size:11.5px}
+#orb-candOut27 .candAvoid27{font-size:12px;color:#f0c987;line-height:1.5;margin:0 0 8px}
+#orb-candOut27 .candActs27{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#orb-candOut27 .candActs27 button{padding:6px 12px;border-radius:8px;border:1px solid #3b6f7a;background:#13323e;color:#9df2e3;font-size:12.5px;font-weight:600}
+#orb-candOut27 .candActs27 button.candApply27{background:#0f766e;border-color:#14b8a6;color:#fff}
+#orb-candOut27 .candActs27 button:disabled{opacity:.45;cursor:not-allowed}
+#orb-signoff28{margin-top:14px;padding:14px 18px;border-radius:14px;border:1.5px solid #3b6f7a;background:#0c1a26}
+#orb-signoff28.ready{border-color:#10b981;background:linear-gradient(140deg,#0d2a24,#0d1b26)}
+#orb-signoff28 .signHead27{font-size:13.5px;font-weight:650;color:#9ce7dc;margin-bottom:4px}
+#orb-signoff28 .signDesc27{font-size:12px;color:#9fb6c4;margin:0 0 10px;line-height:1.5}
+#orb-signoff28 .signRow27{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+#orb-signoff28 .signRow27 label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#e6f4ff;margin:0}
+#orb-signoff28 .signRow27 input[type=text]{padding:7px 10px;border-radius:7px;border:1px solid #335668;background:#091521;color:#e6f4ff;font-size:13px;min-width:180px}
+#orb-signoff28 .signChk27{display:flex!important;align-items:flex-start!important;gap:8px!important;font-size:12.5px;color:#e6f4ff!important;cursor:pointer}
+#orb-signoff28 .signState27{font-size:12px;color:#f0c987;margin-top:6px}
+#orb-signoff28.ready .signState27{color:#6ee7b7}
 .rxTableWrap27{overflow-x:auto;border:1px solid #284655;border-radius:9px;background:#091420}
 .rxTable27{width:100%;border-collapse:collapse;font-size:13px}
 .rxTable27 th{text-align:left;padding:7px 8px;background:#102333;color:#8edfd2;font-weight:600;border-bottom:1px solid #284655;white-space:nowrap}
@@ -931,6 +993,10 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
 .gate27.ok{border-color:rgba(16,185,129,.35)!important;background:linear-gradient(145deg,rgba(6,78,59,.16),#0b0b0e 58%)!important}
 .gateChoice27{background:#070709!important;border:1px solid rgba(255,255,255,.09)!important}
 .gateChoice27 label{color:#e4e4e7!important}
+#orb-candOut27{background:#0b0b0e!important;border-color:rgba(255,255,255,.12)!important}
+#orb-candOut27 .candCard27{background:#101014!important;border-color:rgba(255,255,255,.09)!important}
+#orb-signoff28{background:#0b0b0e!important;border-color:rgba(255,255,255,.14)!important}
+#orb-signoff28.ready{background:linear-gradient(145deg,rgba(6,78,59,.16),#0b0b0e 58%)!important;border-color:rgba(16,185,129,.4)!important}
 .gatePrimary27{background:#f4f4f5!important;color:#09090b!important;border-radius:999px!important;font-weight:650}
 .gateCopy27{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.16)!important;color:#f4f4f5!important;border-radius:999px!important}
 .gateCopy27:hover{background:rgba(255,255,255,.12)!important}
@@ -1070,7 +1136,8 @@ button.proofCard:hover,.sourceLink:hover{border-color:rgba(255,255,255,.26)!impo
 <div class="ocrRow28"><input id="orb-ocrFile" type="file" accept="image/jpeg,image/png" aria-label="选择合成病历图片"><button id="orb-ocrBtn" type="button">识别图片文字</button><small>仅限合成图片，逐行转录后请对照原图核对。</small></div>
 <div id="orb-ocrOut" hidden></div>
 <textarea id="orb-paste20" placeholder="仅限合成资料。可粘贴整段病历，拟方另起一行以“今日拟方：”开头，系统将自动分流至 01–04 四区并拆行填表。"></textarea>
-<button id="orb-sort20" type="button">自动分流填入四格</button> <button id="orb-aiSort20" type="button">用 AI 智能分区</button> <small>按关键词自动分流，请核对混合语句及剂量规格。</small></details></div>
+<button id="orb-sort20" type="button">自动分流填入四格</button> <small>优先 AI 按语义分区，不可用时自动回退本地规则；先过滤页眉/水印，请核对混合语句及剂量规格。</small></details>
+<div id="orb-sortMeta28" hidden></div></div>
 <div id="orb-grid20">
 <label>01　当前主诉与症状<textarea id="orb-note15" class="quote" placeholder="当前主诉、危险症状与出现时间"></textarea></label>
 <label>02　既往史与肿瘤基线<textarea id="orb-hx20" class="quote" placeholder="肿瘤诊断、分期、既往史与近期检验缺口"></textarea></label>
@@ -1089,8 +1156,9 @@ button.proofCard:hover,.sourceLink:hover{border-color:rgba(255,255,255,.26)!impo
 <div class="sec27 secFull27">
 <div class="rxHead27">
 <strong>04　今日中药拟方（结构化明细表）</strong>
-<div><button id="orb-rxAdd27" type="button" class="rxAdd27">＋ 添加药味</button></div>
+<div><button id="orb-candBtn27" type="button" class="rxAdd27">自动拟候选方</button> <button id="orb-rxAdd27" type="button" class="rxAdd27">＋ 添加药味</button></div>
 </div>
+<div id="orb-candOut27" hidden></div>
 <div class="rxPasteRow27">
 <input id="orb-rxPaste27" placeholder="快捷录方：贴上整行自动拆行，如 当归 10g、白芍 10g、何首乌 15g、黄药子 6g（冲服）" aria-label="粘贴整行药味自动拆行">
 <button id="orb-rxSplit27" type="button">自动拆行填表</button>
