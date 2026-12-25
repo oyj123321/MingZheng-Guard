@@ -52,7 +52,7 @@ with sync_playwright() as pw:
     expect(p.locator('#orb-gate27')).to_be_visible()
     expect(p.locator('.lead20')).to_contain_text('避忌药味')
     expect(p.locator('.lead20')).to_contain_text('必查检验')
-    expect(p.locator('.lead20')).to_contain_text('安全原则')
+    expect(p.locator('.lead20')).to_contain_text('定位：开单前安全副驾')
     expect(p.locator('#orb-output15')).to_contain_text('L1 高危红灯')
     expect(p.locator('#orb-output15')).to_contain_text('L2 / L3 临床留意与基线排查')
     # Expand 2D Clinical Rules & Evidence Graph in-place + test Global Rule Network entry
@@ -134,7 +134,7 @@ with sync_playwright() as pw:
     guide_txt = p.inner_text('#orb-candOut27')
     assert '白鲜皮' in guide_txt
     assert '玄参' in guide_txt
-    assert '非代开方' in guide_txt
+    assert '不自动填入 04 拟方表' in guide_txt
     assert p.locator('#orb-rxBody27 tr').count() == rows_before
 
     # 9. Source risk annotation + auto-shown guardrail panel on L1 + Rp. sheet without candidate trace

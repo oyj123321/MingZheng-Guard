@@ -177,8 +177,8 @@ function orbitLanguage(root,host){
   '优先补查肝功能（ALT/AST）及总胆红素（TBIL），并结合瘙痒／颈部肿大评估胆道梗阻与淋巴结。':'Prioritize liver function (ALT/AST) and total bilirubin (TBIL), and assess pruritus / neck swelling for biliary obstruction and lymph nodes.',
   '本系统仅作处方前风险拦截，不自动推荐替代中药方剂；高危红灯须当场修方或双签留痕，未命中不代表安全。':'Pre-prescription risk screening only; no substitute formula is recommended. Fix L1 red lights or dual-sign; no match does not mean safe.',
   '安全原则：本系统仅作开单前安全副驾，不自动代开整方、不替代医院 HIS 正式处方与法定 CA 电子签章；高危红灯须当场修方或由医师填理由勾选例外留痕，未命中不代表安全。':'Safety principle: pre-prescription safety copilot only. The system never prescribes full formulas automatically or replaces the official HIS prescription / statutory CA e-signature. Fix L1 red lights or record a clinician exception with rationale; no match does not mean safe.',
-  '避坑引导（非代开方）':'Avoidance guide (no auto-Rx)','第二关 · 执业医师确认与签核':'Gate 2 · Clinician confirmation and sign-off','执业医师签名：':'Clinician signature:','签核日期：':'Sign-off date:','签核时自动生成':'Generated on sign-off','我已逐味核对 04 拟方的药名、炮制、剂量与煎服法，知悉上述风险提示，确认对本处方承担执业医师责任':'I have verified each herb, preparation, dose and decoction in section 04, acknowledged the risk alerts, and accept clinician responsibility for this prescription','✓ 医师签核完成 · 可复制处方回贴 HIS 或列印 Rp. 附单':'✓ Signed off · may copy back to HIS or print the Rp. sheet','待医师签名并勾选责任确认后方可输出处方':'Clinician signature and responsibility confirmation required before output','请先完成第二关医师签名与责任确认后方可输出处方':'Complete Gate 2 clinician signature and confirmation before output','请先完成第二关医师签名与责任确认再预览 Rp. 附单':'Complete Gate 2 clinician signature and confirmation before previewing the Rp. sheet','已签核 · 可复制处方回贴 HIS 或列印 Rp. 附单':'Signed off · may copy back to HIS or print the Rp. sheet','已留痕高危例外并签核，可生成白底 Rp. 核对附单（附医师双签栏）':'High-risk exception recorded and signed off · Rp. sheet with dual-signature box available','请完成第二关医师签名与责任确认':'Complete Gate 2 clinician signature and confirmation',
-  '避坑引导 · 负向排雷与参考方向（非代开方）':'Avoidance guide · negative guardrails & reference directions (no auto-Rx)','仅在拦截/风险核查后做同通路负向排雷与方向提示；不提供成方、不给剂量、不自动填入 04 拟方表，不替代医师自主辨证开方。':'Negative pathway guardrails and directional notes only; no full formula, no doses, no auto-fill into section 04, never replaces clinician syndrome differentiation.','01 主诉症状':'01 Chief complaint','02 既往史与基线':'02 History & baseline','03 在用西药':'03 Current western drugs',
+  '避坑引导':'Avoidance guide','第二关 · 执业医师确认与签核':'Gate 2 · Clinician sign-off','执业医师签名：':'Clinician signature:','签核日期：':'Sign-off date:','签核时自动生成':'Generated on sign-off','我已逐味核对 04 拟方的药名、炮制、剂量与煎服法，知悉上述风险提示，确认对本处方承担执业医师责任':'I have verified each herb, preparation, dose and decoction in section 04, acknowledged the risk alerts, and accept clinician responsibility for this prescription','✓ 医师签核完成 · 可复制处方回贴 HIS 或列印 Rp. 附单':'✓ Signed off · may copy back to HIS or print the Rp. sheet','待医师签名并勾选责任确认后方可输出处方':'Clinician signature and responsibility confirmation required before output','请先完成第二关医师签名与责任确认后方可输出处方':'Complete Gate 2 clinician signature and confirmation before output','请先完成第二关医师签名与责任确认再预览 Rp. 附单':'Complete Gate 2 clinician signature and confirmation before previewing the Rp. sheet','已签核 · 可复制处方回贴 HIS 或列印 Rp. 附单':'Signed off · may copy back to HIS or print the Rp. sheet','已留痕高危例外并签核，可生成白底 Rp. 核对附单（附医师双签栏）':'High-risk exception recorded and signed off · Rp. sheet with dual-signature box available','请完成第二关医师签名与责任确认':'Complete Gate 2 clinician signature and confirmation',
+  '避坑引导 · 负向排雷与参考方向':'Avoidance guide · negative guardrails & directions','仅作同通路避坑与方向参考，不自动填入 04 拟方表。':'Same-pathway avoidance and directional notes only; never auto-fills section 04.','01 主诉症状':'01 Chief complaint','02 既往史与基线':'02 History & baseline','03 在用西药':'03 Current western drugs',
   '原文风险标注 · 共 ':'Source risk annotation · ',' 处重点已标色（红=高危红灯 L1、橙=临床留意 L2、蓝=提示 L3），点击色块查看可能造成什么':' highlights (red = L1 high risk, orange = L2 caution, blue = L3 note). Click a highlight to see what it may cause','点击查看风险提示':'Click to view risk alerts','点击查看可能造成什么':'Click to see what this may cause','风险提示与来源依据':'Risk alerts and evidence','原文片段：':'Source excerpt: ','状态：':'State: ','这句话命中了 1 条规则提醒，可能造成以下影响：':'This text matched 1 rule alert. Possible impact: ','这句话涉及 ':'This text involves ',' 条规则提醒，可能造成的影响如下：':' rule alerts. Possible impacts: ','依据来源：':'Source: ','查看完整原文与出处 ↗':'Full source and citation ↗','查看证据链 ↗':'View evidence chain ↗','当前规则核查未在原文定位到可标注的重点片段。':'No highlightable source spans were located by current rules.','提示：带色块的重点片段可直接点击查看可能造成什么。':'Tip: click highlighted spans to see what they may cause.','高危红灯':' high risk','临床留意':' caution',
   '规则随附 · ':'Rule-attached · ',
   '规则随附':'Rule-attached',
@@ -1452,7 +1452,7 @@ function buildGuardrailGuide28(){
  if(bleed.length)groups.push({title:'出血同通路避坑（抗凝 / 胃炎基线）',items:bleed,tone:'caution'})
  const dirs=[]
  if(risk.liver||risk.itch){
-   dirs.push('若已排查非胆道梗阻、且经医师独立辨证确认后，可参考低肝毒方向（如玄参、麦冬等；仅作方向提示，不给成方与剂量，须由医师自主开方）。')
+   dirs.push('排查非梗阻、经辨证后可参考低肝毒方向（如玄参、麦冬等）。')
  }
  if(risk.anticoag||risk.gastritis){
    dirs.push('若需止痒/养阴或扶正，注意与抗凝/胃炎用药核对出血风险；是否保留或替换由接诊医师自主决定。')
@@ -1464,9 +1464,9 @@ function renderGuardrailPanel28(out,collapsible=true){
  out.hidden=false;out.replaceChildren()
  out.classList.add('guardGuide28')
  const head=put(out,'div','','candHead27')
- put(head,'strong','避坑引导 · 负向排雷与参考方向（非代开方）')
+ put(head,'strong','避坑引导 · 负向排雷与参考方向')
  if(collapsible){const close=put(head,'button','收起');close.type='button';close.onclick=()=>{out.hidden=true}}
- put(out,'p','仅在拦截/风险核查后做同通路负向排雷与方向提示；不提供成方、不给剂量、不自动填入 04 拟方表，不替代医师自主辨证开方。','candNote27')
+ put(out,'p','仅作同通路避坑与方向参考，不自动填入 04 拟方表。','candNote27')
  const {groups,dirs}=buildGuardrailGuide28()
  if(!groups.length&&!dirs.length){
    put(out,'p','当前 01–03 病历未命中需展开的同通路避坑项；仍请医师独立辨证核对剂量与炮制。','candNote27')
@@ -1490,7 +1490,7 @@ function renderGuardrailPanel28(out,collapsible=true){
    const ul=put(dirCard,'ul','');ul.style.cssText='margin:4px 0 0;padding-left:18px;font-size:12.5px;line-height:1.55'
    for(const d of dirs)put(ul,'li',d)
  }
- put(out,'small','注：示范避坑药味与参考方向仅用于合成用例演示，入库前须对照现行版《中国药典》核对标准上限与炮制规定。','guardNote28')
+ put(out,'small','示范药味仅供参考，入库前须核对现行版《中国药典》。','guardNote28')
 }
 if($('candBtn27'))$('candBtn27').onclick=()=>renderGuardrailPanel28($('candOut27'),true)
 
@@ -1508,8 +1508,8 @@ function renderSignoff28(box){
  box.id='orb-signoff28'
  box.replaceChildren()
  const ready=signoffReady28();box.classList.toggle('ready',ready)
- put(box,'div','第二关 · 执业医师确认与签核','signHead27')
- put(box,'p','本系统仅作处方前风险预览，不自动开方、不取代 HIS 正式处方与法定 CA 电子签章。无论有无高危红灯，输出处方（复制回贴 HIS / 列印 Rp. 附单）前均须执业医师逐味核对并签核留痕。','signDesc27')
+ put(box,'div','第二关 · 医师复核签核','signHead27')
+ put(box,'p','输出处方（复制回贴 HIS / 列印附单）前请完成签名与确认。','signDesc27')
  const row=put(box,'div','','signRow27')
  const nameLbl=put(row,'label','')
  put(nameLbl,'span','执业医师签名：')
@@ -2413,7 +2413,7 @@ function render15(n,refresh=false){
    rpBtn.type='button';rpBtn.onclick=()=>{if(!gatesReady28()){signSection.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});return}report()}
  }else{
    put(gHead,'strong','第一关（线上先行预览门禁）· 命中 '+redCards.length+' 项 L1 高危红灯，请二选一')
-   put(gate,'small','本系统仅作 HIS 签名前先行安全预览，不取代医院正式处方与法定 CA 电子签章。')
+   put(gate,'small','仅作开单前安全预览，须在 HIS 正式签发。')
    const btns=put(gate,'div','','gateBtns27')
    const backEdit=put(btns,'button','选项 A：返回当场修方并重跑','reviseBtn27')
    backEdit.type='button';backEdit.onclick=()=>render15(0)
@@ -2421,7 +2421,7 @@ function render15(n,refresh=false){
    const lbl=put(choiceB,'label','')
    const chk=put(lbl,'input','')
    chk.type='checkbox';chk.id='orb-gateConfirm27';chk.checked=!!gate27.confirmed
-   lbl.append('选项 B：高危例外确认 —— 临床评估后确需保留上述高危项，已完成评估并安排必要检验（仅作医师核查留痕，列印附单将自动印出「执业医师手写双签栏」）')
+   lbl.append('选项 B：高危例外确认 —— 评估后确需保留上述高危项，已安排必要检验（附单将印出「医师手写双签栏」）')
    const reasonIn=put(choiceB,'input','')
    reasonIn.type='text';reasonIn.id='orb-gateReason27';reasonIn.maxLength=120
    reasonIn.placeholder='请填写简短临床理由（如：已嘱停用圣约翰草并加查肝功/胆红素，门诊双签把关）'
