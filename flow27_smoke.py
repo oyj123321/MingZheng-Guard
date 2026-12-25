@@ -134,7 +134,7 @@ with sync_playwright() as pw:
     guide_txt = p.inner_text('#orb-candOut27')
     assert '白鲜皮' in guide_txt
     assert '玄参' in guide_txt
-    assert '不自动填入 04 拟方表' in guide_txt
+    assert '仅作同通路避坑与方向参考。' in guide_txt
     assert p.locator('#orb-rxBody27 tr').count() == rows_before
 
     # 9. Source risk annotation + auto-shown guardrail panel on L1 + Rp. sheet without candidate trace
