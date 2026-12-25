@@ -114,7 +114,7 @@ with sync_playwright() as pw:
     p.select_option('#orb-caseSelect27','case:3')
     p.click('#orb-next15')
     p.wait_for_selector('#orb-gate27')
-    assert '零干扰放行' in p.inner_text('#orb-gate27')
+    assert '无 L1 红灯 · 签核后可输出' in p.inner_text('#orb-gate27')
     assert p.locator('#orb-next15').is_disabled()
     p.fill('#orb-signoff28 input[type=text]','李医师')
     p.check('#orb-signoff28 input[type=checkbox]')

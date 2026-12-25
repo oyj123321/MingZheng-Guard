@@ -138,7 +138,7 @@ html,body{height:100%;margin:0!important;padding:0!important;overflow:hidden!imp
 <div id="switch14"></div><div id="scroll14">
 <header><button onclick="document.getElementById('orbit').scrollIntoView()">↑ Orbit III</button><strong>明证 Guard</strong><span>v0.26.6　 /　 中医肿瘤门诊</span><div class="spacer"></div><button id="openKB">医学知识库</button><a href="/demo">固定病例演示</a>　<a href="/bench">评测报告</a>　<a href="/lab">模型实验室</a></header>
 <main>
-<div class="bar"><div><h1>复诊 · 处方前核查</h1><small>从就诊记录提取事实，核对来源与实际用药，生成待复核清单。</small></div><button id="atlasOpen" class="atlasEntry">规则网络 ↗</button><button id="preview" class="primary">预览核查单 ↗</button></div>
+<div class="bar"><div><h1>质控 / 审计视图</h1><small>供药师与质控回查原文、规则核验、操作记录与导出证据图。</small></div><button id="atlasOpen" class="atlasEntry">规则网络 ↗</button><button id="preview" class="primary">预览核查单 ↗</button></div>
 <div class="line" id="top"><select id="sample" aria-label="载入情景"><option>01　合用线索</option><option>02　停用日期未知</option><option>03　跨次矛盾</option><option>04　支架急症</option><option>05　英文复诊</option><option>06　跨次用药区间</option><option>07　方案待确认</option><option>空白 · 自拟病例</option></select><button id="reset">重新载入</button><small>切换将重置编辑</small><div class="spacer"></div><span class="badge" id="mode">快速核查</span><button id="openCompare">同病例 AI 对照</button><button id="tour" class="primary">60 秒演示</button></div>
 <div id="guide" hidden><div class="line"><b id="cue"></b><div class="chips"><button id="next">下一步</button><button id="stop">结束引导</button></div></div></div>
 <div id="banner" class="alert" hidden></div>

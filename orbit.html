@@ -1140,23 +1140,23 @@ button.proofCard:hover,.sourceLink:hover{border-color:rgba(255,255,255,.26)!impo
 <div class="tools">
 <div class="brand"><svg width="27" height="28" viewBox="0 0 28 28" fill="none" stroke="#acbfff" stroke-width="2.5"><path d="M14 2 26 8v12l-12 6L2 20V8zM2 8l12 6 12-6M14 14v12M8 5l12 6v6"/></svg>Guard<span class="seal">证</span></div>
 <div class="crumb hide"><i>/</i>中医肿瘤门诊<i>›</i>处方前安全核查</div></div>
-<div class="tools"><button id="orb-searchBtn27" type="button">医学资料检索</button><button id="orb-atlasBtn27" type="button">规则网络 ↗</button><button id="orb-switch15" type="button">证据工作台 ↗</button><button id="orb-language" type="button">EN</button><button id="orb-desk" class="hide">更多工具 ↗</button><button id="orb-cmd">快速操作　<kbd>Ctrl K</kbd></button><button id="orb-report">Rp. 核对附单 ↗</button>
+<div class="tools"><button id="orb-searchBtn27" type="button">医学资料检索</button><button id="orb-atlasBtn27" type="button">规则网络 ↗</button><button id="orb-switch15" type="button">质控 / 审计 ↗</button><button id="orb-language" type="button">EN</button><button id="orb-desk" class="hide">更多工具 ↗</button><button id="orb-cmd">快速操作　<kbd>Ctrl K</kbd></button><button id="orb-report">Rp. 核对附单 ↗</button>
 <div class="avatar">医</div></div></header>
 <div id="orb-flow">
 <div class="steps15"><span>01　录入病历与拟方</span><span>02　风险核查、确认与签核</span></div>
 <div id="orb-scroll15">
 <div id="orb-form15">
 <div class="formHead27">
-<div><h2>本次复诊</h2><small>贴合门诊 10 分钟节奏 · 合成演示，不替代 HIS / CA 电子签名。</small></div>
+<div><h2>本次复诊</h2><small>合成演示 · 不替代 HIS / CA</small></div>
 <label class="caseSwitch27"><span>切换演示病例</span><select id="orb-caseSelect27" aria-label="切换演示病例"></select></label>
 </div>
 <p id="orb-hint22" hidden></p>
 <div id="orb-import20">
-<details><summary>粘贴整段病历 ／ 拍照 OCR 文本 → 自动分流填入四格</summary>
+<details><summary>粘贴病历 / 拍照识别 → 分流四格</summary>
 <div class="ocrRow28"><input id="orb-ocrFile" type="file" accept="image/jpeg,image/png" aria-label="选择合成病历图片"><button id="orb-ocrBtn" type="button">识别图片文字</button><small>逐行转录后请对照原图核对。</small></div>
 <div id="orb-ocrOut" hidden></div>
 <textarea id="orb-paste20" placeholder="可粘贴整段病历，拟方另起一行以“今日拟方：”开头，系统将自动分流至 01–04 四区并拆行填表。"></textarea>
-<button id="orb-sort20" type="button">自动分流填入四格</button> <small>优先 AI 按语义分区，不可用时自动回退本地规则；先过滤页眉/水印，请核对混合语句及剂量规格。</small></details>
+<button id="orb-sort20" type="button">自动分流填入四格</button> <small>AI 优先，不可用时自动回退规则。</small></details>
 <div id="orb-sortMeta28" hidden></div></div>
 <div id="orb-grid20">
 <label>01　当前主诉与症状<textarea id="orb-note15" class="quote" placeholder="当前主诉、危险症状与出现时间"></textarea></label>
@@ -1180,7 +1180,7 @@ button.proofCard:hover,.sourceLink:hover{border-color:rgba(255,255,255,.26)!impo
 </div>
 <div id="orb-candOut27" hidden></div>
 <div class="rxPasteRow27">
-<input id="orb-rxPaste27" placeholder="快捷录方：贴上整行自动拆行，如 当归 10g、白芍 10g、何首乌 15g、黄药子 6g（冲服）" aria-label="粘贴整行药味自动拆行">
+<input id="orb-rxPaste27" placeholder="贴上整行药味自动拆行，如 当归 10g、白芍 10g" aria-label="粘贴整行药味自动拆行">
 <button id="orb-rxSplit27" type="button">自动拆行填表</button>
 </div>
 <div class="rxTableWrap27">
@@ -1215,7 +1215,7 @@ button.proofCard:hover,.sourceLink:hover{border-color:rgba(255,255,255,.26)!impo
 <div id="orb-reelFrame" hidden><span id="orb-reelTime"></span> <span id="orb-reelText" class="quote"></span></div>
 </div>
 <div id="orb-task16" role="button" tabindex="0" title="查看执行轨迹" hidden><i aria-hidden="true"></i><div class="work17"><strong role="status" id="orb-work16"></strong><div id="orb-detail17" class="quote"></div></div><small id="orb-clock16"></small></div>
-<div id="orb-invite17" hidden><div><strong>核查单已预览 · 按需追溯</strong><div>可以沿证据网络回看病历原文、提取线索和规则。当前病例及补问回答会保留。</div></div><button id="orb-stay17">暂时留在这里</button><button class="networkAction" id="orb-go17">打开证据工作台 ↗</button></div>
+<div id="orb-invite17" hidden><div><strong>质控 / 审计</strong><div>回查原文、规则核验、操作记录与导出证据图。</div></div><button id="orb-stay17">留在这里</button><button class="networkAction" id="orb-go17">打开质控 / 审计 ↗</button></div>
 <div class="foot15"><button id="orb-back15">← 返回修改病历与拟方</button><span id="orb-msg15" role="status"></span><button id="orb-next15"></button></div>
 </div>
 <div id="orb-mobile"><button data-view="left">患者资料</button><button data-view="main">核查</button><button data-view="right">风险与复核</button></div>
@@ -1268,5 +1268,5 @@ button.proofCard:hover,.sourceLink:hover{border-color:rgba(255,255,255,.26)!impo
 <dialog id="orb-source17" aria-label="病历原文">
 <div class="flex"><h2 id="orb-sourceHead17"></h2><button class="icon" id="orb-sourceClose17" type="button">✕</button></div>
 <div id="orb-sourceBody17" class="stack"></div>
-<div class="srcActions"><button id="orb-sourceOpen17" class="networkAction" type="button">在证据工作台中打开 ↗</button></div>
+<div class="srcActions"><button id="orb-sourceOpen17" class="networkAction" type="button">在质控 / 审计中打开 ↗</button></div>
 </dialog>

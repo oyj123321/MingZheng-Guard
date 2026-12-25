@@ -112,7 +112,7 @@ with sync_playwright() as pw:
     p.select_option('#orb-caseSelect27','case:3')
     p.uncheck('#orb-ai16')
     p.click('#orb-next15')
-    expect(p.locator('#orb-gate27')).to_contain_text('常规无红灯，零干扰放行')
+    expect(p.locator('#orb-gate27')).to_contain_text('无 L1 红灯 · 签核后可输出')
     assert p.locator('#orb-next15').is_disabled()
     p.fill('#orb-signoff28 input[type=text]','李医师')
     p.check('#orb-signoff28 input[type=checkbox]')

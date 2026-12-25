@@ -331,7 +331,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 let visible=true
 new IntersectionObserver(([e])=>visible=e.isIntersecting).observe(host)
 const icons=['M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z','M5 5V19M10 6H21M10 12H17M10 18H19','M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15','M5 4h14v16H5zM8 8h8M8 12h8M8 16h5','M3 12a9 9 0 1 0 2-6M3 2v6h6']
-icons.forEach((path,i)=>{let b=document.createElement('button');b.title=['证据网络','就诊时间轴','医学资料','核查摘要','完整工作台'][i];b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="'+path+'"/></svg>';b.onclick=()=>[()=>layout(0),()=>layout(1),reference,report,()=>jump('workspace')][i]();root.querySelector('nav').append(b)})
+icons.forEach((path,i)=>{let b=document.createElement('button');b.title=['证据网络','就诊时间轴','医学资料','核查摘要','质控 / 审计'][i];b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="'+path+'"/></svg>';b.onclick=()=>[()=>layout(0),()=>layout(1),reference,report,()=>jump('workspace')][i]();root.querySelector('nav').append(b)})
 let selected=1,mode=0,paused=reduce,answer=false,timer
 const pins=[],rows=[],colors=['#e4e4e7','#a1a1aa','#fcd34d','#f87171']
 for(let i=0;i<4;i++)pins.push(put($('layer'),'button','','pin'))
@@ -1572,11 +1572,11 @@ function renderGuardrailPanel28(out,collapsible=true){
  }
  if(dirs.length){
    const dirCard=put(out,'div','','candCard27 guardDir28')
-   put(dirCard,'h4','低风险参考方向（仅作思路提示，非处方建议）')
+   put(dirCard,'h4','低风险参考方向')
    const ul=put(dirCard,'ul','');ul.style.cssText='margin:4px 0 0;padding-left:18px;font-size:12.5px;line-height:1.55'
    for(const d of dirs)put(ul,'li',d)
  }
- put(out,'small','示范药味仅供参考，入库前须核对现行版《中国药典》。','guardNote28')
+ put(out,'small','入库前须核对现行《中国药典》。','guardNote28')
 }
 if($('candBtn27'))$('candBtn27').onclick=()=>renderGuardrailPanel28($('candOut27'),true)
 
@@ -1594,7 +1594,7 @@ function renderSignoff28(box){
  box.id='orb-signoff28'
  box.replaceChildren()
  const ready=signoffReady28();box.classList.toggle('ready',ready)
- put(box,'div','第二关 · 医师复核签核','signHead27')
+ put(box,'div','医师复核签核','signHead27')
  put(box,'p','输出处方（复制回贴 HIS / 列印附单）前请完成签名与确认。','signDesc27')
  const row=put(box,'div','','signRow27')
  const nameLbl=put(row,'label','')
@@ -2272,7 +2272,7 @@ function render15(n,refresh=false){
  if(!n){
    text('next15','开始安全核查 →')
    $('next15').disabled=false
-   text('msg15','请核对 01–04 四区内容与拟方剂量，仅限合成病例')
+   text('msg15','核对 01–04 后开始核查')
    scroll.scrollTop=pos
    return
  }
@@ -2414,7 +2414,7 @@ function render15(n,refresh=false){
    mount23(el,c,panels23.get(c.id))
    const d=put(el,'details','')
    d.classList.add('graph23');d.dataset.rule=c.id;d.open=expanded.has(c.id)
-   put(d,'summary','查看完整证据 · 临床规则与循证证据图谱 ▾')
+   put(d,'summary','证据与规则图谱 ▾')
 
    // 2D Clinical Rules & Evidence Graph rendered in-place (NEVER called 网络药理学!)
    const g2d=put(d,'div','','graph2d27')
@@ -2483,8 +2483,8 @@ function render15(n,refresh=false){
  const signSection=put(out,'section','','',/*append after gate*/)
  let copyBtn,rpBtn
  if(!redCards.length){
-   put(gHead,'strong','第一关（线上先行预览）· 常规无红灯，零干扰放行')
-   put(gate,'p','当前处方未命中 L1 级高危红灯／超量禁忌，可按下方第二关完成医师签核后复制纯文本处方回贴 HIS 系统，或列印白底 Rp. 核对附单交药房复核。')
+   put(gHead,'strong','无 L1 红灯 · 签核后可输出')
+   put(gate,'p','签核后可复制回贴 HIS 或列印 Rp. 附单。')
    const btns=put(gate,'div','','gateBtns27')
    copyBtn=put(btns,'button','一键复制已修订纯文本处方（回贴 HIS）','gateCopy27')
    copyBtn.type='button'
@@ -2498,7 +2498,7 @@ function render15(n,refresh=false){
    rpBtn=put(btns,'button','预览 / 列印白底 1 页 Rp. 核对附单 ↗','gatePrimary27')
    rpBtn.type='button';rpBtn.onclick=()=>{if(!gatesReady28()){signSection.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});return}report()}
  }else{
-   put(gHead,'strong','第一关（线上先行预览门禁）· 命中 '+redCards.length+' 项 L1 高危红灯，请二选一')
+   put(gHead,'strong','命中 '+redCards.length+' 项 L1 红灯 · 请处理')
    put(gate,'small','仅作开单前安全预览，须在 HIS 正式签发。')
    const btns=put(gate,'div','','gateBtns27')
    const backEdit=put(btns,'button','选项 A：返回当场修方并重跑','reviseBtn27')
