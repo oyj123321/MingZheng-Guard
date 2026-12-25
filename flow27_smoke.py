@@ -146,6 +146,8 @@ with sync_playwright() as pw:
     p.locator('.annSec28 mark.hl28').first.click()
     expect(p.locator('.annSec28 .annDetail28 .annCard28').first).to_be_visible()
     expect(p.locator('#orb-guardGuide28')).to_be_visible()
+    expect(p.locator('#orb-guardGuide28 svg.guardNet28')).to_be_visible()
+    expect(p.locator('#orb-guardGuide28 .guardFullNet28')).to_be_visible()
     assert '白鲜皮' in p.inner_text('#orb-guardGuide28')
     p.wait_for_selector('#orb-signoff28',timeout=25000)
     if p.locator('#orb-gateConfirm27').count():

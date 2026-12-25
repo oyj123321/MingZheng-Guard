@@ -1459,6 +1459,91 @@ function buildGuardrailGuide28(){
  }
  return {risk,groups,dirs}
 }
+function renderGuardNet28(parent,risk,groups){
+ const wrap=put(parent,'div','','guardNetWrap28')
+ const bar=put(wrap,'div','','guardNetBar28')
+ put(bar,'span','规则网络 · 避坑与参考方向','guardNetTitle28')
+ const legend=put(bar,'div','','guardNetLegend28')
+ const lRed=put(legend,'span','','guardLegRed');lRed.textContent='红线规避'
+ const lGreen=put(legend,'span','','guardLegGreen');lGreen.textContent='绿线参考'
+ const fullBtn=put(legend,'button','完整网络 ↗','guardFullNet28')
+ fullBtn.type='button';fullBtn.onclick=()=>{if(typeof atlas!=='undefined'&&atlas.open)atlas.open()}
+
+ const isLumbago=/腰痛|腰膝|虚热|潮热/.test(risk.txt||'')
+ const needLabel=isLumbago?'腰痛 · 虚热':risk.itch?'皮肤瘙痒':risk.liver?'肝功风险':'高危基线'
+ const needInfo=isLumbago
+  ?'诉求节点：何首乌命中肝毒风险后，沿绿线查看低肝负荷参考方向。'
+  :risk.itch
+   ?'诉求节点：排查非胆道梗阻后，避开同通路伤肝止痒药。'
+   :'风险基线：优先规避红线药味，由医师自主辨证决策。'
+ const redItems=[]
+ for(const g of groups){
+  for(const a of g.items){
+   if(redItems.length>=3||redItems.some(x=>x.name===a.name))continue
+   redItems.push({name:a.name,sub:a.ruleIds?.length?a.ruleIds[0]:(g.tone==='warn'?'避坑规避':'出血留意'),info:'红线 · '+a.name+'：'+a.why})
+  }
+ }
+ if(!redItems.length)redItems.push({name:'高危项',sub:'规则复核',info:'当前命中待复核规则项，请核对上方警示。'})
+ const greenItems=isLumbago
+  ?[{name:'生地',sub:'凉血退虚热',info:'绿线参考 · 生地：偏低肝负荷，供医师辨证后手打录入 04。'},{name:'牛膝',sub:'强腰膝',info:'绿线参考 · 牛膝：针对腰痛诉求，须兼顾抗凝出血留意项。'}]
+  :(risk.itch||risk.liver)
+   ?[{name:'玄参',sub:'养阴凉血',info:'绿线参考 · 玄参：排查非梗阻后可参考的低肝毒方向，手打入 04。'},{name:'麦冬',sub:'养阴润燥',info:'绿线参考 · 麦冬：低肝负荷方向提示，最终处方由医师决定。'}]
+   :[]
+
+ const NS='http://www.w3.org/2000/svg'
+ const mk=(t,a={},txt='')=>{const e=document.createElementNS(NS,t);for(const [k,v] of Object.entries(a))e.setAttribute(k,v);if(txt)e.textContent=txt;return e}
+ const H=redItems.length>=3?208:172
+ const svg=mk('svg',{viewBox:`0 0 540 ${H}`,class:'guardNet28',role:'img','aria-label':'规则网络红绿线示意图'})
+ const defs=mk('defs')
+ const mRed=mk('marker',{id:'gnArRed28',viewBox:'0 0 10 10',refX:'8',refY:'5',markerWidth:'6',markerHeight:'6',orient:'auto-start-reverse'})
+ mRed.appendChild(mk('path',{d:'M 0 1 L 10 5 L 0 9 z',fill:'#f87171'}))
+ const mGrn=mk('marker',{id:'gnArGrn28',viewBox:'0 0 10 10',refX:'8',refY:'5',markerWidth:'6',markerHeight:'6',orient:'auto-start-reverse'})
+ mGrn.appendChild(mk('path',{d:'M 0 1 L 10 5 L 0 9 z',fill:'#34d399'}))
+ defs.appendChild(mRed);defs.appendChild(mGrn);svg.appendChild(defs)
+ const eg=mk('g'),ng=mk('g');svg.appendChild(eg);svg.appendChild(ng)
+
+ const need={id:'need',x:78,y:H/2,label:needLabel,sub:'临床诉求',kind:'need',info:needInfo}
+ const redNodes=redItems.map((it,i)=>{
+  const span=redItems.length===1?0:redItems.length===2?44:58
+  const mid=(redItems.length-1)/2
+  return {id:'r'+i,x:270,y:H/2+(i-mid)*span,label:it.name,sub:it.sub,kind:'red',info:it.info}
+ })
+ const greenNodes=greenItems.map((it,i)=>{
+  const mid=(greenItems.length-1)/2
+  return {id:'g'+i,x:462,y:H/2+(i-mid)*68,label:it.name,sub:it.sub,kind:'green',info:it.info}
+ })
+ for(const r of redNodes){
+  eg.appendChild(mk('path',{d:`M ${need.x+52} ${need.y} C 166 ${need.y}, 166 ${r.y}, ${r.x-54} ${r.y}`,fill:'none',stroke:'#f87171','stroke-width':'1.9','stroke-dasharray':'5 4','marker-end':'url(#gnArRed28)'}))
+ }
+ greenNodes.forEach((g,i)=>{
+  const y1=i===0?need.y-20:need.y+20
+  const cy=i===0?14:H-14
+  eg.appendChild(mk('path',{d:`M ${need.x+32} ${y1} Q 270 ${cy}, ${g.x-54} ${g.y}`,fill:'none',stroke:'#34d399','stroke-width':'2','marker-end':'url(#gnArGrn28)'}))
+ })
+
+ const detail=put(wrap,'div','','guardNetDetail28')
+ let selId=redNodes[0]?.id||'need'
+ const all=[need,...redNodes,...greenNodes]
+ const paint=()=>{
+  ng.replaceChildren()
+  const active=all.find(n=>n.id===selId)||need
+  for(const n of all){
+   const isSel=n.id===active.id
+   const col=n.kind==='red'?'#f87171':n.kind==='green'?'#34d399':'#60a5fa'
+   const fill=isSel?(n.kind==='red'?'rgba(248,113,113,.18)':n.kind==='green'?'rgba(52,211,153,.18)':'rgba(96,165,250,.18)'):'#141418'
+   const w=n.kind==='need'?104:108,h=46
+   const g=mk('g',{style:'cursor:pointer'})
+   g.addEventListener('click',()=>{selId=n.id;paint()})
+   g.appendChild(mk('rect',{x:n.x-w/2,y:n.y-h/2,width:w,height:h,rx:'10',fill,stroke:col,'stroke-width':isSel?'2.2':'1.2'}))
+   g.appendChild(mk('text',{x:n.x,y:n.y-3,'text-anchor':'middle',fill:'#f4f4f5','font-size':'13','font-weight':'700'},n.label))
+   g.appendChild(mk('text',{x:n.x,y:n.y+13,'text-anchor':'middle',fill:col,'font-size':'11'},n.sub))
+   ng.appendChild(g)
+  }
+  detail.textContent=active.info
+ }
+ paint()
+ wrap.insertBefore(svg,detail)
+}
 function renderGuardrailPanel28(out,collapsible=true){
  if(!out)return
  out.hidden=false;out.replaceChildren()
@@ -1467,11 +1552,12 @@ function renderGuardrailPanel28(out,collapsible=true){
  put(head,'strong','避坑引导 · 负向排雷与参考方向')
  if(collapsible){const close=put(head,'button','收起');close.type='button';close.onclick=()=>{out.hidden=true}}
  put(out,'p','仅作同通路避坑与方向参考。','candNote27')
- const {groups,dirs}=buildGuardrailGuide28()
+ const {risk,groups,dirs}=buildGuardrailGuide28()
  if(!groups.length&&!dirs.length){
    put(out,'p','当前 01–03 病历未命中需展开的同通路避坑项；仍请医师独立辨证核对剂量与炮制。','candNote27')
    return
  }
+ renderGuardNet28(out,risk,groups)
  for(const g of groups){
    const card=put(out,'div','','candCard27 guardWarn28 '+g.tone)
    put(card,'h4',g.title)
