@@ -142,7 +142,7 @@ function orbitLanguage(root,host){
  '检测到检验单／报告单类内容，建议仅逐行转录留档，不自动填入四格，以免检验数值灌入「01 主诉症状」。':'Lab / report sheet detected. Transcribe only; do not auto-sort so numeric values do not flood section 01.','仍要强制分流填入四格':'Force sort into four boxes anyway','检验／报告类内容 · 建议仅转录留档':'Lab / report content · transcribe only',
  '已分流 ':'Sorted ',' 行 · 已忽略 ':' lines · skipped ',' 行页眉／水印／合成声明；请核对四格内容与原句。':' header / watermark / synthetic lines. Check the four boxes against the original.','撤销分流 · 回到原文':'Undo sort · back to original','已回到转录原文，可修改后重新分流':'Back to transcribed text. Edit and sort again.',
  '先过滤页眉/水印，再按小节与关键词分流；请核对混合语句及剂量规格。':'Filters headers/watermarks, then routes by section and keywords. Check mixed sentences and dose specifications.',
- '已识别到合成／测试声明，可作为合成资料继续。':'Synthetic / test marker found. You may continue with synthetic data.','未识别到「合成／测试」声明，请核对是否传错图、切勿上传真实患者资料；确认无误后方可分流填入四格。':'No “synthetic / test” marker found. Check that you did not upload the wrong image or real patient data. Confirm before sorting into four boxes.','我已核对原图，确认这是合成测试资料、未上传真实患者信息':'I have checked the original and confirm this is synthetic test data, with no real patient information','图片已转录 · 需确认合成资料后再分流':'Image transcribed · confirm synthetic data before sorting','已确认合成资料 · 可点「自动分流填入四格」':'Synthetic data confirmed · click “Auto-sort into four boxes”','未识别到合成声明 · 请核对并确认后再分流':'No synthetic marker found · check and confirm before sorting','优先 AI 按语义分区，不可用时自动回退本地规则；先过滤页眉/水印，请核对混合语句及剂量规格。':'AI semantic sorting first, auto-falls back to local rules if unavailable; filters headers/watermarks. Check mixed sentences and dose specifications.','正在智能分区…':'Sorting with AI…','AI 分区暂不可用 · 已按本地规则分流，请核对四格':'AI sorting unavailable · fell back to local rules. Check the four boxes.',
+  '已识别到合成／测试声明，可作为合成资料继续。':'Synthetic / test marker found. You may continue with synthetic data.','未识别到「合成／测试」声明，请核对是否传错图、切勿上传真实患者资料；确认无误后方可分流填入四格。':'No “synthetic / test” marker found. Check that you did not upload the wrong image or real patient data. Confirm before sorting into four boxes.','我已核对原图，确认这是合成测试资料、未上传真实患者信息':'I have checked the original and confirm this is synthetic test data, with no real patient information','图片已转录 · 需确认合成资料后再分流':'Image transcribed · confirm synthetic data before sorting','已确认合成资料 · 可点「自动分流填入四格」':'Synthetic data confirmed · click “Auto-sort into four boxes”','未识别到合成声明 · 请核对并确认后再分流':'No synthetic marker found · check and confirm before sorting','优先 AI 按语义分区，不可用时自动回退本地规则；先过滤页眉/水印，请核对混合语句及剂量规格。':'AI semantic sorting first, auto-falls back to local rules if unavailable; filters headers/watermarks. Check mixed sentences and dose specifications.','正在智能分区…':'Sorting with AI…','AI 分区暂不可用 · 已按本地规则分流，请核对四格':'AI sorting unavailable · fell back to local rules. Check the four boxes.','已逐行转录 ':'Transcribed ',' 行，':' lines, ',
   /* herbs and drugs in cards */
   '何首乌':'He shou wu (Polygonum multiflorum)','生何首乌':'Raw He shou wu','制何首乌':'Processed He shou wu','首乌藤':'Shou wu teng (stem)','黄药子':'Huang yao zi (Dioscorea bulbifera)','甘草':'Licorice','炙甘草':'Honey-fried licorice','海藻':'Sargassum','党参':'Dang shen (Codonopsis)','川芎':'Chuan xiong','白芍':'Bai shao','川乌':'Chuan wu (aconite)','草乌':'Cao wu (aconite)','附子':'Fuzi (aconite)','半夏':'Ban xia (Pinellia)','生半夏':'Raw Ban xia','藜芦':'Li lu (Veratrum)','圣约翰草':'St. John\u2019s wort','三七':'San qi','土三七':'Tu san qi','人参':'Ginseng','丹参':'Dan shen','华法林':'Warfarin','阿哌沙班':'Apixaban','达比加群':'Dabigatran','依诺肝素':'Enoxaparin','氯吡格雷':'Clopidogrel','阿司匹林':'Aspirin','利伐沙班':'Rivaroxaban','伊立替康':'Irinotecan','胃炎':'Gastritis',
   /* risk cards from agent.js */
@@ -1158,7 +1158,7 @@ function task16(label){
  if(!simple15()&&taskTimer16===null)return
  const running=!!label
  $('task16').hidden=!running
- const gateLocked=!running&&step15===1&&redGateAlerts(alerts).length>0&&!(gate27.confirmed&&gate27.reason.trim().length>=2)
+ const gateLocked=!running&&step15===1&&!gatesReady28()
  for(const id of ['next15','back15','caseSelect27','hx20','med20','paste20','sort20','ocrFile','ocrBtn','note15','rx15','ok15','ai16','full15','example15','rxAdd27','rxSplit27','rxPaste27']){
    if($(id))$(id).disabled=id==='next15'?(running||gateLocked):running
  }
@@ -1635,7 +1635,10 @@ let syncGate27=null
 let signoff28={name:'',confirmed:false,stamp:''}
 window.guardSignoff28=()=>signoff28
 const signoffReady28=()=>!!(signoff28.name.trim().length>=2&&signoff28.confirmed&&signoff28.stamp)
+const gatesReady28=()=>(!redGateAlerts(alerts).length||(gate27.confirmed&&gate27.reason.trim().length>=2))&&signoffReady28()
 function resetSignoff28(){signoff28={name:'',confirmed:false,stamp:''}}
+window.guardGatesReady28=gatesReady28
+window.guardResetSignoff28=resetSignoff28
 function renderSignoff28(box){
  box=box||$('signoff28');if(!box)return
  box.id='orb-signoff28'
@@ -1690,7 +1693,7 @@ function renderExt27(){
    const chip=put(box,'span','','extChip27')
    chip.append(p.region+' · '+p.name+' '+p.id+'（'+p.items.slice(0,4).join('、')+(p.items.length>4?'等':'')+'）')
    const x=put(chip,'button','×')
-   x.type='button';x.onclick=()=>{rxMeta27.externalProducts.splice(i,1);renderExt27();if(ready)check('院外中成药更新')}
+   x.type='button';x.onclick=()=>{resetSignoff28();rxMeta27.externalProducts.splice(i,1);renderExt27();if(ready)check('院外中成药更新')}
  }
 }
 if($('extInput27')){$('extInput27').oninput=refreshExtCodes27;refreshExtCodes27()}
@@ -1699,6 +1702,7 @@ if($('extAdd27'))$('extAdd27').onclick=()=>{
  const found=(db26.rows||[]).find(p=>p.id===id)
  if(!found)return
  if(!rxMeta27.externalProducts.some(x=>x.id===found.id)){
+   resetSignoff28()
    rxMeta27.externalProducts.push(found)
    renderExt27()
    if(ready)check('新增院外中成药 '+found.id)
@@ -1746,7 +1750,7 @@ if($('caseSelect27'))$('caseSelect27').onchange=()=>{
  if(v.startsWith('case:'))loadCase27(Number(v.slice(5)))
  else if(v.startsWith('sample:')){
    const idx=Number(v.slice(7))
-   select22(-1)
+   resetSignoff28();select22(-1)
    clear();field('sample').selectedIndex=idx
    rxMeta27={rows:parseRxLine27('黄芪 15g、陈皮 6g'),formula:{name:'基础方',form:'汤剂',dailyDoses:'每日 1 剂，分 2 次服',decoct:'水煎服',days:7,extraNote:''},externalProducts:[],diagnosis:'',date:''}
    field('input').value=samples[idx];field('ok').checked=true
@@ -1760,13 +1764,14 @@ let mapped20=null
 /* ---- v0.28 intake refinement: preclean + section-aware routing + doc-type gate ---- */
 const NOISE28=[
  /^(?:临床|门诊|住院|急诊)?(?:复诊)?(?:病历|检验|检查|报告|超声|CT|病理|诊断|便签)\s*(?:记录|报告单|单|书)?(?:\s*[（(].*[）)])?\s*$/i,
- /^(?:家属口述)?(?:用药)?便签/,
+ /^(?:家属口述)?(?:用药)?便签(?:\s*[（(].*[）)])?\s*$/,
  /^(?:姓名|性别|年龄|就诊日期|病历号|门诊号|住院号|科别|标本|送检|床号|联系电话|检查号|报告日期|仪器|设备|送检医师|送诊医师|患者|测试患者|脱敏)\s*[:：]/,
+ /^日期\s*[:：]\s*(?:19|20)?\d{2}[-/.年]\d{1,2}[-/.月]\d{1,2}日?\s*$/,
  /^(?:测试患者|患者|脱敏)(?:\s*[（(].*[）)])?\s*$/,
- /^SYN-|^20\d\d[-/.]\d\d[-/.]\d\d(?:\s|$)/,
+ /^(?:SYN-[A-Z0-9-]+|(?:19|20)\d\d[-/.]\d{1,2}[-/.]\d{1,2}(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?)\s*$/i,
  /^(?:合成|SYNTHETIC|THETIC|TEST\s*[\.．]?\s*ONLY|TEST\.ONLY)/i,
  /软件测试|仅供本院医生|不作证明用|非真实患者|非真实病历|仅供合成|仅限合成|虚构家属叙述/,
- /^(?:医师签名|复核|审核|报告医师|诊断医师|签名)\s*[:：]?\s*$/,
+ /^(?:(?:医师签名|复核|审核|报告医师|诊断医师|签名)\s*[:：]?[\s_＿—\-]*)+$/,
  /^\*{3,}|温馨提示|胶片费|扫码浏览|二维码|^(?:检验项目|结果|参考范围|参考区间|单位|提示)\s*$/
 ]
 const SECTION28=[
@@ -1824,10 +1829,10 @@ function partition20(raw,labels=[]){
  for(const line of raw.split(/\r?\n/)){
    if(!line.trim())continue
    const t=line.trim()
+   const label=labels.length?labels[li++]:undefined
    const sec=SECTION28.find(s=>s.re.test(t))
    if(sec){section=sec.slot;continue}
-   const label=labels.length?labels[li++]:undefined
-   const slot=labels.length?(label===3?undefined:label):sectionSlot28(line,section)
+   const slot=(labels.length&&label!==undefined&&label!==null&&label!==3)?label:sectionSlot28(line,section)
    if(slot!==undefined&&slot!==null&&slot>=0&&slot<=2)bins[slot].push(line)
  }
  parts20.forEach((id,i)=>$(id).value=bins[i].join('\n'))
@@ -1836,6 +1841,7 @@ function partition20(raw,labels=[]){
 function replace20(note,rx,example){
  if(intake012||taskTimer16!==null)return
  if(!note.trim()||rx.length>450){text('msg15','请检查病历内容');return}
+ resetSignoff28()
  field('input').value=note;field('input').oninput()
  rxMeta27.rows=parseRxLine27(rx)
  renderRxTable27();syncRxFromTable27(false)
@@ -1871,14 +1877,17 @@ $('sort20').onclick=async()=>{
  const raw=$('paste20').value
  if(!raw.trim()||playback||intake012||taskTimer16!==null)return
  if(sortGate28(raw))return
+ const {kept}=preclean28(raw)
+ const payload=kept.join('\n')
  const rev=epoch
  task16('正在智能分区…')
  try{
-   const response=await fetch('/api/partition',{method:'POST',headers:{'Content-Type':'application/json','X-Guard':'synthetic'},body:JSON.stringify({text:raw}),signal:AbortSignal.timeout(20000)})
+   if(!payload.trim())throw Error()
+   const response=await fetch('/api/partition',{method:'POST',headers:{'Content-Type':'application/json','X-Guard':'synthetic'},body:JSON.stringify({text:payload}),signal:AbortSignal.timeout(20000)})
    if(!response.ok)throw Error()
    const {labels}=await response.json()
    task16('')
-   if(rev===epoch&&raw===$('paste20').value)sort20(labels)
+   if(rev===epoch&&raw===$('paste20').value)sort20(labels,true)
  }catch{
    task16('')
    if(rev===epoch&&raw===$('paste20').value){
@@ -1892,19 +1901,25 @@ $('ocrBtn').onclick=async()=>{
  out.hidden=false;out.replaceChildren()
  if(!file||file.size>5000000){put(out,'p','请选择 5 MB 以内的合成病历图片','ocrWarn28');return}
  if(playback||intake012||taskTimer16!==null)return
- $('ocrBtn').disabled=true
+ const rev=epoch
+ const lockIds=['ocrBtn','ocrFile','sort20','caseSelect27','next15']
+ for(const id of lockIds)if($(id))$(id).disabled=true
  put(out,'p','正在逐行转录，请稍候…')
  try{
    const image=await createImageBitmap(file)
+   if(!image.width||!image.height){image.close();throw Error('empty-image')}
    const k=Math.min(1,1600/Math.max(image.width,image.height))
    const canvas=document.createElement('canvas')
-   canvas.width=Math.round(image.width*k);canvas.height=Math.round(image.height*k)
+   canvas.width=Math.max(1,Math.round(image.width*k));canvas.height=Math.max(1,Math.round(image.height*k))
    canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);image.close()
    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.85))
+   if(!blob)throw Error('blob-failed')
    const res=await fetch('/api/ocr',{method:'POST',headers:{'X-Guard':'assist','X-Synthetic':'yes','Content-Type':'image/jpeg'},body:blob,signal:AbortSignal.timeout(65000)})
+   if(rev!==epoch)return
    out.replaceChildren()
    if(!res.ok){put(out,'p','图片识别未完成，请人工录入或核对原文','ocrWarn28');return}
    const d=await res.json()
+   if(rev!==epoch)return
    if(d.warning){put(out,'p',d.warning,'ocrWarn28');return}
    synthConfirmed28=false
    sortMeta28=null;renderSortMeta28()
@@ -1925,8 +1940,13 @@ $('ocrBtn').onclick=async()=>{
    }
    if(d.truncated)put(out,'p',ocrType==='report'?'共识别 '+d.total_lines+' 行，超过单次上限 20 行，已保留前 20 行；表格类图片建议仅转录留档，勿自动填方。':'共识别 '+d.total_lines+' 行，超过单次上限 20 行，已保留前 20 行，可能漏掉末尾拟方；请精简图片或手工补录其余内容。','ocrWarn28')
    text('msg15',synthOK?'图片已转录 · 请核对原文再分流':'图片已转录 · 需确认合成资料后再分流')
- }catch{out.replaceChildren();put(out,'p','图片识别未完成，请人工录入或核对原文','ocrWarn28')}
- finally{$('ocrBtn').disabled=false}
+ }catch{if(rev===epoch){out.replaceChildren();put(out,'p','图片识别未完成，请人工录入或核对原文','ocrWarn28')}}
+ finally{
+   for(const id of lockIds){
+     if(!$(id))continue
+     $(id).disabled=id==='next15'?(step15===1&&!gatesReady28()):false
+   }
+ }
 }
 $('ocrFile').onchange=()=>{synthConfirmed28=false;$('ocrOut').hidden=true;$('ocrOut').replaceChildren()}
 let sortMeta28=null
@@ -1954,7 +1974,7 @@ function renderSortMeta28(){
    text('msg15','已回到转录原文，可修改后重新分流')
  }
 }
-function sort20(labels=[]){
+function sort20(labels=[],labelsPrecleaned=false){
  const full=$('paste20').value
  if(sortGate28(full))return
  const {kept,dropped}=preclean28(full)
@@ -1962,10 +1982,12 @@ function sort20(labels=[]){
  let i=0
  for(const line of full.split(/\r?\n/)){
    if(!line.trim())continue
-   const label=labels[i++]
-   if(isNoise28(line))continue
+   const noisy=isNoise28(line)
+   const label=(labelsPrecleaned&&noisy)?undefined:labels[i++]
+   if(noisy)continue
    const m=line.match(RX28)
    if(m){rx.push(m[1].trim());continue}
+   if(label===3&&parseRxLine27(line).length>0&&/\d+\s*(?:g|mg|克|丸|袋|粒|片)/i.test(line)){rx.push(line.trim());continue}
    notes.push(line);slots.push(label===3?undefined:label)
  }
  const raw=notes.join('\n')
@@ -1985,6 +2007,7 @@ $('task16').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();$
 function copy15(){
  if(mapped20!==field('input').value)partition20(field('input').value)
  $('import20').hidden=!!intake012
+ const ocrRow=$('ocrFile')?.closest('.ocrRow28');if(ocrRow)ocrRow.hidden=!!playback
  for(const id of parts20)$(id).readOnly=!!intake012
  $('ok15').checked=playback?true:field('ok').checked
  if(playback)field('ok').checked=true
@@ -2505,7 +2528,7 @@ function render15(n,refresh=false){
      setTimeout(()=>{copyBtn.textContent='一键复制已修订纯文本处方（回贴 HIS）'},2500)
    }
    rpBtn=put(btns,'button','预览 / 列印白底 1 页 Rp. 核对附单 ↗','gatePrimary27')
-   rpBtn.type='button';rpBtn.onclick=()=>report()
+   rpBtn.type='button';rpBtn.onclick=()=>{if(!gatesReady28()){signSection.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});return}report()}
  }else{
    put(gHead,'strong','第一关（线上先行预览门禁）· 命中 '+redCards.length+' 项 L1 高危红灯，请二选一')
    put(gate,'small','本系统仅作 HIS 签名前先行安全预览，不取代医院正式处方与法定 CA 电子签章。')
@@ -2529,12 +2552,12 @@ function render15(n,refresh=false){
    chk.onchange=()=>{gate27.confirmed=chk.checked;if(gate27.confirmed&&gate27.reason.length>=2){review='高危例外确认 · '+gate27.reason;sheet()}syncGate27()}
    reasonIn.oninput=()=>{gate27.reason=reasonIn.value.trim();if(gate27.confirmed&&gate27.reason.length>=2){review='高危例外确认 · '+gate27.reason;sheet()}syncGate27()}
    copyBtn.onclick=async()=>{
-     if(!(gate27.confirmed&&gate27.reason.length>=2&&signoffReady28())){signSection.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});return}
+     if(!(gate27.confirmed&&gate27.reason.length>=2&&signoffReady28())){(gate27.confirmed&&gate27.reason.length>=2?signSection:gate).scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});return}
      try{await navigator.clipboard.writeText(formatPlainRx27())}catch{}
      copyBtn.textContent='✓ 已复制纯文本处方'
      setTimeout(()=>{copyBtn.textContent='复制纯文本处方（回贴 HIS）'},2200)
    }
-   rpBtn.onclick=()=>report()
+   rpBtn.onclick=()=>{if(!gatesReady28()){(gate27.confirmed&&gate27.reason.length>=2?signSection:gate).scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});return}report()}
  }
  // Second gate: mandatory physician sign-off for EVERY prescription output.
  signSection.id='orb-signoffWrap28'
@@ -2671,7 +2694,14 @@ async function runLiveHarness27(useAI,timer){
 }
 $('back15').onclick=()=>{liveSeq27++;render15(0)}
 $('next15').onclick=async()=>{
- if(step15===1)return report()
+ if(step15===1){
+   if(!gatesReady28()){
+     const target=(!redGateAlerts(alerts).length||(gate27.confirmed&&gate27.reason.trim().length>=2))?$('signoff28'):$('gate27')
+     if(target)target.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})
+     return
+   }
+   return report()
+ }
  if(!field('input').value.trim()||(!playback&&!$('ok15').checked)){text('msg15','请填写病历并确认仅使用合成资料');return}
  if(playback)field('ok').checked=true
  clear23()
@@ -2681,7 +2711,7 @@ $('next15').onclick=async()=>{
  await runLiveHarness27(useAI,timer)
 }
 for(const id of parts20)$(id).oninput=()=>{
- select22(-1)
+ resetSignoff28();select22(-1)
  mapped20=parts20.map(k=>$(k).value).filter(Boolean).join('\n')
  field('input').value=mapped20;field('input').oninput()
  syncRxFromTable27(false)
@@ -2693,7 +2723,7 @@ function options26(){
  // patient-brought cross-border codes are verified in Section 03 (#orb-extBox27).
  if($('options26'))$('options26').replaceChildren()
 }
-$('rx15').oninput=()=>{if(!playback)select22(-1);field('draft').value=$('rx15').value;field('draft').oninput()}
+$('rx15').oninput=()=>{resetSignoff28();if(!playback)select22(-1);field('draft').value=$('rx15').value;field('draft').oninput()}
 $('ok15').onchange=()=>{field('ok').checked=$('ok15').checked}
 $('example15').onclick=()=>loadCase27(0)
 $('full15').onclick=()=>visit012.open()

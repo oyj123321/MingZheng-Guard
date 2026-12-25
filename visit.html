@@ -161,7 +161,7 @@ html,body{height:100%;margin:0!important;padding:0!important;overflow:hidden!imp
 <footer>仅限合成病例演示，规则未完成临床审核。只核查指定药对、支架线索和资料完整性。未命中、未知或已排除均不代表安全。意见仅在当前页面保留，不实际发送。</footer></main></div></dialog>
 <dialog id="evidence"><div class="bar"><h2>原文与依据</h2><button onclick="this.closest('dialog').close()">关闭</button></div><div id="audit"></div><hr>
 <div id="sources"></div></dialog>
-<dialog id="report"><div class="bar"><button onclick="this.closest('dialog').close()">返回</button><button type="button" id="copyHis27" onclick="(async()=>{try{await navigator.clipboard.writeText(formatPlainRx27())}catch{}this.textContent='✓ 已复制纯文本处方';setTimeout(()=>this.textContent='复制纯文本处方（回贴 HIS）',2000)})()">复制纯文本处方（回贴 HIS）</button><label><input type="checkbox" id="append20">附第 2 页 · 规则覆盖与程序溯源清单</label><button id="print" class="primary">打印 / 保存 PDF</button></div><div id="content"></div></dialog>
+<dialog id="report"><div class="bar"><button onclick="this.closest('dialog').close()">返回</button><button type="button" id="copyHis27" onclick="(async()=>{if(document.getElementById('orbit')?.classList.contains('simple15')&&typeof window.guardGatesReady28==='function'&&!window.guardGatesReady28()){this.textContent='请先完成第一/二关签核';setTimeout(()=>this.textContent='复制纯文本处方（回贴 HIS）',2200);return}try{await navigator.clipboard.writeText(formatPlainRx27())}catch{}this.textContent='✓ 已复制纯文本处方';setTimeout(()=>this.textContent='复制纯文本处方（回贴 HIS）',2000)})()">复制纯文本处方（回贴 HIS）</button><label><input type="checkbox" id="append20">附第 2 页 · 规则覆盖与程序溯源清单</label><button id="print" class="primary">打印 / 保存 PDF</button></div><div id="content"></div></dialog>
 <div id="paper" hidden><div id="sheet"></div></div>
 <dialog id="library"><div class="bar"><h2>医学知识库 · 演示草案</h2><button onclick="this.closest('dialog').close()">关闭</button></div><details class="rag010" ontoggle="inventory010(this)"><summary>原始资料 · 制剂与版本</summary><div id="sourceList010"></div></details><input id="search"  placeholder="查标准名、别名、编号或来源"><select id="type"></select><div id="catalog"></div></dialog>
 <dialog id="fast13" style="width:min(700px,94vw);border-radius:18px;padding:24px">
@@ -730,6 +730,7 @@ $('fastForm13').onsubmit=e=>{
  if(!note||note.split(/\r?\n/).filter(s=>s.trim()).length>20)return alert('请填写 1 到 20 行合成记录')
  if(ready&&!confirm('替换当前病例并清空本轮修订？'))return
  $('sample').selectedIndex=samples.length-1
+ window.guardResetSignoff28?.()
  clear();$('input').value=note;$('draft').value=$('rx13').value;$('ok').checked=true
  $('fast13').close();parse(false)
 }
