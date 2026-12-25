@@ -1682,9 +1682,9 @@ function renderSynthGate28(el,onConfirm){
 function sectionSlot28(line,section){
  const t=line.trim()
  if(/院外自带|院外自用|包装编号|国药准字|HKC|附子理中丸|香砂六君丸|中成药|自带药/.test(t))return 2
- if(/用药|服用|方案|现用|目前使用|西药|保健品|利伐沙班|伊立替康|圣约翰草|抗凝|化疗|taking|treatment/i.test(t))return 2
- if(/既往|病史|分期|基线|PDAC|胰腺|胃炎|化验|肝功|PLT|ALT|TBIL|CA19|支架|术后/.test(t))return 1
- if(/主诉|症状|瘙痒|肿大|黑便|发热|畏寒|便溏|乏力|黄疸|腹痛|肿块/.test(t))return 0
+ if(/用药|服用|方案|现用|目前使用|西药|保健品|利伐沙班|华法林|阿哌沙班|达比加群|依诺肝素|阿司匹林|氯吡格雷|伊立替康|奥沙利铂|吉西他滨|白蛋白紫杉醇|紫杉醇|卡培他滨|顺铂|卡铂|氟尿嘧啶|5-FU|二甲双胍|圣约翰草|贯叶连翘|抗凝|化疗|靶向|免疫|taking|treatment/i.test(t))return 2
+ if(/既往|病史|分期|基线|PDAC|胰腺|胃炎|高血压|糖尿病|化验|肝功|肾功|血常规|PLT|ALT|AST|TBIL|CA19|支架|术后|淋巴结|转移/i.test(t))return 1
+ if(/主诉|症状|瘙痒|肿大|黑便|呕血|发热|畏寒|便溏|乏力|黄疸|腹痛|肿块|皮疹|纳差/.test(t))return 0
  return section
 }
 function partition20(raw,labels=[]){
@@ -1704,14 +1704,19 @@ function partition20(raw,labels=[]){
 }
 function replace20(note,rx,example){
  if(intake012||taskTimer16!==null)return
- if(!note.trim()||rx.length>450){text('msg15','请检查病历内容');return}
+ const hasNote=!!note.trim(),hasRx=!!rx.trim()
+ if((!hasNote&&!hasRx)||rx.length>450){text('msg15','请检查病历内容');return}
  resetSignoff28()
- field('input').value=note;field('input').oninput()
- rxMeta27.rows=parseRxLine27(rx)
- renderRxTable27();syncRxFromTable27(false)
+ if(hasNote){field('input').value=note;field('input').oninput()}
+ if(hasRx){
+   rxMeta27.rows=parseRxLine27(rx)
+   renderRxTable27();syncRxFromTable27(false)
+ }
  field('ok').checked=playback?true:example
  mapped20=null;copy15();render15(0)
  if(example)$('paste20').value=''
+ else if(hasNote&&!hasRx)text('msg15','已分流至 01–03 病历区（原 04 拟方已保留），请核对并确认合成资料')
+ else if(!hasNote&&hasRx)text('msg15','已更新 04 今日中药拟方（原 01–03 病历已保留），请核对药名与剂量')
  else text('msg15','已自动分流至 01–04 四区，请核对药名与剂量并确认合成资料')
 }
 function select22(i){
@@ -1821,13 +1826,13 @@ function renderSortMeta28(){
  const m=sortMeta28
  if(m.blocked==='synth'){
    put(el,'p','未识别到「合成／测试」声明，请核对是否传错图、切勿上传真实患者资料；确认无误后方可分流填入四格。','ocrWarn28 ocrMeta28')
-   renderSynthGate28(el,()=>sort20([]))
+   renderSynthGate28(el,()=>{$('sort20').click()})
    return
  }
  if(m.blocked){
    put(el,'p','检测到检验单／报告单类内容，建议仅逐行转录留档，不自动填入四格，以免检验数值灌入「01 主诉症状」。','ocrWarn28 ocrMeta28')
    const force=put(el,'button','仍要强制分流填入四格')
-   force.type='button';force.onclick=()=>{sortMeta28={force:true};sort20([])}
+   force.type='button';force.onclick=()=>{sortMeta28={force:true};$('sort20').click()}
    return
  }
  put(el,'p','已分流 '+m.kept+' 行 · 已忽略 '+m.dropped+' 行页眉／水印／合成声明；请核对四格内容与原句。','ocrMeta28')
@@ -1843,21 +1848,27 @@ function sort20(labels=[],labelsPrecleaned=false){
  if(sortGate28(full))return
  const {kept,dropped}=preclean28(full)
  const notes=[],rx=[],slots=[]
- let i=0
+ let i=0,section=0
  for(const line of full.split(/\r?\n/)){
    if(!line.trim())continue
+   const t=line.trim()
    const noisy=isNoise28(line)
    const label=(labelsPrecleaned&&noisy)?undefined:labels[i++]
    if(noisy)continue
    const m=line.match(RX28)
-   if(m){rx.push(m[1].trim());continue}
-   if(label===3&&parseRxLine27(line).length>0&&/\d+\s*(?:g|mg|克|丸|袋|粒|片)/i.test(line)){rx.push(line.trim());continue}
+   if(m){rx.push(m[1].trim());section=3;continue}
+   const sec=SECTION28.find(s=>s.re.test(t))
+   if(sec){section=sec.slot;if(section!==3){notes.push(line);slots.push(undefined)}continue}
+   const looksRx=parseRxLine27(line).length>0&&/\d+\s*(?:g|mg|克|丸|袋|粒|片)/i.test(line)
+   if(label===3&&looksRx){rx.push(t);continue}
+   if(section===3&&(looksRx||/^[、，,;；\s\u4e00-\u9fa5A-Za-z0-9()（）gmg克丸袋粒片剂冲服水煎]+$/.test(t))){rx.push(t);continue}
    notes.push(line);slots.push(label===3?undefined:label)
  }
  const raw=notes.join('\n')
- if(!raw.trim()||rx.join('、').length>450){text('msg15','病历不能为空');return}
- replace20(raw,rx.join('、'),false)
- if(labels.length){partition20(raw,slots);text('msg15','AI 已分区 · 请核对原句与拟方表')}
+ const rxLine=rx.join('、')
+ if((!raw.trim()&&!rxLine.trim())||rxLine.length>450){text('msg15','病历与拟方均为空');return}
+ replace20(raw,rxLine,false)
+ if(labels.length&&raw.trim()){partition20(raw,slots);text('msg15','AI 已分区 · 请核对原句与拟方表')}
  sortMeta28={kept:kept.length,dropped:dropped.length,raw:full}
  renderSortMeta28()
 }

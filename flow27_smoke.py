@@ -158,6 +158,28 @@ with sync_playwright() as pw:
     assert '王医师' in p.inner_text('#report')
     p.keyboard.press('Escape')
 
+    # 10. Auto-sort robustness: multi-line section 04, no wipe when rx missing, pure-rx paste
+    p.click('#orb-back15')
+    if p.locator('#orb-import20 summary').count():
+        p.click('#orb-import20 summary')
+    p.fill('#orb-paste20','合成测试\n主诉：皮肤瘙痒\n既往史：胰腺癌术后\n今日拟方：\n当归 10g、白芍 10g')
+    p.click('#orb-sort20')
+    p.wait_for_selector('#orb-sortMeta28',timeout=25000)
+    expect(p.locator('#orb-note15')).to_have_value('主诉：皮肤瘙痒')
+    expect(p.locator('#orb-hx20')).to_have_value('既往史：胰腺癌术后')
+    assert p.locator('#orb-rxBody27 tr').count()==2
+    # Notes-only sort preserves existing 04 table
+    p.fill('#orb-paste20','合成测试\n主诉：皮肤瘙痒加重')
+    p.click('#orb-sort20')
+    p.wait_for_selector('#orb-sortMeta28',timeout=25000)
+    assert p.locator('#orb-rxBody27 tr').count()==2
+    # Pure-rx paste updates 04 while preserving existing 01-03 notes
+    p.fill('#orb-paste20','合成测试\n今日拟方：\n玄参 12g、麦冬 12g、生地黄 12g')
+    p.click('#orb-sort20')
+    p.wait_for_selector('#orb-sortMeta28',timeout=25000)
+    assert p.locator('#orb-rxBody27 tr').count()==3
+    assert '皮肤瘙痒加重' in p.input_value('#orb-note15')
+
     assert not errors,errors
     print('v0.27 E2E smoke & PDF verification OK!')
     browser.close()
