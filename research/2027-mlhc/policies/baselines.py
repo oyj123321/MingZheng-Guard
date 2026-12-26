@@ -180,6 +180,7 @@ def calibrate_conformal_threshold(
     alpha: float = 0.05,
     budget: float = 2.0,
     lam: float = 1.0,
+    overconfidence_temp: float = 1.0,
     seed: int = 42,
 ) -> float:
     """Split conformal risk control threshold for residual L1 risk U(b).
@@ -189,7 +190,10 @@ def calibrate_conformal_threshold(
     """
     scores = []
     for i, ep in enumerate(cal_episodes):
-        dec, _ = run_policy("pi_voi", rules, ep, budget=budget, lam=lam, seed=seed + i)
+        dec, _ = run_policy(
+            "pi_voi", rules, ep, budget=budget, lam=lam,
+            overconfidence_temp=overconfidence_temp, seed=seed + i,
+        )
         # Non-conformity: residual L1 risk among un-alerted L1 rules
         p_none = 1.0
         for r in rules:
