@@ -1,0 +1,1517 @@
+{
+  "version": "v0.1",
+  "rules": [
+    {
+      "rule_id": "EM-001",
+      "severity": "L1",
+      "title": "急症优先",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "EM-001.c1",
+          "text": "确认存在：胆道支架",
+          "src": "history",
+          "rho": 0.8
+        },
+        {
+          "cid": "EM-001.c2",
+          "text": "确认存在：发热 / 黄疸",
+          "src": "symptom",
+          "rho": 0.9
+        }
+      ],
+      "trigger_groups": [
+        [
+          "EM-001.c1"
+        ],
+        [
+          "EM-001.c2"
+        ]
+      ],
+      "evidence_src": [
+        "NHS Northern Care Alliance · 胆道支架术后警讯"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "HDI-001",
+      "severity": "L2",
+      "title": "潜在合用 · 优先复核",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "HDI-001.c1",
+          "text": "确认存在：伊立替康",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "HDI-001.c2",
+          "text": "确认存在：圣约翰草",
+          "src": "otc_herb",
+          "rho": 0.35
+        }
+      ],
+      "trigger_groups": [
+        [
+          "HDI-001.c1"
+        ],
+        [
+          "HDI-001.c2"
+        ]
+      ],
+      "evidence_src": [
+        "MSK · St. John’s Wort / PMID 12189228"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-001",
+      "severity": "L2",
+      "title": "irinotecan × phenytoin",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "PUB-001.c1",
+          "text": "确认使用：irinotecan",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-001.c2",
+          "text": "确认合并：phenytoin",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-001.c1"
+        ],
+        [
+          "PUB-001.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-002",
+      "severity": "L2",
+      "title": "irinotecan × phenobarbital",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "PUB-002.c1",
+          "text": "确认使用：irinotecan",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-002.c2",
+          "text": "确认合并：phenobarbital",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-002.c1"
+        ],
+        [
+          "PUB-002.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-003",
+      "severity": "L2",
+      "title": "irinotecan × carbamazepine",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "PUB-003.c1",
+          "text": "确认使用：irinotecan",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-003.c2",
+          "text": "确认合并：carbamazepine",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-003.c1"
+        ],
+        [
+          "PUB-003.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-004",
+      "severity": "L2",
+      "title": "irinotecan × rifampin",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "PUB-004.c1",
+          "text": "确认使用：irinotecan",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-004.c2",
+          "text": "确认合并：rifampin",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-004.c1"
+        ],
+        [
+          "PUB-004.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-005",
+      "severity": "L2",
+      "title": "irinotecan × st. john's wort",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "PUB-005.c1",
+          "text": "确认使用：irinotecan",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-005.c2",
+          "text": "确认合并：st. john's wort",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-005.c1"
+        ],
+        [
+          "PUB-005.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-006",
+      "severity": "L2",
+      "title": "irinotecan × ketoconazole",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "PUB-006.c1",
+          "text": "确认使用：irinotecan",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-006.c2",
+          "text": "确认合并：ketoconazole",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-006.c1"
+        ],
+        [
+          "PUB-006.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-007",
+      "severity": "L2",
+      "title": "irinotecan × clarithromycin",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "PUB-007.c1",
+          "text": "确认使用：irinotecan",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-007.c2",
+          "text": "确认合并：clarithromycin",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-007.c1"
+        ],
+        [
+          "PUB-007.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-008",
+      "severity": "L2",
+      "title": "irinotecan × ritonavir",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "PUB-008.c1",
+          "text": "确认使用：irinotecan",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-008.c2",
+          "text": "确认合并：ritonavir",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-008.c1"
+        ],
+        [
+          "PUB-008.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-009",
+      "severity": "L2",
+      "title": "apixaban × ketoconazole",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "PUB-009.c1",
+          "text": "确认使用：apixaban",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-009.c2",
+          "text": "确认合并：ketoconazole",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-009.c1"
+        ],
+        [
+          "PUB-009.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-010",
+      "severity": "L2",
+      "title": "apixaban × ritonavir",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "PUB-010.c1",
+          "text": "确认使用：apixaban",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-010.c2",
+          "text": "确认合并：ritonavir",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-010.c1"
+        ],
+        [
+          "PUB-010.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-011",
+      "severity": "L2",
+      "title": "apixaban × rifampin",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "PUB-011.c1",
+          "text": "确认使用：apixaban",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-011.c2",
+          "text": "确认合并：rifampin",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-011.c1"
+        ],
+        [
+          "PUB-011.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-012",
+      "severity": "L2",
+      "title": "apixaban × carbamazepine",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "PUB-012.c1",
+          "text": "确认使用：apixaban",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-012.c2",
+          "text": "确认合并：carbamazepine",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-012.c1"
+        ],
+        [
+          "PUB-012.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-013",
+      "severity": "L2",
+      "title": "apixaban × phenytoin",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "PUB-013.c1",
+          "text": "确认使用：apixaban",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-013.c2",
+          "text": "确认合并：phenytoin",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-013.c1"
+        ],
+        [
+          "PUB-013.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-014",
+      "severity": "L2",
+      "title": "apixaban × st. john's wort",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "PUB-014.c1",
+          "text": "确认使用：apixaban",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-014.c2",
+          "text": "确认合并：st. john's wort",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-014.c1"
+        ],
+        [
+          "PUB-014.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-015",
+      "severity": "L2",
+      "title": "apixaban × aspirin",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "PUB-015.c1",
+          "text": "确认使用：apixaban",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-015.c2",
+          "text": "确认合并：aspirin",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-015.c1"
+        ],
+        [
+          "PUB-015.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-016",
+      "severity": "L2",
+      "title": "apixaban × heparin",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "PUB-016.c1",
+          "text": "确认使用：apixaban",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-016.c2",
+          "text": "确认合并：heparin",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-016.c1"
+        ],
+        [
+          "PUB-016.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-017",
+      "severity": "L2",
+      "title": "rivaroxaban × ketoconazole",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "PUB-017.c1",
+          "text": "确认使用：rivaroxaban",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-017.c2",
+          "text": "确认合并：ketoconazole",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-017.c1"
+        ],
+        [
+          "PUB-017.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-018",
+      "severity": "L2",
+      "title": "rivaroxaban × ritonavir",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "PUB-018.c1",
+          "text": "确认使用：rivaroxaban",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-018.c2",
+          "text": "确认合并：ritonavir",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-018.c1"
+        ],
+        [
+          "PUB-018.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-019",
+      "severity": "L2",
+      "title": "rivaroxaban × carbamazepine",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "PUB-019.c1",
+          "text": "确认使用：rivaroxaban",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-019.c2",
+          "text": "确认合并：carbamazepine",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-019.c1"
+        ],
+        [
+          "PUB-019.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-020",
+      "severity": "L2",
+      "title": "rivaroxaban × phenytoin",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "PUB-020.c1",
+          "text": "确认使用：rivaroxaban",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-020.c2",
+          "text": "确认合并：phenytoin",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-020.c1"
+        ],
+        [
+          "PUB-020.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-021",
+      "severity": "L2",
+      "title": "rivaroxaban × rifampin",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "PUB-021.c1",
+          "text": "确认使用：rivaroxaban",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-021.c2",
+          "text": "确认合并：rifampin",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-021.c1"
+        ],
+        [
+          "PUB-021.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-022",
+      "severity": "L2",
+      "title": "rivaroxaban × st. john's wort",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "PUB-022.c1",
+          "text": "确认使用：rivaroxaban",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-022.c2",
+          "text": "确认合并：st. john's wort",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-022.c1"
+        ],
+        [
+          "PUB-022.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-023",
+      "severity": "L2",
+      "title": "rivaroxaban × enoxaparin",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "PUB-023.c1",
+          "text": "确认使用：rivaroxaban",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-023.c2",
+          "text": "确认合并：enoxaparin",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-023.c1"
+        ],
+        [
+          "PUB-023.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-024",
+      "severity": "L2",
+      "title": "rivaroxaban × warfarin",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "PUB-024.c1",
+          "text": "确认使用：rivaroxaban",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-024.c2",
+          "text": "确认合并：warfarin",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-024.c1"
+        ],
+        [
+          "PUB-024.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-025",
+      "severity": "L2",
+      "title": "rivaroxaban × aspirin",
+      "seen": false,
+      "concepts": [
+        {
+          "cid": "PUB-025.c1",
+          "text": "确认使用：rivaroxaban",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-025.c2",
+          "text": "确认合并：aspirin",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-025.c1"
+        ],
+        [
+          "PUB-025.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-026",
+      "severity": "L2",
+      "title": "rivaroxaban × clopidogrel",
+      "seen": false,
+      "concepts": [
+        {
+          "cid": "PUB-026.c1",
+          "text": "确认使用：rivaroxaban",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-026.c2",
+          "text": "确认合并：clopidogrel",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-026.c1"
+        ],
+        [
+          "PUB-026.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-027",
+      "severity": "L2",
+      "title": "capecitabine × allopurinol",
+      "seen": false,
+      "concepts": [
+        {
+          "cid": "PUB-027.c1",
+          "text": "确认使用：capecitabine",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-027.c2",
+          "text": "确认合并：allopurinol",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-027.c1"
+        ],
+        [
+          "PUB-027.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-028",
+      "severity": "L2",
+      "title": "capecitabine × leucovorin",
+      "seen": false,
+      "concepts": [
+        {
+          "cid": "PUB-028.c1",
+          "text": "确认使用：capecitabine",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-028.c2",
+          "text": "确认合并：leucovorin",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-028.c1"
+        ],
+        [
+          "PUB-028.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-029",
+      "severity": "L2",
+      "title": "capecitabine × phenytoin",
+      "seen": false,
+      "concepts": [
+        {
+          "cid": "PUB-029.c1",
+          "text": "确认使用：capecitabine",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-029.c2",
+          "text": "确认合并：phenytoin",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-029.c1"
+        ],
+        [
+          "PUB-029.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-030",
+      "severity": "L2",
+      "title": "fluorouracil × warfarin",
+      "seen": false,
+      "concepts": [
+        {
+          "cid": "PUB-030.c1",
+          "text": "确认使用：fluorouracil",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-030.c2",
+          "text": "确认合并：warfarin",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-030.c1"
+        ],
+        [
+          "PUB-030.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-031",
+      "severity": "L2",
+      "title": "clopidogrel × rifampin",
+      "seen": false,
+      "concepts": [
+        {
+          "cid": "PUB-031.c1",
+          "text": "确认使用：clopidogrel",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-031.c2",
+          "text": "确认合并：rifampin",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-031.c1"
+        ],
+        [
+          "PUB-031.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-032",
+      "severity": "L2",
+      "title": "clopidogrel × omeprazole",
+      "seen": false,
+      "concepts": [
+        {
+          "cid": "PUB-032.c1",
+          "text": "确认使用：clopidogrel",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-032.c2",
+          "text": "确认合并：omeprazole",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-032.c1"
+        ],
+        [
+          "PUB-032.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-033",
+      "severity": "L2",
+      "title": "clopidogrel × esomeprazole",
+      "seen": false,
+      "concepts": [
+        {
+          "cid": "PUB-033.c1",
+          "text": "确认使用：clopidogrel",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-033.c2",
+          "text": "确认合并：esomeprazole",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-033.c1"
+        ],
+        [
+          "PUB-033.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-034",
+      "severity": "L2",
+      "title": "clopidogrel × warfarin",
+      "seen": false,
+      "concepts": [
+        {
+          "cid": "PUB-034.c1",
+          "text": "确认使用：clopidogrel",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-034.c2",
+          "text": "确认合并：warfarin",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-034.c1"
+        ],
+        [
+          "PUB-034.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-035",
+      "severity": "L2",
+      "title": "clopidogrel × repaglinide",
+      "seen": false,
+      "concepts": [
+        {
+          "cid": "PUB-035.c1",
+          "text": "确认使用：clopidogrel",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-035.c2",
+          "text": "确认合并：repaglinide",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-035.c1"
+        ],
+        [
+          "PUB-035.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-036",
+      "severity": "L2",
+      "title": "erlotinib × grapefruit juice",
+      "seen": false,
+      "concepts": [
+        {
+          "cid": "PUB-036.c1",
+          "text": "确认使用：erlotinib",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-036.c2",
+          "text": "确认合并：grapefruit juice",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-036.c1"
+        ],
+        [
+          "PUB-036.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-037",
+      "severity": "L2",
+      "title": "erlotinib × ketoconazole",
+      "seen": false,
+      "concepts": [
+        {
+          "cid": "PUB-037.c1",
+          "text": "确认使用：erlotinib",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-037.c2",
+          "text": "确认合并：ketoconazole",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-037.c1"
+        ],
+        [
+          "PUB-037.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-038",
+      "severity": "L2",
+      "title": "erlotinib × ritonavir",
+      "seen": false,
+      "concepts": [
+        {
+          "cid": "PUB-038.c1",
+          "text": "确认使用：erlotinib",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-038.c2",
+          "text": "确认合并：ritonavir",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-038.c1"
+        ],
+        [
+          "PUB-038.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-039",
+      "severity": "L2",
+      "title": "erlotinib × clarithromycin",
+      "seen": false,
+      "concepts": [
+        {
+          "cid": "PUB-039.c1",
+          "text": "确认使用：erlotinib",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-039.c2",
+          "text": "确认合并：clarithromycin",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-039.c1"
+        ],
+        [
+          "PUB-039.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "PUB-040",
+      "severity": "L2",
+      "title": "erlotinib × carbamazepine",
+      "seen": false,
+      "concepts": [
+        {
+          "cid": "PUB-040.c1",
+          "text": "确认使用：erlotinib",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "PUB-040.c2",
+          "text": "确认合并：carbamazepine",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "PUB-040.c1"
+        ],
+        [
+          "PUB-040.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    }
+  ]
+}
