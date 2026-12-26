@@ -74,19 +74,20 @@
       }
     },
     {
-      "rule_id": "PUB-001",
-      "severity": "L2",
-      "title": "irinotecan × phenytoin",
+      "rule_id": "DM-001",
+      "severity": "L1",
+      "title": "irinotecan × phenytoin（CYP3A4 诱导）",
+      "mechanism": "CYP3A4 诱导",
       "seen": true,
       "concepts": [
         {
-          "cid": "PUB-001.c1",
+          "cid": "DM-001.c1",
           "text": "确认使用：irinotecan",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-001.c2",
+          "cid": "DM-001.c2",
           "text": "确认合并：phenytoin",
           "src": "medication",
           "rho": 0.85
@@ -94,14 +95,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-001.c1"
+          "DM-001.c1"
         ],
         [
-          "PUB-001.c2"
+          "DM-001.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:irinotecan §7.2 (CYP3A4 诱导)"
       ],
       "review": {
         "reviewer": "pending",
@@ -110,19 +111,20 @@
       }
     },
     {
-      "rule_id": "PUB-002",
-      "severity": "L2",
-      "title": "irinotecan × phenobarbital",
+      "rule_id": "DM-002",
+      "severity": "L1",
+      "title": "irinotecan × phenobarbital（CYP3A4 诱导）",
+      "mechanism": "CYP3A4 诱导",
       "seen": true,
       "concepts": [
         {
-          "cid": "PUB-002.c1",
+          "cid": "DM-002.c1",
           "text": "确认使用：irinotecan",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-002.c2",
+          "cid": "DM-002.c2",
           "text": "确认合并：phenobarbital",
           "src": "medication",
           "rho": 0.85
@@ -130,14 +132,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-002.c1"
+          "DM-002.c1"
         ],
         [
-          "PUB-002.c2"
+          "DM-002.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:irinotecan §7.2 (CYP3A4 诱导)"
       ],
       "review": {
         "reviewer": "pending",
@@ -146,19 +148,20 @@
       }
     },
     {
-      "rule_id": "PUB-003",
-      "severity": "L2",
-      "title": "irinotecan × carbamazepine",
+      "rule_id": "DM-003",
+      "severity": "L1",
+      "title": "irinotecan × carbamazepine（CYP3A4 诱导）",
+      "mechanism": "CYP3A4 诱导",
       "seen": true,
       "concepts": [
         {
-          "cid": "PUB-003.c1",
+          "cid": "DM-003.c1",
           "text": "确认使用：irinotecan",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-003.c2",
+          "cid": "DM-003.c2",
           "text": "确认合并：carbamazepine",
           "src": "medication",
           "rho": 0.85
@@ -166,14 +169,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-003.c1"
+          "DM-003.c1"
         ],
         [
-          "PUB-003.c2"
+          "DM-003.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:irinotecan §7.2 (CYP3A4 诱导)"
       ],
       "review": {
         "reviewer": "pending",
@@ -182,19 +185,20 @@
       }
     },
     {
-      "rule_id": "PUB-004",
-      "severity": "L2",
-      "title": "irinotecan × rifampin",
-      "seen": true,
+      "rule_id": "DM-004",
+      "severity": "L1",
+      "title": "irinotecan × rifampin（CYP3A4 诱导）",
+      "mechanism": "CYP3A4 诱导",
+      "seen": false,
       "concepts": [
         {
-          "cid": "PUB-004.c1",
+          "cid": "DM-004.c1",
           "text": "确认使用：irinotecan",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-004.c2",
+          "cid": "DM-004.c2",
           "text": "确认合并：rifampin",
           "src": "medication",
           "rho": 0.85
@@ -202,14 +206,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-004.c1"
+          "DM-004.c1"
         ],
         [
-          "PUB-004.c2"
+          "DM-004.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:irinotecan §7.2 (CYP3A4 诱导)"
       ],
       "review": {
         "reviewer": "pending",
@@ -218,19 +222,20 @@
       }
     },
     {
-      "rule_id": "PUB-005",
-      "severity": "L2",
-      "title": "irinotecan × st. john's wort",
-      "seen": true,
+      "rule_id": "DM-005",
+      "severity": "L1",
+      "title": "irinotecan × st. john's wort（CYP3A4 诱导）",
+      "mechanism": "CYP3A4 诱导",
+      "seen": false,
       "concepts": [
         {
-          "cid": "PUB-005.c1",
+          "cid": "DM-005.c1",
           "text": "确认使用：irinotecan",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-005.c2",
+          "cid": "DM-005.c2",
           "text": "确认合并：st. john's wort",
           "src": "medication",
           "rho": 0.85
@@ -238,14 +243,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-005.c1"
+          "DM-005.c1"
         ],
         [
-          "PUB-005.c2"
+          "DM-005.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:irinotecan §7.2 (CYP3A4 诱导)"
       ],
       "review": {
         "reviewer": "pending",
@@ -254,19 +259,20 @@
       }
     },
     {
-      "rule_id": "PUB-006",
+      "rule_id": "DM-006",
       "severity": "L2",
-      "title": "irinotecan × ketoconazole",
+      "title": "irinotecan × ketoconazole（代谢抑制）",
+      "mechanism": "代谢抑制",
       "seen": true,
       "concepts": [
         {
-          "cid": "PUB-006.c1",
+          "cid": "DM-006.c1",
           "text": "确认使用：irinotecan",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-006.c2",
+          "cid": "DM-006.c2",
           "text": "确认合并：ketoconazole",
           "src": "medication",
           "rho": 0.85
@@ -274,14 +280,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-006.c1"
+          "DM-006.c1"
         ],
         [
-          "PUB-006.c2"
+          "DM-006.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:irinotecan §7.3 (代谢抑制)"
       ],
       "review": {
         "reviewer": "pending",
@@ -290,19 +296,20 @@
       }
     },
     {
-      "rule_id": "PUB-007",
+      "rule_id": "DM-007",
       "severity": "L2",
-      "title": "irinotecan × clarithromycin",
+      "title": "irinotecan × clarithromycin（代谢抑制）",
+      "mechanism": "代谢抑制",
       "seen": true,
       "concepts": [
         {
-          "cid": "PUB-007.c1",
+          "cid": "DM-007.c1",
           "text": "确认使用：irinotecan",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-007.c2",
+          "cid": "DM-007.c2",
           "text": "确认合并：clarithromycin",
           "src": "medication",
           "rho": 0.85
@@ -310,14 +317,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-007.c1"
+          "DM-007.c1"
         ],
         [
-          "PUB-007.c2"
+          "DM-007.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:irinotecan §7.3 (代谢抑制)"
       ],
       "review": {
         "reviewer": "pending",
@@ -326,19 +333,20 @@
       }
     },
     {
-      "rule_id": "PUB-008",
+      "rule_id": "DM-008",
       "severity": "L2",
-      "title": "irinotecan × ritonavir",
+      "title": "irinotecan × ritonavir（代谢抑制）",
+      "mechanism": "代谢抑制",
       "seen": true,
       "concepts": [
         {
-          "cid": "PUB-008.c1",
+          "cid": "DM-008.c1",
           "text": "确认使用：irinotecan",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-008.c2",
+          "cid": "DM-008.c2",
           "text": "确认合并：ritonavir",
           "src": "medication",
           "rho": 0.85
@@ -346,14 +354,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-008.c1"
+          "DM-008.c1"
         ],
         [
-          "PUB-008.c2"
+          "DM-008.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:irinotecan §7.3 (代谢抑制)"
       ],
       "review": {
         "reviewer": "pending",
@@ -362,19 +370,20 @@
       }
     },
     {
-      "rule_id": "PUB-009",
-      "severity": "L2",
-      "title": "apixaban × ketoconazole",
+      "rule_id": "DM-009",
+      "severity": "L1",
+      "title": "apixaban × ketoconazole（联合抑制剂）",
+      "mechanism": "联合抑制剂",
       "seen": true,
       "concepts": [
         {
-          "cid": "PUB-009.c1",
+          "cid": "DM-009.c1",
           "text": "确认使用：apixaban",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-009.c2",
+          "cid": "DM-009.c2",
           "text": "确认合并：ketoconazole",
           "src": "medication",
           "rho": 0.85
@@ -382,14 +391,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-009.c1"
+          "DM-009.c1"
         ],
         [
-          "PUB-009.c2"
+          "DM-009.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:apixaban §7.1 (联合抑制剂)"
       ],
       "review": {
         "reviewer": "pending",
@@ -398,19 +407,20 @@
       }
     },
     {
-      "rule_id": "PUB-010",
-      "severity": "L2",
-      "title": "apixaban × ritonavir",
+      "rule_id": "DM-010",
+      "severity": "L1",
+      "title": "apixaban × ritonavir（联合抑制剂）",
+      "mechanism": "联合抑制剂",
       "seen": true,
       "concepts": [
         {
-          "cid": "PUB-010.c1",
+          "cid": "DM-010.c1",
           "text": "确认使用：apixaban",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-010.c2",
+          "cid": "DM-010.c2",
           "text": "确认合并：ritonavir",
           "src": "medication",
           "rho": 0.85
@@ -418,14 +428,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-010.c1"
+          "DM-010.c1"
         ],
         [
-          "PUB-010.c2"
+          "DM-010.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:apixaban §7.1 (联合抑制剂)"
       ],
       "review": {
         "reviewer": "pending",
@@ -434,19 +444,20 @@
       }
     },
     {
-      "rule_id": "PUB-011",
-      "severity": "L2",
-      "title": "apixaban × rifampin",
+      "rule_id": "DM-011",
+      "severity": "L1",
+      "title": "apixaban × rifampin（联合诱导剂）",
+      "mechanism": "联合诱导剂",
       "seen": true,
       "concepts": [
         {
-          "cid": "PUB-011.c1",
+          "cid": "DM-011.c1",
           "text": "确认使用：apixaban",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-011.c2",
+          "cid": "DM-011.c2",
           "text": "确认合并：rifampin",
           "src": "medication",
           "rho": 0.85
@@ -454,14 +465,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-011.c1"
+          "DM-011.c1"
         ],
         [
-          "PUB-011.c2"
+          "DM-011.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:apixaban §7.2 (联合诱导剂)"
       ],
       "review": {
         "reviewer": "pending",
@@ -470,19 +481,20 @@
       }
     },
     {
-      "rule_id": "PUB-012",
-      "severity": "L2",
-      "title": "apixaban × carbamazepine",
+      "rule_id": "DM-012",
+      "severity": "L1",
+      "title": "apixaban × carbamazepine（联合诱导剂）",
+      "mechanism": "联合诱导剂",
       "seen": true,
       "concepts": [
         {
-          "cid": "PUB-012.c1",
+          "cid": "DM-012.c1",
           "text": "确认使用：apixaban",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-012.c2",
+          "cid": "DM-012.c2",
           "text": "确认合并：carbamazepine",
           "src": "medication",
           "rho": 0.85
@@ -490,14 +502,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-012.c1"
+          "DM-012.c1"
         ],
         [
-          "PUB-012.c2"
+          "DM-012.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:apixaban §7.2 (联合诱导剂)"
       ],
       "review": {
         "reviewer": "pending",
@@ -506,19 +518,20 @@
       }
     },
     {
-      "rule_id": "PUB-013",
-      "severity": "L2",
-      "title": "apixaban × phenytoin",
+      "rule_id": "DM-013",
+      "severity": "L1",
+      "title": "apixaban × phenytoin（联合诱导剂）",
+      "mechanism": "联合诱导剂",
       "seen": true,
       "concepts": [
         {
-          "cid": "PUB-013.c1",
+          "cid": "DM-013.c1",
           "text": "确认使用：apixaban",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-013.c2",
+          "cid": "DM-013.c2",
           "text": "确认合并：phenytoin",
           "src": "medication",
           "rho": 0.85
@@ -526,14 +539,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-013.c1"
+          "DM-013.c1"
         ],
         [
-          "PUB-013.c2"
+          "DM-013.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:apixaban §7.2 (联合诱导剂)"
       ],
       "review": {
         "reviewer": "pending",
@@ -542,19 +555,20 @@
       }
     },
     {
-      "rule_id": "PUB-014",
-      "severity": "L2",
-      "title": "apixaban × st. john's wort",
-      "seen": true,
+      "rule_id": "DM-014",
+      "severity": "L1",
+      "title": "apixaban × st. john's wort（联合诱导剂）",
+      "mechanism": "联合诱导剂",
+      "seen": false,
       "concepts": [
         {
-          "cid": "PUB-014.c1",
+          "cid": "DM-014.c1",
           "text": "确认使用：apixaban",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-014.c2",
+          "cid": "DM-014.c2",
           "text": "确认合并：st. john's wort",
           "src": "medication",
           "rho": 0.85
@@ -562,14 +576,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-014.c1"
+          "DM-014.c1"
         ],
         [
-          "PUB-014.c2"
+          "DM-014.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:apixaban §7.2 (联合诱导剂)"
       ],
       "review": {
         "reviewer": "pending",
@@ -578,19 +592,20 @@
       }
     },
     {
-      "rule_id": "PUB-015",
-      "severity": "L2",
-      "title": "apixaban × aspirin",
+      "rule_id": "DM-015",
+      "severity": "L1",
+      "title": "apixaban × aspirin（出血相关资料）",
+      "mechanism": "出血相关资料",
       "seen": true,
       "concepts": [
         {
-          "cid": "PUB-015.c1",
+          "cid": "DM-015.c1",
           "text": "确认使用：apixaban",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-015.c2",
+          "cid": "DM-015.c2",
           "text": "确认合并：aspirin",
           "src": "medication",
           "rho": 0.85
@@ -598,14 +613,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-015.c1"
+          "DM-015.c1"
         ],
         [
-          "PUB-015.c2"
+          "DM-015.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:apixaban §7.3 (出血相关资料)"
       ],
       "review": {
         "reviewer": "pending",
@@ -614,19 +629,20 @@
       }
     },
     {
-      "rule_id": "PUB-016",
-      "severity": "L2",
-      "title": "apixaban × heparin",
+      "rule_id": "DM-016",
+      "severity": "L1",
+      "title": "apixaban × heparin（出血相关资料）",
+      "mechanism": "出血相关资料",
       "seen": true,
       "concepts": [
         {
-          "cid": "PUB-016.c1",
+          "cid": "DM-016.c1",
           "text": "确认使用：apixaban",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-016.c2",
+          "cid": "DM-016.c2",
           "text": "确认合并：heparin",
           "src": "medication",
           "rho": 0.85
@@ -634,14 +650,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-016.c1"
+          "DM-016.c1"
         ],
         [
-          "PUB-016.c2"
+          "DM-016.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:apixaban §7.3 (出血相关资料)"
       ],
       "review": {
         "reviewer": "pending",
@@ -650,19 +666,20 @@
       }
     },
     {
-      "rule_id": "PUB-017",
-      "severity": "L2",
-      "title": "rivaroxaban × ketoconazole",
+      "rule_id": "DM-017",
+      "severity": "L1",
+      "title": "rivaroxaban × ketoconazole（联合抑制剂）",
+      "mechanism": "联合抑制剂",
       "seen": true,
       "concepts": [
         {
-          "cid": "PUB-017.c1",
+          "cid": "DM-017.c1",
           "text": "确认使用：rivaroxaban",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-017.c2",
+          "cid": "DM-017.c2",
           "text": "确认合并：ketoconazole",
           "src": "medication",
           "rho": 0.85
@@ -670,14 +687,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-017.c1"
+          "DM-017.c1"
         ],
         [
-          "PUB-017.c2"
+          "DM-017.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:rivaroxaban §7.2 (联合抑制剂)"
       ],
       "review": {
         "reviewer": "pending",
@@ -686,19 +703,20 @@
       }
     },
     {
-      "rule_id": "PUB-018",
-      "severity": "L2",
-      "title": "rivaroxaban × ritonavir",
-      "seen": true,
+      "rule_id": "DM-018",
+      "severity": "L1",
+      "title": "rivaroxaban × ritonavir（联合抑制剂）",
+      "mechanism": "联合抑制剂",
+      "seen": false,
       "concepts": [
         {
-          "cid": "PUB-018.c1",
+          "cid": "DM-018.c1",
           "text": "确认使用：rivaroxaban",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-018.c2",
+          "cid": "DM-018.c2",
           "text": "确认合并：ritonavir",
           "src": "medication",
           "rho": 0.85
@@ -706,14 +724,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-018.c1"
+          "DM-018.c1"
         ],
         [
-          "PUB-018.c2"
+          "DM-018.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:rivaroxaban §7.2 (联合抑制剂)"
       ],
       "review": {
         "reviewer": "pending",
@@ -722,19 +740,20 @@
       }
     },
     {
-      "rule_id": "PUB-019",
-      "severity": "L2",
-      "title": "rivaroxaban × carbamazepine",
-      "seen": true,
+      "rule_id": "DM-019",
+      "severity": "L1",
+      "title": "rivaroxaban × carbamazepine（联合诱导剂）",
+      "mechanism": "联合诱导剂",
+      "seen": false,
       "concepts": [
         {
-          "cid": "PUB-019.c1",
+          "cid": "DM-019.c1",
           "text": "确认使用：rivaroxaban",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-019.c2",
+          "cid": "DM-019.c2",
           "text": "确认合并：carbamazepine",
           "src": "medication",
           "rho": 0.85
@@ -742,14 +761,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-019.c1"
+          "DM-019.c1"
         ],
         [
-          "PUB-019.c2"
+          "DM-019.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:rivaroxaban §7.3 (联合诱导剂)"
       ],
       "review": {
         "reviewer": "pending",
@@ -758,19 +777,20 @@
       }
     },
     {
-      "rule_id": "PUB-020",
-      "severity": "L2",
-      "title": "rivaroxaban × phenytoin",
+      "rule_id": "DM-020",
+      "severity": "L1",
+      "title": "rivaroxaban × phenytoin（联合诱导剂）",
+      "mechanism": "联合诱导剂",
       "seen": true,
       "concepts": [
         {
-          "cid": "PUB-020.c1",
+          "cid": "DM-020.c1",
           "text": "确认使用：rivaroxaban",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-020.c2",
+          "cid": "DM-020.c2",
           "text": "确认合并：phenytoin",
           "src": "medication",
           "rho": 0.85
@@ -778,14 +798,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-020.c1"
+          "DM-020.c1"
         ],
         [
-          "PUB-020.c2"
+          "DM-020.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:rivaroxaban §7.3 (联合诱导剂)"
       ],
       "review": {
         "reviewer": "pending",
@@ -794,19 +814,20 @@
       }
     },
     {
-      "rule_id": "PUB-021",
-      "severity": "L2",
-      "title": "rivaroxaban × rifampin",
+      "rule_id": "DM-021",
+      "severity": "L1",
+      "title": "rivaroxaban × rifampin（联合诱导剂）",
+      "mechanism": "联合诱导剂",
       "seen": true,
       "concepts": [
         {
-          "cid": "PUB-021.c1",
+          "cid": "DM-021.c1",
           "text": "确认使用：rivaroxaban",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-021.c2",
+          "cid": "DM-021.c2",
           "text": "确认合并：rifampin",
           "src": "medication",
           "rho": 0.85
@@ -814,14 +835,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-021.c1"
+          "DM-021.c1"
         ],
         [
-          "PUB-021.c2"
+          "DM-021.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:rivaroxaban §7.3 (联合诱导剂)"
       ],
       "review": {
         "reviewer": "pending",
@@ -830,19 +851,20 @@
       }
     },
     {
-      "rule_id": "PUB-022",
-      "severity": "L2",
-      "title": "rivaroxaban × st. john's wort",
+      "rule_id": "DM-022",
+      "severity": "L1",
+      "title": "rivaroxaban × st. john's wort（联合诱导剂）",
+      "mechanism": "联合诱导剂",
       "seen": true,
       "concepts": [
         {
-          "cid": "PUB-022.c1",
+          "cid": "DM-022.c1",
           "text": "确认使用：rivaroxaban",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-022.c2",
+          "cid": "DM-022.c2",
           "text": "确认合并：st. john's wort",
           "src": "medication",
           "rho": 0.85
@@ -850,14 +872,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-022.c1"
+          "DM-022.c1"
         ],
         [
-          "PUB-022.c2"
+          "DM-022.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:rivaroxaban §7.3 (联合诱导剂)"
       ],
       "review": {
         "reviewer": "pending",
@@ -866,19 +888,20 @@
       }
     },
     {
-      "rule_id": "PUB-023",
-      "severity": "L2",
-      "title": "rivaroxaban × enoxaparin",
+      "rule_id": "DM-023",
+      "severity": "L1",
+      "title": "rivaroxaban × enoxaparin（出血相关资料）",
+      "mechanism": "出血相关资料",
       "seen": true,
       "concepts": [
         {
-          "cid": "PUB-023.c1",
+          "cid": "DM-023.c1",
           "text": "确认使用：rivaroxaban",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-023.c2",
+          "cid": "DM-023.c2",
           "text": "确认合并：enoxaparin",
           "src": "medication",
           "rho": 0.85
@@ -886,14 +909,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-023.c1"
+          "DM-023.c1"
         ],
         [
-          "PUB-023.c2"
+          "DM-023.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:rivaroxaban §7.4 (出血相关资料)"
       ],
       "review": {
         "reviewer": "pending",
@@ -902,19 +925,20 @@
       }
     },
     {
-      "rule_id": "PUB-024",
-      "severity": "L2",
-      "title": "rivaroxaban × warfarin",
-      "seen": true,
+      "rule_id": "DM-024",
+      "severity": "L1",
+      "title": "rivaroxaban × warfarin（出血相关资料）",
+      "mechanism": "出血相关资料",
+      "seen": false,
       "concepts": [
         {
-          "cid": "PUB-024.c1",
+          "cid": "DM-024.c1",
           "text": "确认使用：rivaroxaban",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-024.c2",
+          "cid": "DM-024.c2",
           "text": "确认合并：warfarin",
           "src": "medication",
           "rho": 0.85
@@ -922,14 +946,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-024.c1"
+          "DM-024.c1"
         ],
         [
-          "PUB-024.c2"
+          "DM-024.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:rivaroxaban §7.4 (出血相关资料)"
       ],
       "review": {
         "reviewer": "pending",
@@ -938,19 +962,20 @@
       }
     },
     {
-      "rule_id": "PUB-025",
-      "severity": "L2",
-      "title": "rivaroxaban × aspirin",
+      "rule_id": "DM-025",
+      "severity": "L1",
+      "title": "rivaroxaban × aspirin（出血相关资料）",
+      "mechanism": "出血相关资料",
       "seen": false,
       "concepts": [
         {
-          "cid": "PUB-025.c1",
+          "cid": "DM-025.c1",
           "text": "确认使用：rivaroxaban",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-025.c2",
+          "cid": "DM-025.c2",
           "text": "确认合并：aspirin",
           "src": "medication",
           "rho": 0.85
@@ -958,14 +983,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-025.c1"
+          "DM-025.c1"
         ],
         [
-          "PUB-025.c2"
+          "DM-025.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:rivaroxaban §7.4 (出血相关资料)"
       ],
       "review": {
         "reviewer": "pending",
@@ -974,19 +999,20 @@
       }
     },
     {
-      "rule_id": "PUB-026",
-      "severity": "L2",
-      "title": "rivaroxaban × clopidogrel",
-      "seen": false,
+      "rule_id": "DM-026",
+      "severity": "L1",
+      "title": "rivaroxaban × clopidogrel（出血相关资料）",
+      "mechanism": "出血相关资料",
+      "seen": true,
       "concepts": [
         {
-          "cid": "PUB-026.c1",
+          "cid": "DM-026.c1",
           "text": "确认使用：rivaroxaban",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-026.c2",
+          "cid": "DM-026.c2",
           "text": "确认合并：clopidogrel",
           "src": "medication",
           "rho": 0.85
@@ -994,14 +1020,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-026.c1"
+          "DM-026.c1"
         ],
         [
-          "PUB-026.c2"
+          "DM-026.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:rivaroxaban §7.4 (出血相关资料)"
       ],
       "review": {
         "reviewer": "pending",
@@ -1010,19 +1036,20 @@
       }
     },
     {
-      "rule_id": "PUB-027",
+      "rule_id": "DM-027",
       "severity": "L2",
-      "title": "capecitabine × allopurinol",
-      "seen": false,
+      "title": "capecitabine × allopurinol（合并治疗）",
+      "mechanism": "合并治疗",
+      "seen": true,
       "concepts": [
         {
-          "cid": "PUB-027.c1",
+          "cid": "DM-027.c1",
           "text": "确认使用：capecitabine",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-027.c2",
+          "cid": "DM-027.c2",
           "text": "确认合并：allopurinol",
           "src": "medication",
           "rho": 0.85
@@ -1030,14 +1057,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-027.c1"
+          "DM-027.c1"
         ],
         [
-          "PUB-027.c2"
+          "DM-027.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:capecitabine §7.1 (合并治疗)"
       ],
       "review": {
         "reviewer": "pending",
@@ -1046,19 +1073,20 @@
       }
     },
     {
-      "rule_id": "PUB-028",
+      "rule_id": "DM-028",
       "severity": "L2",
-      "title": "capecitabine × leucovorin",
-      "seen": false,
+      "title": "capecitabine × leucovorin（合并治疗）",
+      "mechanism": "合并治疗",
+      "seen": true,
       "concepts": [
         {
-          "cid": "PUB-028.c1",
+          "cid": "DM-028.c1",
           "text": "确认使用：capecitabine",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-028.c2",
+          "cid": "DM-028.c2",
           "text": "确认合并：leucovorin",
           "src": "medication",
           "rho": 0.85
@@ -1066,14 +1094,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-028.c1"
+          "DM-028.c1"
         ],
         [
-          "PUB-028.c2"
+          "DM-028.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:capecitabine §7.1 (合并治疗)"
       ],
       "review": {
         "reviewer": "pending",
@@ -1082,19 +1110,20 @@
       }
     },
     {
-      "rule_id": "PUB-029",
+      "rule_id": "DM-029",
       "severity": "L2",
-      "title": "capecitabine × phenytoin",
-      "seen": false,
+      "title": "capecitabine × phenytoin（合并治疗）",
+      "mechanism": "合并治疗",
+      "seen": true,
       "concepts": [
         {
-          "cid": "PUB-029.c1",
+          "cid": "DM-029.c1",
           "text": "确认使用：capecitabine",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-029.c2",
+          "cid": "DM-029.c2",
           "text": "确认合并：phenytoin",
           "src": "medication",
           "rho": 0.85
@@ -1102,14 +1131,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-029.c1"
+          "DM-029.c1"
         ],
         [
-          "PUB-029.c2"
+          "DM-029.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:capecitabine §7.2 (合并治疗)"
       ],
       "review": {
         "reviewer": "pending",
@@ -1118,19 +1147,20 @@
       }
     },
     {
-      "rule_id": "PUB-030",
-      "severity": "L2",
-      "title": "fluorouracil × warfarin",
-      "seen": false,
+      "rule_id": "DM-030",
+      "severity": "L1",
+      "title": "fluorouracil × warfarin（抗凝相关资料）",
+      "mechanism": "抗凝相关资料",
+      "seen": true,
       "concepts": [
         {
-          "cid": "PUB-030.c1",
+          "cid": "DM-030.c1",
           "text": "确认使用：fluorouracil",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-030.c2",
+          "cid": "DM-030.c2",
           "text": "确认合并：warfarin",
           "src": "medication",
           "rho": 0.85
@@ -1138,14 +1168,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-030.c1"
+          "DM-030.c1"
         ],
         [
-          "PUB-030.c2"
+          "DM-030.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:fluorouracil §7.1 (抗凝相关资料)"
       ],
       "review": {
         "reviewer": "pending",
@@ -1154,19 +1184,20 @@
       }
     },
     {
-      "rule_id": "PUB-031",
+      "rule_id": "DM-031",
       "severity": "L2",
-      "title": "clopidogrel × rifampin",
-      "seen": false,
+      "title": "clopidogrel × rifampin（CYP2C19 诱导）",
+      "mechanism": "CYP2C19 诱导",
+      "seen": true,
       "concepts": [
         {
-          "cid": "PUB-031.c1",
+          "cid": "DM-031.c1",
           "text": "确认使用：clopidogrel",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-031.c2",
+          "cid": "DM-031.c2",
           "text": "确认合并：rifampin",
           "src": "medication",
           "rho": 0.85
@@ -1174,14 +1205,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-031.c1"
+          "DM-031.c1"
         ],
         [
-          "PUB-031.c2"
+          "DM-031.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:clopidogrel §7.1 (CYP2C19 诱导)"
       ],
       "review": {
         "reviewer": "pending",
@@ -1190,19 +1221,20 @@
       }
     },
     {
-      "rule_id": "PUB-032",
+      "rule_id": "DM-032",
       "severity": "L2",
-      "title": "clopidogrel × omeprazole",
-      "seen": false,
+      "title": "clopidogrel × omeprazole（CYP2C19 抑制）",
+      "mechanism": "CYP2C19 抑制",
+      "seen": true,
       "concepts": [
         {
-          "cid": "PUB-032.c1",
+          "cid": "DM-032.c1",
           "text": "确认使用：clopidogrel",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-032.c2",
+          "cid": "DM-032.c2",
           "text": "确认合并：omeprazole",
           "src": "medication",
           "rho": 0.85
@@ -1210,14 +1242,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-032.c1"
+          "DM-032.c1"
         ],
         [
-          "PUB-032.c2"
+          "DM-032.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:clopidogrel §7.2 (CYP2C19 抑制)"
       ],
       "review": {
         "reviewer": "pending",
@@ -1226,19 +1258,20 @@
       }
     },
     {
-      "rule_id": "PUB-033",
+      "rule_id": "DM-033",
       "severity": "L2",
-      "title": "clopidogrel × esomeprazole",
-      "seen": false,
+      "title": "clopidogrel × esomeprazole（CYP2C19 抑制）",
+      "mechanism": "CYP2C19 抑制",
+      "seen": true,
       "concepts": [
         {
-          "cid": "PUB-033.c1",
+          "cid": "DM-033.c1",
           "text": "确认使用：clopidogrel",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-033.c2",
+          "cid": "DM-033.c2",
           "text": "确认合并：esomeprazole",
           "src": "medication",
           "rho": 0.85
@@ -1246,14 +1279,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-033.c1"
+          "DM-033.c1"
         ],
         [
-          "PUB-033.c2"
+          "DM-033.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:clopidogrel §7.2 (CYP2C19 抑制)"
       ],
       "review": {
         "reviewer": "pending",
@@ -1262,19 +1295,20 @@
       }
     },
     {
-      "rule_id": "PUB-034",
-      "severity": "L2",
-      "title": "clopidogrel × warfarin",
-      "seen": false,
+      "rule_id": "DM-034",
+      "severity": "L1",
+      "title": "clopidogrel × warfarin（出血相关资料）",
+      "mechanism": "出血相关资料",
+      "seen": true,
       "concepts": [
         {
-          "cid": "PUB-034.c1",
+          "cid": "DM-034.c1",
           "text": "确认使用：clopidogrel",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-034.c2",
+          "cid": "DM-034.c2",
           "text": "确认合并：warfarin",
           "src": "medication",
           "rho": 0.85
@@ -1282,14 +1316,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-034.c1"
+          "DM-034.c1"
         ],
         [
-          "PUB-034.c2"
+          "DM-034.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:clopidogrel §7.5 (出血相关资料)"
       ],
       "review": {
         "reviewer": "pending",
@@ -1298,19 +1332,20 @@
       }
     },
     {
-      "rule_id": "PUB-035",
+      "rule_id": "DM-035",
       "severity": "L2",
-      "title": "clopidogrel × repaglinide",
-      "seen": false,
+      "title": "clopidogrel × repaglinide（CYP2C8 底物）",
+      "mechanism": "CYP2C8 底物",
+      "seen": true,
       "concepts": [
         {
-          "cid": "PUB-035.c1",
+          "cid": "DM-035.c1",
           "text": "确认使用：clopidogrel",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-035.c2",
+          "cid": "DM-035.c2",
           "text": "确认合并：repaglinide",
           "src": "medication",
           "rho": 0.85
@@ -1318,14 +1353,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-035.c1"
+          "DM-035.c1"
         ],
         [
-          "PUB-035.c2"
+          "DM-035.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:clopidogrel §7.8 (CYP2C8 底物)"
       ],
       "review": {
         "reviewer": "pending",
@@ -1334,19 +1369,20 @@
       }
     },
     {
-      "rule_id": "PUB-036",
+      "rule_id": "DM-036",
       "severity": "L2",
-      "title": "erlotinib × grapefruit juice",
-      "seen": false,
+      "title": "erlotinib × grapefruit juice（代谢相关资料）",
+      "mechanism": "代谢相关资料",
+      "seen": true,
       "concepts": [
         {
-          "cid": "PUB-036.c1",
+          "cid": "DM-036.c1",
           "text": "确认使用：erlotinib",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-036.c2",
+          "cid": "DM-036.c2",
           "text": "确认合并：grapefruit juice",
           "src": "medication",
           "rho": 0.85
@@ -1354,14 +1390,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-036.c1"
+          "DM-036.c1"
         ],
         [
-          "PUB-036.c2"
+          "DM-036.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:erlotinib §7 (代谢相关资料)"
       ],
       "review": {
         "reviewer": "pending",
@@ -1370,19 +1406,20 @@
       }
     },
     {
-      "rule_id": "PUB-037",
+      "rule_id": "DM-037",
       "severity": "L2",
-      "title": "erlotinib × ketoconazole",
-      "seen": false,
+      "title": "erlotinib × ketoconazole（代谢相关资料）",
+      "mechanism": "代谢相关资料",
+      "seen": true,
       "concepts": [
         {
-          "cid": "PUB-037.c1",
+          "cid": "DM-037.c1",
           "text": "确认使用：erlotinib",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-037.c2",
+          "cid": "DM-037.c2",
           "text": "确认合并：ketoconazole",
           "src": "medication",
           "rho": 0.85
@@ -1390,14 +1427,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-037.c1"
+          "DM-037.c1"
         ],
         [
-          "PUB-037.c2"
+          "DM-037.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:erlotinib §7 (代谢相关资料)"
       ],
       "review": {
         "reviewer": "pending",
@@ -1406,19 +1443,20 @@
       }
     },
     {
-      "rule_id": "PUB-038",
+      "rule_id": "DM-038",
       "severity": "L2",
-      "title": "erlotinib × ritonavir",
-      "seen": false,
+      "title": "erlotinib × ritonavir（代谢相关资料）",
+      "mechanism": "代谢相关资料",
+      "seen": true,
       "concepts": [
         {
-          "cid": "PUB-038.c1",
+          "cid": "DM-038.c1",
           "text": "确认使用：erlotinib",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-038.c2",
+          "cid": "DM-038.c2",
           "text": "确认合并：ritonavir",
           "src": "medication",
           "rho": 0.85
@@ -1426,14 +1464,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-038.c1"
+          "DM-038.c1"
         ],
         [
-          "PUB-038.c2"
+          "DM-038.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:erlotinib §7 (代谢相关资料)"
       ],
       "review": {
         "reviewer": "pending",
@@ -1442,19 +1480,20 @@
       }
     },
     {
-      "rule_id": "PUB-039",
+      "rule_id": "DM-039",
       "severity": "L2",
-      "title": "erlotinib × clarithromycin",
+      "title": "erlotinib × clarithromycin（代谢相关资料）",
+      "mechanism": "代谢相关资料",
       "seen": false,
       "concepts": [
         {
-          "cid": "PUB-039.c1",
+          "cid": "DM-039.c1",
           "text": "确认使用：erlotinib",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-039.c2",
+          "cid": "DM-039.c2",
           "text": "确认合并：clarithromycin",
           "src": "medication",
           "rho": 0.85
@@ -1462,14 +1501,14 @@
       ],
       "trigger_groups": [
         [
-          "PUB-039.c1"
+          "DM-039.c1"
         ],
         [
-          "PUB-039.c2"
+          "DM-039.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:erlotinib §7 (代谢相关资料)"
       ],
       "review": {
         "reviewer": "pending",
@@ -1478,19 +1517,20 @@
       }
     },
     {
-      "rule_id": "PUB-040",
+      "rule_id": "DM-040",
       "severity": "L2",
-      "title": "erlotinib × carbamazepine",
+      "title": "erlotinib × carbamazepine（代谢相关资料）",
+      "mechanism": "代谢相关资料",
       "seen": false,
       "concepts": [
         {
-          "cid": "PUB-040.c1",
+          "cid": "DM-040.c1",
           "text": "确认使用：erlotinib",
           "src": "medication",
           "rho": 0.85
         },
         {
-          "cid": "PUB-040.c2",
+          "cid": "DM-040.c2",
           "text": "确认合并：carbamazepine",
           "src": "medication",
           "rho": 0.85
@@ -1498,14 +1538,1161 @@
       ],
       "trigger_groups": [
         [
-          "PUB-040.c1"
+          "DM-040.c1"
         ],
         [
-          "PUB-040.c2"
+          "DM-040.c2"
         ]
       ],
       "evidence_src": [
-        "DailyMed"
+        "DailyMed:erlotinib §7 (代谢相关资料)"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "DM-041",
+      "severity": "L2",
+      "title": "erlotinib × phenytoin（代谢相关资料）",
+      "mechanism": "代谢相关资料",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "DM-041.c1",
+          "text": "确认使用：erlotinib",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "DM-041.c2",
+          "text": "确认合并：phenytoin",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "DM-041.c1"
+        ],
+        [
+          "DM-041.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed:erlotinib §7 (代谢相关资料)"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "DM-042",
+      "severity": "L2",
+      "title": "erlotinib × rifampin（代谢相关资料）",
+      "mechanism": "代谢相关资料",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "DM-042.c1",
+          "text": "确认使用：erlotinib",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "DM-042.c2",
+          "text": "确认合并：rifampin",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "DM-042.c1"
+        ],
+        [
+          "DM-042.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed:erlotinib §7 (代谢相关资料)"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "DM-043",
+      "severity": "L2",
+      "title": "erlotinib × phenobarbital（代谢相关资料）",
+      "mechanism": "代谢相关资料",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "DM-043.c1",
+          "text": "确认使用：erlotinib",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "DM-043.c2",
+          "text": "确认合并：phenobarbital",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "DM-043.c1"
+        ],
+        [
+          "DM-043.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed:erlotinib §7 (代谢相关资料)"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "DM-044",
+      "severity": "L2",
+      "title": "erlotinib × st. john's wort（代谢相关资料）",
+      "mechanism": "代谢相关资料",
+      "seen": false,
+      "concepts": [
+        {
+          "cid": "DM-044.c1",
+          "text": "确认使用：erlotinib",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "DM-044.c2",
+          "text": "确认合并：st. john's wort",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "DM-044.c1"
+        ],
+        [
+          "DM-044.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed:erlotinib §7 (代谢相关资料)"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "DM-045",
+      "severity": "L2",
+      "title": "erlotinib × omeprazole（胃酸相关资料）",
+      "mechanism": "胃酸相关资料",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "DM-045.c1",
+          "text": "确认使用：erlotinib",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "DM-045.c2",
+          "text": "确认合并：omeprazole",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "DM-045.c1"
+        ],
+        [
+          "DM-045.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed:erlotinib §7 (胃酸相关资料)"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "DM-046",
+      "severity": "L1",
+      "title": "erlotinib × warfarin（抗凝相关资料）",
+      "mechanism": "抗凝相关资料",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "DM-046.c1",
+          "text": "确认使用：erlotinib",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "DM-046.c2",
+          "text": "确认合并：warfarin",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "DM-046.c1"
+        ],
+        [
+          "DM-046.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed:erlotinib §7 (抗凝相关资料)"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "DM-047",
+      "severity": "L2",
+      "title": "warfarin × amiodarone（CYP 相关资料）",
+      "mechanism": "CYP 相关资料",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "DM-047.c1",
+          "text": "确认使用：warfarin",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "DM-047.c2",
+          "text": "确认合并：amiodarone",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "DM-047.c1"
+        ],
+        [
+          "DM-047.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed:warfarin §7.2 (CYP 相关资料)"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "DM-048",
+      "severity": "L2",
+      "title": "warfarin × fluconazole（CYP 相关资料）",
+      "mechanism": "CYP 相关资料",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "DM-048.c1",
+          "text": "确认使用：warfarin",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "DM-048.c2",
+          "text": "确认合并：fluconazole",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "DM-048.c1"
+        ],
+        [
+          "DM-048.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed:warfarin §7.2 (CYP 相关资料)"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "DM-049",
+      "severity": "L2",
+      "title": "warfarin × capecitabine（CYP 相关资料）",
+      "mechanism": "CYP 相关资料",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "DM-049.c1",
+          "text": "确认使用：warfarin",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "DM-049.c2",
+          "text": "确认合并：capecitabine",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "DM-049.c1"
+        ],
+        [
+          "DM-049.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed:warfarin §7.2 (CYP 相关资料)"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "DM-050",
+      "severity": "L2",
+      "title": "warfarin × rifampin（CYP 相关资料）",
+      "mechanism": "CYP 相关资料",
+      "seen": false,
+      "concepts": [
+        {
+          "cid": "DM-050.c1",
+          "text": "确认使用：warfarin",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "DM-050.c2",
+          "text": "确认合并：rifampin",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "DM-050.c1"
+        ],
+        [
+          "DM-050.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed:warfarin §7.2 (CYP 相关资料)"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "DM-051",
+      "severity": "L2",
+      "title": "warfarin × carbamazepine（CYP 相关资料）",
+      "mechanism": "CYP 相关资料",
+      "seen": false,
+      "concepts": [
+        {
+          "cid": "DM-051.c1",
+          "text": "确认使用：warfarin",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "DM-051.c2",
+          "text": "确认合并：carbamazepine",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "DM-051.c1"
+        ],
+        [
+          "DM-051.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed:warfarin §7.2 (CYP 相关资料)"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "DM-052",
+      "severity": "L2",
+      "title": "warfarin × phenobarbital（CYP 相关资料）",
+      "mechanism": "CYP 相关资料",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "DM-052.c1",
+          "text": "确认使用：warfarin",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "DM-052.c2",
+          "text": "确认合并：phenobarbital",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "DM-052.c1"
+        ],
+        [
+          "DM-052.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed:warfarin §7.2 (CYP 相关资料)"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "DM-053",
+      "severity": "L2",
+      "title": "warfarin × phenytoin（CYP 相关资料）",
+      "mechanism": "CYP 相关资料",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "DM-053.c1",
+          "text": "确认使用：warfarin",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "DM-053.c2",
+          "text": "确认合并：phenytoin",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "DM-053.c1"
+        ],
+        [
+          "DM-053.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed:warfarin §7.2 (CYP 相关资料)"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "DM-054",
+      "severity": "L2",
+      "title": "warfarin × clarithromycin（CYP 相关资料）",
+      "mechanism": "CYP 相关资料",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "DM-054.c1",
+          "text": "确认使用：warfarin",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "DM-054.c2",
+          "text": "确认合并：clarithromycin",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "DM-054.c1"
+        ],
+        [
+          "DM-054.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed:warfarin §7.2 (CYP 相关资料)"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "DM-055",
+      "severity": "L2",
+      "title": "warfarin × ketoconazole（CYP 相关资料）",
+      "mechanism": "CYP 相关资料",
+      "seen": false,
+      "concepts": [
+        {
+          "cid": "DM-055.c1",
+          "text": "确认使用：warfarin",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "DM-055.c2",
+          "text": "确认合并：ketoconazole",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "DM-055.c1"
+        ],
+        [
+          "DM-055.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed:warfarin §7.2 (CYP 相关资料)"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "DM-056",
+      "severity": "L2",
+      "title": "warfarin × ritonavir（CYP 相关资料）",
+      "mechanism": "CYP 相关资料",
+      "seen": false,
+      "concepts": [
+        {
+          "cid": "DM-056.c1",
+          "text": "确认使用：warfarin",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "DM-056.c2",
+          "text": "确认合并：ritonavir",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "DM-056.c1"
+        ],
+        [
+          "DM-056.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed:warfarin §7.2 (CYP 相关资料)"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "DM-057",
+      "severity": "L2",
+      "title": "warfarin × omeprazole（CYP 相关资料）",
+      "mechanism": "CYP 相关资料",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "DM-057.c1",
+          "text": "确认使用：warfarin",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "DM-057.c2",
+          "text": "确认合并：omeprazole",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "DM-057.c1"
+        ],
+        [
+          "DM-057.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed:warfarin §7.2 (CYP 相关资料)"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "DM-058",
+      "severity": "L2",
+      "title": "warfarin × aprepitant（CYP 相关资料）",
+      "mechanism": "CYP 相关资料",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "DM-058.c1",
+          "text": "确认使用：warfarin",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "DM-058.c2",
+          "text": "确认合并：aprepitant",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "DM-058.c1"
+        ],
+        [
+          "DM-058.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed:warfarin §7.2 (CYP 相关资料)"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "DM-059",
+      "severity": "L1",
+      "title": "warfarin × aspirin（出血相关资料）",
+      "mechanism": "出血相关资料",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "DM-059.c1",
+          "text": "确认使用：warfarin",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "DM-059.c2",
+          "text": "确认合并：aspirin",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "DM-059.c1"
+        ],
+        [
+          "DM-059.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed:warfarin §7.3 (出血相关资料)"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "DM-060",
+      "severity": "L1",
+      "title": "warfarin × clopidogrel（出血相关资料）",
+      "mechanism": "出血相关资料",
+      "seen": false,
+      "concepts": [
+        {
+          "cid": "DM-060.c1",
+          "text": "确认使用：warfarin",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "DM-060.c2",
+          "text": "确认合并：clopidogrel",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "DM-060.c1"
+        ],
+        [
+          "DM-060.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed:warfarin §7.3 (出血相关资料)"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "DM-061",
+      "severity": "L1",
+      "title": "warfarin × heparin（出血相关资料）",
+      "mechanism": "出血相关资料",
+      "seen": false,
+      "concepts": [
+        {
+          "cid": "DM-061.c1",
+          "text": "确认使用：warfarin",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "DM-061.c2",
+          "text": "确认合并：heparin",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "DM-061.c1"
+        ],
+        [
+          "DM-061.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed:warfarin §7.3 (出血相关资料)"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "DM-062",
+      "severity": "L1",
+      "title": "warfarin × ibuprofen（出血相关资料）",
+      "mechanism": "出血相关资料",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "DM-062.c1",
+          "text": "确认使用：warfarin",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "DM-062.c2",
+          "text": "确认合并：ibuprofen",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "DM-062.c1"
+        ],
+        [
+          "DM-062.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed:warfarin §7.3 (出血相关资料)"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "DM-063",
+      "severity": "L1",
+      "title": "warfarin × naproxen（出血相关资料）",
+      "mechanism": "出血相关资料",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "DM-063.c1",
+          "text": "确认使用：warfarin",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "DM-063.c2",
+          "text": "确认合并：naproxen",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "DM-063.c1"
+        ],
+        [
+          "DM-063.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed:warfarin §7.3 (出血相关资料)"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "DM-064",
+      "severity": "L1",
+      "title": "warfarin × garlic（植物产品与出血）",
+      "mechanism": "植物产品与出血",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "DM-064.c1",
+          "text": "确认使用：warfarin",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "DM-064.c2",
+          "text": "确认合并：garlic",
+          "src": "otc_herb",
+          "rho": 0.35
+        }
+      ],
+      "trigger_groups": [
+        [
+          "DM-064.c1"
+        ],
+        [
+          "DM-064.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed:warfarin §7.5 (植物产品与出血)"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "DM-065",
+      "severity": "L1",
+      "title": "warfarin × ginkgo（植物产品与出血）",
+      "mechanism": "植物产品与出血",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "DM-065.c1",
+          "text": "确认使用：warfarin",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "DM-065.c2",
+          "text": "确认合并：ginkgo",
+          "src": "otc_herb",
+          "rho": 0.35
+        }
+      ],
+      "trigger_groups": [
+        [
+          "DM-065.c1"
+        ],
+        [
+          "DM-065.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed:warfarin §7.5 (植物产品与出血)"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "DM-066",
+      "severity": "L1",
+      "title": "warfarin × st. john's wort（植物产品与抗凝作用）",
+      "mechanism": "植物产品与抗凝作用",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "DM-066.c1",
+          "text": "确认使用：warfarin",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "DM-066.c2",
+          "text": "确认合并：st. john's wort",
+          "src": "otc_herb",
+          "rho": 0.35
+        }
+      ],
+      "trigger_groups": [
+        [
+          "DM-066.c1"
+        ],
+        [
+          "DM-066.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed:warfarin §7.5 (植物产品与抗凝作用)"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "DM-067",
+      "severity": "L1",
+      "title": "warfarin × ginseng（植物产品与抗凝作用）",
+      "mechanism": "植物产品与抗凝作用",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "DM-067.c1",
+          "text": "确认使用：warfarin",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "DM-067.c2",
+          "text": "确认合并：ginseng",
+          "src": "otc_herb",
+          "rho": 0.35
+        }
+      ],
+      "trigger_groups": [
+        [
+          "DM-067.c1"
+        ],
+        [
+          "DM-067.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed:warfarin §7.5 (植物产品与抗凝作用)"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "DM-068",
+      "severity": "L1",
+      "title": "warfarin × co-enzyme q 10（植物产品与抗凝作用）",
+      "mechanism": "植物产品与抗凝作用",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "DM-068.c1",
+          "text": "确认使用：warfarin",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "DM-068.c2",
+          "text": "确认合并：co-enzyme q 10",
+          "src": "otc_herb",
+          "rho": 0.35
+        }
+      ],
+      "trigger_groups": [
+        [
+          "DM-068.c1"
+        ],
+        [
+          "DM-068.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed:warfarin §7.5 (植物产品与抗凝作用)"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "DM-069",
+      "severity": "L2",
+      "title": "warfarin × grapefruit juice（植物产品与代谢）",
+      "mechanism": "植物产品与代谢",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "DM-069.c1",
+          "text": "确认使用：warfarin",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "DM-069.c2",
+          "text": "确认合并：grapefruit juice",
+          "src": "otc_herb",
+          "rho": 0.35
+        }
+      ],
+      "trigger_groups": [
+        [
+          "DM-069.c1"
+        ],
+        [
+          "DM-069.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed:warfarin §7.5 (植物产品与代谢)"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "DM-070",
+      "severity": "L2",
+      "title": "warfarin × echinacea（植物产品与代谢）",
+      "mechanism": "植物产品与代谢",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "DM-070.c1",
+          "text": "确认使用：warfarin",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "DM-070.c2",
+          "text": "确认合并：echinacea",
+          "src": "otc_herb",
+          "rho": 0.35
+        }
+      ],
+      "trigger_groups": [
+        [
+          "DM-070.c1"
+        ],
+        [
+          "DM-070.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed:warfarin §7.5 (植物产品与代谢)"
+      ],
+      "review": {
+        "reviewer": "pending",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "DM-071",
+      "severity": "L2",
+      "title": "warfarin × goldenseal（植物产品与代谢）",
+      "mechanism": "植物产品与代谢",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "DM-071.c1",
+          "text": "确认使用：warfarin",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "DM-071.c2",
+          "text": "确认合并：goldenseal",
+          "src": "otc_herb",
+          "rho": 0.35
+        }
+      ],
+      "trigger_groups": [
+        [
+          "DM-071.c1"
+        ],
+        [
+          "DM-071.c2"
+        ]
+      ],
+      "evidence_src": [
+        "DailyMed:warfarin §7.5 (植物产品与代谢)"
       ],
       "review": {
         "reviewer": "pending",

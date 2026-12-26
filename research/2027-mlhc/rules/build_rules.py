@@ -70,38 +70,44 @@ def main() -> None:
             "review": {"reviewer": "pending", "status": "pending", "date": None},
         })
 
-    # 2. Additional public drug pairs from public_rules.json (if present) for seen/unseen split
+    # 2. All 71 real FDA DailyMed pairs from public_rules.json (stratified seen/unseen by mechanism)
+    L1_MECHANISMS = {
+        "出血相关资料",
+        "联合诱导剂",
+        "CYP3A4 诱导",
+        "联合抑制剂",
+        "抗凝相关资料",
+        "植物产品与抗凝作用",
+        "植物产品与出血",
+    }
     pub_path = ROOT / "public_rules.json"
     if pub_path.exists():
         pub = json.loads(pub_path.read_text(encoding="utf-8"))
-        pairs = pub.get("pairs") or pub.get("rules") or []
-        if isinstance(pairs, dict):
-            pairs = list(pairs.items())
-        for idx, item in enumerate(pairs[:40]):
-            if isinstance(item, dict):
-                a = str(item.get("drug") or item.get("a") or item.get("left") or "")
-                b = str(item.get("herb") or item.get("b") or item.get("right") or "")
-                sev = "L1" if str(item.get("level") or item.get("severity") or "").upper() in ("L1", "HIGH", "MAJOR") else "L2"
-                src_ref = str(item.get("source") or item.get("label") or "DailyMed")
-            elif isinstance(item, (list, tuple)) and len(item) >= 2:
-                a, b, sev, src_ref = str(item[0]), str(item[1]), "L2", "DailyMed"
-            else:
+        pairs = pub.get("rules") or []
+        mech_counts: dict[str, int] = {}
+        for idx, item in enumerate(pairs):
+            if not (isinstance(item, (list, tuple)) and len(item) >= 4):
                 continue
-            if not a or not b:
-                continue
-            rid = f"PUB-{idx+1:03d}"
-            s1, s2 = _guess_src(a), _guess_src(b)
+            a, b, sec, mech = str(item[0]), str(item[1]), str(item[2]), str(item[3])
+            sev = "L1" if mech in L1_MECHANISMS else "L2"
+            # Stratified split within each mechanism so seen/unseen share distribution
+            mc = mech_counts.get(mech, 0)
+            mech_counts[mech] = mc + 1
+            seen = (mc % 5) < 3  # ~60% seen, ~40% unseen
+            rid = f"DM-{idx+1:03d}"
+            s1, s2 = _guess_src(a), ("otc_herb" if "植物产品" in mech else _guess_src(b))
             out_rules.append({
                 "rule_id": rid,
                 "severity": sev,
-                "title": f"{a} × {b}",
-                "seen": idx < 24,  # 24 seen + 16 unseen for zero-overlap split
+                "title": f"{a} × {b}（{mech}）",
+                "mechanism": mech,
+                "seen": seen,
                 "concepts": [
                     {"cid": f"{rid}.c1", "text": f"确认使用：{a}", "src": s1, "rho": DEFAULT_RHO[s1]},
                     {"cid": f"{rid}.c2", "text": f"确认合并：{b}", "src": s2, "rho": DEFAULT_RHO[s2]},
                 ],
                 "trigger_groups": [[f"{rid}.c1"], [f"{rid}.c2"]],
-                "evidence_src": [src_ref],
+                "evidence_src": [f"DailyMed:{a} §{sec} ({mech})"],
                 "review": {"reviewer": "pending", "status": "pending", "date": None},
             })
 
