@@ -206,6 +206,24 @@ function review20(active,rx,answers,cards,trace,questions,meta=null){
     const list=usable.filter(f=>f.name===name&&possible(f))
     if(list.length)emit(id,name+' · 急症与红旗排查',msg,list,{level:'L2',redGate:false,symptomRedFlag:true})
   }
+  // 0.28 氟尿嘧啶类重复：替吉奥说明书列为不得与其他氟尿嘧啶类或氟胞嘧啶合用，停药后至少间隔 7 天。
+  const dropped=/去掉|去除|减去|不用|不含|停用|未用|删除|已停|取消|排除/
+  // 既往停药也要查 7 天间隔，所以这里不沿用 possible()，只排除明确否认与仅计划的记录。
+  const fuPair=[
+    {names:['替吉奥','替加氟'],rx:/替吉奥|替加氟|爱斯万|维康达/},
+    {names:['卡培他滨','氟尿嘧啶','氟胞嘧啶'],rx:/卡培他滨|氟尿嘧啶|氟胞嘧啶|希罗达/}
+  ].map(side=>({
+    rx:rx.filter(t=>side.rx.test(t)&&!dropped.test(t)),
+    facts:usable.filter(f=>side.names.includes(f.name)&&f.state!=='否认'&&f.state!=='计划')
+  }))
+  // 两侧对称：替吉奥可能来自病历，另一侧氟尿嘧啶类可能来自今日拟方，反之亦然。
+  if(fuPair.every(s=>s.rx.length||s.facts.length)){
+    const current=fuPair.every(s=>s.rx.length||s.facts.some(f=>f.state==='当前'))
+    emit('RX-TEG',(current?'替吉奥与其他氟尿嘧啶类重复 · 优先复核':'替吉奥与氟尿嘧啶类 · 停药间隔待核'),
+      '替吉奥说明书将正在使用其他氟尿嘧啶类抗肿瘤药或氟胞嘧啶列为不得合用，并要求停用后至少间隔 7 天再给药。请核实两侧的实际给药记录、末次用药日期与间隔天数，交处方医师与临床药师复核，不依据本提示自行停药或放行。',
+      fuPair.flatMap(s=>s.facts),{rx:fuPair.flatMap(s=>s.rx),level:current?'L1':'L2',redGate:!!current})
+  }
+
   const externalRx=((meta&&meta.externalProducts)||[]).map(p=>p.name+(p.id?' '+p.id:''))
   resolve26(rx,emit,meta,externalRx)
 
@@ -267,20 +285,36 @@ const citations20={
  'RX-HYZ':{label:'香港卫生署 · 黄药子 · 使用注意',url:'https://www.cmro.gov.hk/files/b5/useful_information/public_health/publication/AdverseEvents_tc_pp.pdf#page=52',quote:'服藥期間定期檢查肝功能，避免與其他有肝毒性藥合用，避免酗酒。'},
  'OBS-SKIN':{label:'美国癌症协会 · 症状参考',url:'https://www.cancer.org/cancer/types/pancreatic-cancer/detection-diagnosis-staging/signs-and-symptoms.html'},
  'OBS-NECK':{label:'英国 NICE NG12 · 颈部肿块评估参考',url:'https://www.nice.org.uk/guidance/ng12/chapter/Recommendations-organised-by-site-of-cancer'},
- 'RX-BLEED':{label:'活血中药併用口服抗凝药与胃炎基线 · 临床出血留意',url:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=10db92f9-2300-4a80-836b-673e1ae91610',quote:'Concomitant use of drugs affecting hemostasis increases the risk of bleeding.'}
+ 'RX-BLEED':{label:'活血中药併用口服抗凝药与胃炎基线 · 临床出血留意',url:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=10db92f9-2300-4a80-836b-673e1ae91610',quote:'Concomitant use of drugs affecting hemostasis increases the risk of bleeding.'},
+ 'RX-TEG':{label:'替吉奥胶囊说明书（第三方药品资料页）· 禁忌与药物相互作用',url:'https://ypk.39.net/2012282/manual/',
+   quote:'停用本品后至少间隔7天以上再使用其他药物。',grade:'说明书转载资料 · 待核官方说明书'}
 }
 
 // Shared declarative entries read by kb24.py; no evaluation of JS on the server.
+// The array must stay plain JSON (kb24.py parses it as text): no comments inside it.
+// CN25-* are the 十八反 and 列管 drafts; CN28-* add the 十九畏 pairs from the same appendix page.
 const domestic25=[
  {"id":"CN25-HSW","label":"湖南省药监局 · 湘药监函〔2024〕108号","url":"https://mpa.hunan.gov.cn/mpa/xyjh/202409/t20240909_33713172.html","grade":"地方监管通知","left":"何首乌 生何首乌 制何首乌","topic":"何首乌 肝损伤","note":"何首乌 Polygonum multiflorum · liver injury。核实剂型、途径、肝功能、疗程及合并用药。通知针对含何首乌口服医疗机构中药制剂，其他情形须另核适用依据。"},
  {"id":"CN25-TOX","label":"国务院令第23号 · 毒性药品管理品种","url":"https://amr.hainan.gov.cn/himpa/yprz/zcfg/yp/202407/t20240707_3693813.html","grade":"管理品种目录","left":"砒石 砒霜 水银 生马前子 生川乌 生草乌 生白附子 生附子 生半夏 生南星 生巴豆 斑蝥 青娘虫 红娘虫 生甘遂 生狼毒 生藤黄 生千金子 生天仙子 闹阳花 雪上一枝蒿 红升丹 白降丹 蟾酥 洋金花 红粉 轻粉 雄黄","topic":"毒性中药品种","note":"核对毒性中药品种、炮制规格、处方及调配复核要求。列管不等同于一律禁用。"},
  {"id":"CN25-GC","label":"北京药监局 · 附录 III 十八反注释 2","url":"https://yjj.beijing.gov.cn/yjj/resource/cms/article/yjj_722907/436201572/2023082812473662375.pdf#page=9","grade":"地方配伍参考","left":"甘草","right":"海藻 京大戟 芫花 甘遂","topic":"甘草 配伍","note":"甘草 licorice 配伍。核对同方药味及各品种注意项。传统配伍提示不代表已证实发生毒性。"},
  {"id":"CN25-WT","label":"北京药监局 · 附录 III 十八反注释 1","url":"https://yjj.beijing.gov.cn/yjj/resource/cms/article/yjj_722907/436201572/2023082812473662375.pdf#page=9","grade":"地方配伍参考","left":"川乌 草乌 附子","right":"半夏 瓜蒌 全瓜蒌 瓜蒌皮 瓜蒌子 天花粉 贝母 川贝母 浙贝母 伊贝母 平贝母 湖北贝母 白蔹 白及","topic":"乌头 配伍","note":"乌头 配伍。请复核实际药材、炮制规格与同方必要性。不能据此判定中毒。"},
- {"id":"CN25-LL","label":"北京药监局 · 附录 III 十八反注释 3","url":"https://yjj.beijing.gov.cn/yjj/resource/cms/article/yjj_722907/436201572/2023082812473662375.pdf#page=9","grade":"地方配伍参考","left":"藜芦","right":"人参 党参 苦参 丹参 玄参 南沙参 北沙参 细辛 赤芍 白芍","topic":"藜芦 配伍","note":"藜芦 配伍。核对同方药味及各品种注意项，不能推定已经发生不良反应。"}
+ {"id":"CN25-LL","label":"北京药监局 · 附录 III 十八反注释 3","url":"https://yjj.beijing.gov.cn/yjj/resource/cms/article/yjj_722907/436201572/2023082812473662375.pdf#page=9","grade":"地方配伍参考","left":"藜芦","right":"人参 党参 苦参 丹参 玄参 南沙参 北沙参 细辛 赤芍 白芍","topic":"藜芦 配伍","note":"藜芦 配伍。核对同方药味及各品种注意项，不能推定已经发生不良反应。"},
+ {"id":"CN28-RS","label":"北京药监局 · 附录 III 十九畏注释 8","url":"https://yjj.beijing.gov.cn/yjj/resource/cms/article/yjj_722907/436201572/2023082812473662375.pdf#page=9","grade":"地方配伍参考","left":"人参","right":"五灵脂","topic":"人参 五灵脂 配伍","note":"人参畏五灵脂。核对同方关系、来源制剂与实际必要性。相畏提示不等于已证实发生毒性，也不等于法定禁忌。"},
+ {"id":"CN28-DX","label":"北京药监局 · 附录 III 十九畏注释 5","url":"https://yjj.beijing.gov.cn/yjj/resource/cms/article/yjj_722907/436201572/2023082812473662375.pdf#page=9","grade":"地方配伍参考","left":"丁香","right":"郁金","topic":"丁香 郁金 配伍","note":"丁香畏郁金。核对药味、炮制规格与同方必要性，母丁香及郁金各品种须按实物复核。"},
+ {"id":"CN28-SL","label":"北京药监局 · 附录 III 十九畏注释 6","url":"https://yjj.beijing.gov.cn/yjj/resource/cms/article/yjj_722907/436201572/2023082812473662375.pdf#page=9","grade":"地方配伍参考","left":"三棱","right":"芒硝 牙硝","topic":"三棱 芒硝 配伍","note":"牙硝（芒硝）畏三棱。核对矿物药品名、剂量与同方关系，不能据此判定不良反应。"},
+ {"id":"CN28-GC2","label":"北京药监局 · 附录 III 十九畏注释 9","url":"https://yjj.beijing.gov.cn/yjj/resource/cms/article/yjj_722907/436201572/2023082812473662375.pdf#page=9","grade":"地方配伍参考","left":"官桂 肉桂 桂枝","right":"赤石脂","topic":"肉桂 赤石脂 配伍","note":"官桂（肉桂、桂枝）畏赤石脂。核对实际药味与炮制规格。"},
+ {"id":"CN28-WJ","label":"北京药监局 · 附录 III 十九畏注释 7","url":"https://yjj.beijing.gov.cn/yjj/resource/cms/article/yjj_722907/436201572/2023082812473662375.pdf#page=9","grade":"地方配伍参考","left":"川乌 草乌 制川乌 制草乌","right":"犀角 广角","topic":"乌头 犀角 配伍","note":"川乌、草乌畏犀角（广角）。犀角属禁止使用的濒危物种药材，出现该药名须先核实品名与替代品，再按配伍提示复核。"},
+ {"id":"CN28-LH","label":"北京药监局 · 附录 III 十九畏注释 1","url":"https://yjj.beijing.gov.cn/yjj/resource/cms/article/yjj_722907/436201572/2023082812473662375.pdf#page=9","grade":"地方配伍参考","left":"硫黄","right":"朴硝 芒硝","topic":"硫黄 朴硝 配伍","note":"硫黄畏朴硝（芒硝）。核对矿物药品名与给药途径。"},
+ {"id":"CN28-SY","label":"北京药监局 · 附录 III 十九畏注释 2","url":"https://yjj.beijing.gov.cn/yjj/resource/cms/article/yjj_722907/436201572/2023082812473662375.pdf#page=9","grade":"地方配伍参考","left":"水银","right":"砒霜 砒石","topic":"水银 砒霜 配伍","note":"水银畏砒霜。两者同属毒性药品管理品种，出现该药名须先核对管理要求与来源制剂。"},
+ {"id":"CN28-LD","label":"北京药监局 · 附录 III 十九畏注释 3","url":"https://yjj.beijing.gov.cn/yjj/resource/cms/article/yjj_722907/436201572/2023082812473662375.pdf#page=9","grade":"地方配伍参考","left":"狼毒 生狼毒","right":"密陀僧","topic":"狼毒 密陀僧 配伍","note":"狼毒畏密陀僧。核对品种、炮制规格与毒性药品管理要求。"},
+ {"id":"CN28-BD","label":"北京药监局 · 附录 III 十九畏注释 4","url":"https://yjj.beijing.gov.cn/yjj/resource/cms/article/yjj_722907/436201572/2023082812473662375.pdf#page=9","grade":"地方配伍参考","left":"巴豆 生巴豆 巴豆霜","right":"牵牛子 炒牵牛子 黑丑 白丑","topic":"巴豆 牵牛子 配伍","note":"巴豆畏牵牛子。核对炮制规格、剂量与同方必要性，巴豆及其霜另属毒性药品管理品种。"}
 ]
 for(const item of domestic25)citations20[item.id]=item
 function review25(rx,emit,origins=new Map()){
- const forms={'蜜炙甘草':'甘草','制半夏':'半夏','川乌（甘草银花炙）':'川乌','草乌（甘草银花炙）':'草乌','制川乌':'川乌','制草乌':'草乌','制附子':'附子','炙甘草':'甘草','法半夏':'半夏','姜半夏':'半夏','清半夏':'半夏','生川乌':'川乌','生草乌':'草乌','生附子':'附子','生甘遂':'甘遂','生半夏':'半夏','红砒':'砒石','白砒':'砒石','何首烏':'何首乌','製何首烏':'制何首乌','制何首烏':'制何首乌','生何首烏':'生何首乌','黨參':'党参','人參':'人参'}
+ const forms={'蜜炙甘草':'甘草','制半夏':'半夏','川乌（甘草银花炙）':'川乌','草乌（甘草银花炙）':'草乌','制川乌':'川乌','制草乌':'草乌','制附子':'附子','炙甘草':'甘草','法半夏':'半夏','姜半夏':'半夏','清半夏':'半夏','生川乌':'川乌','生草乌':'草乌','生附子':'附子','生甘遂':'甘遂','生半夏':'半夏','红砒':'砒石','白砒':'砒石',
+ // 0.28 醋制与炒制饮片按基原药材归并，仅用于查找配伍线索，炮制规格仍须按实物复核。
+ '醋甘遂':'甘遂','醋京大戟':'京大戟','醋芫花':'芫花','醋三棱':'三棱','醋莪术':'莪术',
+ '炒牵牛子':'牵牛子','巴豆霜':'巴豆','生巴豆':'巴豆','生狼毒':'狼毒','何首烏':'何首乌','製何首烏':'制何首乌','制何首烏':'制何首乌','生何首烏':'生何首乌','黨參':'党参','人參':'人参'}
  const terms=rx.flatMap(line=>line.split(/[，,、；;+\n]/)).flatMap(raw=>{
    const text=(origins.has(raw)?raw.split("::")[1]:raw).trim().replace(/^(?:今日)?(?:拟方|拟用|处方)[：:]\s*/,'')
    if(/去掉|去除|减去|不用|不含|停用|未用|删除|已停|不加|取消|排除|既往|家属|否认/.test(text))return []
@@ -341,7 +375,16 @@ function resolve26(rx,emit,meta=null,externalRx=[]){
  const notices={
    Z11020012:'请核实妊娠状态及乌头相关警示。厂家资料列有孕妇忌服，核对实际说明书，不推定妊娠。',
    Z11020076:'请核对朱砂、雄黄相关注意事项、疗程、肝肾功能与妊娠状态。不能仅凭药名判定禁用。',
-   Z11020652:'核对是否同时使用滋补性中药，复核该产品说明书注意事项。'
+   Z11020652:'核对是否同时使用滋补性中药，复核该产品说明书注意事项。',
+   // 0.28 胰腺癌常用内地中成药。提示来自各自标签页的禁忌与注意事项，均待执业专科复核。
+   Z11020073:'第三方药品资料列有孕妇忌服、运动员慎用。核对实物包装、处方状态及妊娠情况，不推定妊娠或禁用。',
+   Z61021330:'标签成分含马钱子粉与五灵脂。核对剂量、疗程及毒性饮片来源；同方含人参类药味时另见相畏提示。',
+   Z52020238:'标签成分含斑蝥，属毒性药品管理品种来源。核对剂量、疗程、血尿与肝肾功能；第三方资料列有糖尿病及糖代谢紊乱者慎用。',
+   Z52020236:'标签成分含斑蝥。核对给药途径、剂量与肝肾功能；第三方资料列有孕妇及哺乳期妇女禁用。',
+   Z12020223:'活血化瘀类制剂，标签成分含当归、川芎、红花、桃仁。合用抗凝或抗血小板药时核对出血征兆；第三方资料列有孕妇禁用。',
+   Z10950111:'标签成分含丹参、三七。合用华法林等抗凝药时核对出血征兆与凝血指标；第三方资料列有孕妇慎用。不按本提示判定禁用。',
+   Z20013244:'本品名在收录中对应两个不同企业与文号（Z20013244、Z62020414）。请按实物包装核对编号，不同文号不可互相替代。',
+   Z62020414:'本品名在收录中对应两个不同企业与文号（Z20013244、Z62020414）。请按实物包装核对编号，不同文号不可互相替代。'
  }
  for(const p of products)if(notices[p.id])emit('CN26-'+p.id,p.name+' · 说明书复核',notices[p.id],[],
    {rx:[p.raw],products:[p],source:p.url,governance:{version:'0.26.6',evidence:'厂家产品资料',url:p.url}})

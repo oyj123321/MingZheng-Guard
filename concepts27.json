@@ -1,5 +1,5 @@
 {
-  "version": "0.27.0",
+  "version": "0.28.0",
   "rules": {
     "strict_separate": [
       {
@@ -277,6 +277,177 @@
       "roles": ["肿瘤基线（需关注胆道梗阻、肝功/胆红素及消化道出血）"],
       "pathways": ["胆道梗阻"],
       "search_terms": ["pdac", "pancreatic", "胰腺癌", "ca199marker"]
+    },
+    {
+      "id": "CONCEPT:GEM",
+      "zh": "吉西他滨",
+      "zh_hant": ["吉西他濱"],
+      "latin": [],
+      "en": ["gemcitabine"],
+      "brands": [],
+      "roles": ["胰腺癌一线化疗药（核苷类似物）", "指南方案 GN / GP / GS / GX 组分"],
+      "pathways": ["骨髓抑制", "胆道梗阻"],
+      "search_terms": ["gemcitabine", "吉西他滨", "pdac", "pancreatic"]
+    },
+    {
+      "id": "CONCEPT:OXA",
+      "zh": "奥沙利铂",
+      "zh_hant": ["奧沙利鉑"],
+      "latin": [],
+      "en": ["oxaliplatin"],
+      "brands": [],
+      "roles": ["铂类化疗药", "FOLFIRINOX / CapeOx / FOLFOX 组分"],
+      "pathways": ["骨髓抑制"],
+      "search_terms": ["oxaliplatin", "奥沙利铂", "folfirinox"]
+    },
+    {
+      "id": "CONCEPT:CAP",
+      "zh": "卡培他滨",
+      "zh_hant": ["卡培他濱"],
+      "latin": [],
+      "en": ["capecitabine"],
+      "brands": [],
+      "roles": ["口服氟尿嘧啶类前体药", "说明书列有与华法林合用需监测凝血的资料"],
+      "pathways": ["氟尿嘧啶类重复", "出血/抗凝", "CYP2C9"],
+      "search_terms": ["capecitabine", "卡培他滨", "warfarin", "华法林"]
+    },
+    {
+      "id": "CONCEPT:FU",
+      "zh": "氟尿嘧啶",
+      "zh_hant": ["氟尿嘧啶"],
+      "latin": [],
+      "en": ["fluorouracil", "5-FU"],
+      "brands": [],
+      "roles": ["氟尿嘧啶类化疗药", "FOLFIRINOX / 5-FU/LV 组分"],
+      "pathways": ["氟尿嘧啶类重复", "出血/抗凝"],
+      "search_terms": ["fluorouracil", "氟尿嘧啶", "5-fu", "warfarin"]
+    },
+    {
+      "id": "CONCEPT:TEG",
+      "zh": "替吉奥",
+      "zh_hant": ["替吉奧"],
+      "latin": [],
+      "en": ["tegafur gimeracil oteracil potassium", "tegafur", "S-1"],
+      "brands": ["爱斯万", "维康达"],
+      "roles": ["口服氟尿嘧啶类复方（替加氟 / 吉美嘧啶 / 奥替拉西钾）", "说明书列为不得与其他氟尿嘧啶类或氟胞嘧啶合用，停药后至少间隔 7 天"],
+      "pathways": ["氟尿嘧啶类重复", "出血/抗凝"],
+      "search_terms": ["tegafur", "替吉奥", "爱斯万", "维康达", "s-1", "fluorouracil"]
+    },
+    {
+      "id": "CONCEPT:NABP",
+      "zh": "白蛋白结合型紫杉醇",
+      "zh_hant": ["白蛋白結合型紫杉醇"],
+      "latin": [],
+      "en": ["nab-paclitaxel", "paclitaxel protein-bound", "albumin-bound paclitaxel"],
+      "brands": [],
+      "roles": ["胰腺癌一线化疗药（与吉西他滨联合）", "与普通紫杉醇注射液不按 mg 互相替代"],
+      "pathways": ["骨髓抑制"],
+      "search_terms": ["paclitaxel", "nab-paclitaxel", "紫杉醇", "白蛋白", "pancreatic"]
+    },
+    {
+      "id": "CONCEPT:IRI_LIPO",
+      "parent": "CONCEPT:IRI",
+      "zh": "伊立替康脂质体",
+      "zh_hant": ["伊立替康脂質體", "納米脂質體伊立替康"],
+      "latin": [],
+      "en": ["irinotecan liposome", "liposomal irinotecan", "ONIVYDE"],
+      "brands": ["ONIVYDE"],
+      "roles": ["脂质体剂型（说明书写明不可与其他盐酸伊立替康制剂互相替代）", "说明书要求强 CYP3A4 诱导剂在开始治疗前至少 2 周换用非诱导治疗"],
+      "pathways": ["CYP3A4", "UGT1A1", "P-gp", "圣约翰草"],
+      "search_terms": ["irinotecan", "liposome", "onivyde", "伊立替康", "脂质体"]
+    },
+    {
+      "id": "CONCEPT:APIX",
+      "zh": "阿哌沙班",
+      "zh_hant": ["阿哌沙班"],
+      "latin": [],
+      "en": ["apixaban"],
+      "brands": ["ELIQUIS", "艾乐妥"],
+      "roles": ["口服抗凝药（Xa 因子抑制剂）"],
+      "pathways": ["出血/抗凝", "CYP3A4", "P-gp", "圣约翰草"],
+      "search_terms": ["apixaban", "阿哌沙班", "eliquis"]
+    },
+    {
+      "id": "CONCEPT:DABI",
+      "zh": "达比加群酯",
+      "zh_hant": ["達比加群酯"],
+      "latin": [],
+      "en": ["dabigatran etexilate", "dabigatran"],
+      "brands": [],
+      "roles": ["口服抗凝药（直接凝血酶抑制剂）"],
+      "pathways": ["出血/抗凝", "P-gp"],
+      "search_terms": ["dabigatran", "达比加群"]
+    },
+    {
+      "id": "CONCEPT:ENOX",
+      "zh": "依诺肝素",
+      "zh_hant": ["依諾肝素"],
+      "latin": [],
+      "en": ["enoxaparin"],
+      "brands": [],
+      "roles": ["低分子肝素（注射抗凝药）"],
+      "pathways": ["出血/抗凝"],
+      "search_terms": ["enoxaparin", "依诺肝素", "低分子肝素"]
+    },
+    {
+      "id": "CONCEPT:BX",
+      "zh": "半夏",
+      "zh_hant": ["半夏"],
+      "latin": ["Pinellia ternata", "Pinelliae Rhizoma"],
+      "en": ["pinellia"],
+      "brands": [],
+      "roles": ["有毒中药（生品内服须经炮制，十八反关注乌头类）"],
+      "pathways": ["十八反配伍"],
+      "children": ["CONCEPT:BX_RAW", "CONCEPT:BX_QING", "CONCEPT:BX_JIANG", "CONCEPT:BX_FA"],
+      "search_terms": ["半夏", "pinellia", "乌头", "十八反"]
+    },
+    {
+      "id": "CONCEPT:BX_RAW",
+      "parent": "CONCEPT:BX",
+      "zh": "生半夏",
+      "zh_hant": ["生半夏"],
+      "latin": ["Pinelliae Rhizoma (raw)"],
+      "en": ["raw pinellia"],
+      "brands": [],
+      "roles": ["列管毒性饮片（国务院令第 23 号目录列有生半夏）"],
+      "pathways": ["十八反配伍"],
+      "search_terms": ["生半夏", "半夏", "毒性"]
+    },
+    {
+      "id": "CONCEPT:BX_QING",
+      "parent": "CONCEPT:BX",
+      "zh": "清半夏",
+      "zh_hant": ["清半夏"],
+      "latin": ["Pinelliae Rhizoma Praeparatum"],
+      "en": ["pinellia processed with alum"],
+      "brands": [],
+      "roles": ["炮制品 · 辅料白矾（饮片规格以现行药典与地方炮制规范为准，本版未逐条核对）"],
+      "pathways": ["十八反配伍"],
+      "search_terms": ["清半夏", "半夏", "白矾"]
+    },
+    {
+      "id": "CONCEPT:BX_JIANG",
+      "parent": "CONCEPT:BX",
+      "zh": "姜半夏",
+      "zh_hant": ["薑半夏"],
+      "latin": ["Pinelliae Rhizoma Praeparatum cum Zingibere et Alumine"],
+      "en": ["ginger-processed pinellia"],
+      "brands": [],
+      "roles": ["炮制品 · 辅料生姜与白矾（规格待核现行药典）"],
+      "pathways": ["十八反配伍"],
+      "search_terms": ["姜半夏", "半夏", "生姜", "白矾"]
+    },
+    {
+      "id": "CONCEPT:BX_FA",
+      "parent": "CONCEPT:BX",
+      "zh": "法半夏",
+      "zh_hant": ["法半夏"],
+      "latin": ["Pinelliae Rhizoma Praeparatum cum Glycyrrhizae et Calcis"],
+      "en": ["pinellia processed with licorice and lime"],
+      "brands": [],
+      "roles": ["炮制品 · 辅料甘草与石灰（同方含甘草时按标签原词核对来源，规格待核现行药典）"],
+      "pathways": ["十八反配伍"],
+      "search_terms": ["法半夏", "半夏", "甘草", "石灰"]
     }
   ]
 }

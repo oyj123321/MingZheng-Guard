@@ -191,11 +191,29 @@ def snapshot24(path,identity):
         rows={i:(json.loads(m),s,v) for i,m,s,v in db.execute('SELECT * FROM passages')}
     return rows,len({m['source'] for m,_,_ in rows.values()}),digest(''.join(m['sha'] for m,_,_ in rows.values()).encode())[:16]
 
+def concept_only(q,concepts):
+    """True when the query names exactly one concept and nothing else searchable.
+
+    Without this check a second, unmapped term (e.g. a herb with no concept entry)
+    would be dropped by the single-concept OR expansion, turning a two-drug query
+    into a one-drug query and returning passages that mention only one side.
+    """
+    if len(concepts)!=1:
+        return False
+    rest=q.lower().replace('\u2019',"'")
+    c=concepts[0]
+    aliases=[c['zh']]+c.get('zh_hant',[])+c.get('latin',[])+c.get('en',[])+c.get('brands',[])
+    for alias in sorted(filter(None,aliases),key=len,reverse=True):
+        rest=rest.replace(alias.lower().replace('\u2019',"'"),' ')
+    return not parse(rest)
+
+
 def search(root,q):
     start=time.monotonic()
     bool_mode=has_boolean_ops(q)
     concepts=resolve_concepts(q)
     terms=parse(q)
+    single=concept_only(q,concepts) and len(terms)<=3
     result=dict(query=q,terms=terms,mode='FTS5 布尔检索' if bool_mode else 'FTS5',items=[],
                 concepts=[dict(id=c['id'],zh=c['zh'],parent=c.get('parent'),roles=c.get('roles',[]),pathways=c.get('pathways',[])) for c in concepts],
                 status='未命中直接原文 · 未命中不代表安全')
@@ -209,7 +227,7 @@ def search(root,q):
             return result
         if bool_mode:
             fts_expr=parse_boolean_fts(q)
-        elif len(concepts)==1 and len(terms)<=3 and not any(t in ('and','or','not') for t in terms):
+        elif single and not any(t in ('and','or','not') for t in terms):
             # Single concept query: expand via OR across Chinese/Latin/English aliases to hit both domestic and LiverTox entries.
             fts_expr=parse_boolean_fts(q)
         else:
@@ -229,7 +247,7 @@ def search(root,q):
         if i not in rows:return False
         meta,body,_=rows[i]
         if meta['source'].startswith('product:'):return False
-        if bool_mode or (len(concepts)==1 and len(terms)<=3):
+        if bool_mode or single:
             return True
         words=set(tokens(body))
         # Require at least one query token in the text itself, not just a title.
