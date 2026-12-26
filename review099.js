@@ -1,3 +1,4 @@
+const kin099='母亲|父亲|妈妈|爸爸|婆婆|公公|岳母|岳父|丈夫|妻子|老伴|爱人|配偶|儿子|女儿|哥哥|姐姐|弟弟|妹妹|外婆|外公|奶奶|爷爷|姥姥|姥爷|儿媳|女婿|我妈|我爸|家属|家人|家里人|亲属|朋友|邻居'
 let owners099={}, visual099=null, history099=[]
 function timeline099(rows,items,confirmed){
  const timeline=[]
@@ -6,12 +7,16 @@ function timeline099(rows,items,confirmed){
    const row=rows.find(r=>r.id===f.record)
    if(!row)continue
    const before=Array.from(row.text).slice(0,f.start).join('').split(/[。；;！]/).pop()
-   const speaker=/母亲|父亲|家属|家人|本人|患者/g
+   const speaker=new RegExp(kin099+'|本人|患者','g')
+   const after=Array.from(row.text).slice(f.end).join('').split(/[。；;！]/)[0]
    const mentions=[...before.matchAll(speaker)]
    const who=s=>!s?'未知':/本人|患者/.test(s)?'患者':'家属'
-   const report=before.match(/(母亲|父亲|家属|家人|患者|本人)(?:表示|称|说|提到|自述|告知)/)
-   const owner=who(report?(before.slice(report.index+report[0].length).match(speaker)||[]).slice(-1)[0]:(mentions.slice(-1)[0]||[])[0])
-   const ambiguous=mentions.some(m=>who(m[0])==='家属')&&(['草药','药物','方案'].includes(f.kind)||owner!=='患者')
+   const report=before.match(new RegExp('('+kin099+'|患者|本人)(?:代诉|表示|称|说|提到|自述|告知)'))
+   // "家里有华法林，是老伴的药" names the owner after the drug.
+   const belongs=new RegExp('^[^。；;！]{0,12}(?:是|为|给)(?:'+kin099+')(?:的|用|吃|服|在)').test(after)
+   const own=new RegExp('患者本人(?:(?!'+kin099+')[^，,])*$').test(before)&&!belongs
+   const owner=belongs?'家属':who(report?(before.slice(report.index+report[0].length).match(speaker)||[]).slice(-1)[0]:(mentions.slice(-1)[0]||[])[0])
+   const ambiguous=belongs||!own&&mentions.some(m=>who(m[0])==='家属')&&(['草药','药物','方案'].includes(f.kind)||owner!=='患者')
    const key=JSON.stringify([row.id,row.sha256,f.start,f.end,f.raw])
    const chosen=confirmed[key]
    f.subject=chosen||owner
