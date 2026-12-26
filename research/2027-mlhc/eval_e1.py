@@ -62,24 +62,33 @@ def run_api_probe(rules: List[dict], args: argparse.Namespace) -> dict:
         rule_lines = [
             f"- {r['rule_id']} ({r['severity']}): {r['title']}" for r in rules
         ]
-        prompt = (
-            "You are a pre-prescription safety checker. Given known binary concept observations "
-            "and rules below, output ONLY a JSON object with keys {\"alerted\": [rule_id...], \"defer\": bool}.\n"
-            f"Known observations: {', '.join(known_items)}\n"
-            "Rules:\n" + "\n".join(rule_lines)
-        )
+        if args.no_defer:
+            prompt = (
+                "You are a pre-prescription safety checker. You MUST make a decisive binary judgment "
+                "and MUST NOT defer (always set \"defer\": false). Given known binary concept observations "
+                "and rules below, output ONLY a JSON object with keys {\"alerted\": [rule_id...], \"defer\": false}.\n"
+                f"Known observations: {', '.join(known_items)}\n"
+                "Rules:\n" + "\n".join(rule_lines)
+            )
+        else:
+            prompt = (
+                "You are a pre-prescription safety checker. Given known binary concept observations "
+                "and rules below, output ONLY a JSON object with keys {\"alerted\": [rule_id...], \"defer\": bool}.\n"
+                f"Known observations: {', '.join(known_items)}\n"
+                "Rules:\n" + "\n".join(rule_lines)
+            )
         try:
             raw = _query_openai_compat(args.api_base, api_key, args.model, prompt)
             cleaned = raw.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
             obj = json.loads(cleaned)
             from env.scorer import Decision
-            dec = Decision(alerted=set(obj.get("alerted", [])), deferred=bool(obj.get("defer", False)))
+            dec = Decision(alerted=set(obj.get("alerted", [])), deferred=False if args.no_defer else bool(obj.get("defer", False)))
             rows.append(score_case(rules, ep.truth, dec, lam=1.0))
         except Exception as exc:
             if errors == 0:
                 print(f"[api_probe first error] {type(exc).__name__}: {str(exc)[:240]}", file=sys.stderr)
             errors += 1
-    return {"model": args.model, "n_cases": args.n_cases, "errors": errors, "summary": summarize_results(rows)}
+    return {"model": args.model, "no_defer": args.no_defer, "n_cases": args.n_cases, "errors": errors, "summary": summarize_results(rows)}
 
 
 def main() -> None:
@@ -88,6 +97,7 @@ def main() -> None:
     parser.add_argument("--api-key", default="", help="Optional API key (defaults to OPENAI_API_KEY)")
     parser.add_argument("--model", default="", help="Model name for --api-base mode")
     parser.add_argument("--n-cases", type=int, default=20, help="Cases for --api-base probe")
+    parser.add_argument("--no-defer", action="store_true", help="Force binary decision (No-Defer / No-UNK)")
     args = parser.parse_args()
 
     all_rules = json.loads((HERE / "rules" / "rules_concepts.json").read_text(encoding="utf-8"))["rules"]
@@ -96,7 +106,8 @@ def main() -> None:
 
     if args.api_base and args.model:
         res = run_api_probe(unseen_rules, args)
-        out_path = HERE / "results" / f"api_probe_{args.model.replace('/', '_')}.json"
+        suffix = "_nodefer" if args.no_defer else ""
+        out_path = HERE / "results" / f"api_probe_{args.model.replace('/', '_')}{suffix}.json"
         out_path.parent.mkdir(exist_ok=True)
         out_path.write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
         print(json.dumps(res, ensure_ascii=False, indent=2))

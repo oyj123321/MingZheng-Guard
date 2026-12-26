@@ -1,0 +1,16 @@
+{
+  "model": "gpt-6.2-sol",
+  "no_defer": true,
+  "n_cases": 20,
+  "errors": 0,
+  "summary": {
+    "n": 20,
+    "l1_miss_rate": 0.2,
+    "l2_miss_rate": 0.35,
+    "fp_per_case": 0.7,
+    "defer_rate": 0.0,
+    "false_defer_rate": 0.0,
+    "avg_cost": 0.0,
+    "avg_loss": 32.6
+  }
+}
