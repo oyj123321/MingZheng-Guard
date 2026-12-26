@@ -2,6 +2,8 @@
 function runAgent(book, facts, draft, answers, registry=guardTools, meta=null) {
   const active=facts.filter(f=>!['排除','条件假设','历史已解'].includes(f.state)&&f.subject!=='家属'&&f.ownerConfirmed!=='家属')
     .map(f=>f.ownerPending?{...f,state:'未知'}:f)
+    // The drug picked for an unnamed stop. Read from answers, so the recorded fact is unchanged and undo works.
+    .map(f=>f.state==='当前'&&Object.entries(answers).some(([k,v])=>/^MED-STOP\.R\d+$/.test(k)&&v===f.name)?{...f,state:'既往',stopAsked:true}:f)
   const trace=[], cards=[], questions=[]
   const order=['emergency','interaction','draft','lab']
   const plan=[...book.rules].sort((a,b)=>order.indexOf(a.tool)-order.indexOf(b.tool))
@@ -65,6 +67,7 @@ function runAgent(book, facts, draft, answers, registry=guardTools, meta=null) {
     trace.push({tool:'draft',id,status:'完成',refs:refs.map(f=>f.id),output:title})
   }
   review20(active,draft,answers,cards,trace,questions,meta)
+  reviewMedlist(active,answers,cards,trace,questions,meta)
   const extra=active.filter(f=>!f.edited&&(f.source==='模型'||(f.model&&f.model!==f.state)))
   if(extra.length)cards.push({id:'REV',title:'模型独有或分歧线索',msg:'逐项回查原句，修订或排除。',
     level:'L3',refs:extra.map(f=>f.id),cls:'neutral'})
@@ -88,6 +91,34 @@ function runAgent(book, facts, draft, answers, registry=guardTools, meta=null) {
     if(c.redGate===undefined)c.redGate=!!(c.urgent||c.high||c.level==='L1'&&!['OBS-SKIN','OBS-NECK','L1'].includes(c.id))
   }
   return {cards,trace,questions,pending}
+}
+
+// Open fields from medlist.verify. One question per visit for an unnamed stop; drugs and warnings stay as they are.
+function reviewMedlist(active,answers,cards,trace,questions,meta){
+  const gaps=(meta&&meta.medlist&&meta.medlist.gaps)||[]
+  const push=card=>{
+    cards.push({level:'L2',redGate:false,cls:'neutral',review:'未审核草案',source:'病历原文',...card})
+    trace.push({tool:'verify',id:card.id,status:'完成',refs:card.refs,output:card.title})
+  }
+  for(const g of gaps.filter(g=>g.field==='停的是哪种药')){
+    const id='MED-STOP.'+g.record,listed=(g.options||[]).filter(n=>active.some(f=>f.name===n))
+    const picked=answers[id],known=listed.includes(picked)
+    const refs=active.filter(f=>(known?[picked]:listed).includes(f.name)).map(f=>f.id)
+    questions.push({...question({id:'MED-STOP'},g.record,'停用的是哪一种药？',[...listed,'都不是','未知'],
+      [...listed.map(n=>({label:n,value:n})),{label:'都不是，另有其药',value:'都不是'},{label:'暂不清楚',value:'未知'}])})
+    if(known&&!questions.some(q=>q.id==='HDI-001.last'&&picked==='圣约翰草'))
+      questions.push({...question({id:'MED-STOP'},g.record+'.last',picked+' 末次使用日期（未知可留空）'),date:true})
+    push({id:'MED-STOP',gap:g.record,refs,quote:g.quote,
+      title:known?'已选停用药物 · '+picked:picked==='都不是'?'停用药物不在清单 · 请补录药名':'停药对象待核',
+      msg:known?'停用后影响可能持续，相关提醒不会因此撤销。请核对末次使用日期。':
+        '病历提到停用了某种药，但没写药名。确认前，原有药物按在用处理，相关提醒全部保留。'})
+    if(!known)for(const c of cards)if(/HDI-|RX-BLEED/.test(c.id)&&c.refs.some(r=>refs.includes(r)))c.msg+=' 另有停药说法待核，确认前保留本提醒。'
+  }
+  // Skip what the rules already ask, and the diagnosis when the visit form states it.
+  const rest=gaps.filter(g=>g.field!=='停的是哪种药'&&!(g.field==='停用日期'&&questions.some(q=>q.id==='HDI-001.last')&&g.name==='圣约翰草')&&
+    !(g.field==='肿瘤病史'&&g.status==='UNKNOWN'&&/癌|瘤/.test(meta.diagnosis||'')))
+  if(rest.length)push({id:'MED-GAPS',refs:[],level:'L3',title:'病历待补问 · '+rest.length+' 项',
+    msg:'以下信息原文未写明或前后矛盾，未作推断。',lines:rest.map(g=>g.record+' · '+g.ask)})
 }
 
 function question(rule,key,text,options=['当前','既往','否认','未知'],chips=null){
@@ -146,6 +177,10 @@ const guardTools={
       }
     }
     let title='目标药对资料不足',msg='未同时确认目标成分。方案名不推定实际给药。'
+    // Stopped at an unknown recent date: keep the gate until the clinician records the interval.
+    const recent=r.id==='HDI-001'&&right.some(f=>f.stopAsked)&&has(left,'left')&&get('right')!=='既往'
+    if(recent)return {refs,ask,title:'圣约翰草近期停用 · 影响期待核',msg:'停用后酶诱导作用可能持续。请核对末次使用日期，再判断能否视为已无影响。',
+      high:true,level:'L1',redGate:true,cls:''}
     if(denied){title='指定组合未命中';msg='有否认记录，未排除其他风险。'}
     else if(hit){title=r.title;msg=r.message}
     else if(right.length||get('right')){title='时间关系待核实';msg='核对实际使用及末次停用日期。'}
@@ -183,17 +218,18 @@ function review20(active,rx,answers,cards,trace,questions,meta=null){
   }
   const drug=usable.filter(f=>f.name==='利伐沙班')
   const herb=usable.filter(f=>f.name==='圣约翰草')
-  const possible=f=>!['否认','既往','计划'].includes(f.state)
+  const possible=f=>f.stopAsked||!['否认','既往','计划'].includes(f.state)
   // Enzyme induction outlasts the last dose, so a stopped herb keeps a card to check the date.
   if(drug.some(possible)&&herb.some(f=>possible(f)||f.state==='既往')){
     const pair=drug.concat(herb)
-    const high=pair.every(f=>f.state==='当前')&&
+    const recent=drug.some(f=>f.state==='当前')&&herb.some(f=>f.stopAsked)&&answers['HDI-001.right']!=='既往'
+    const high=recent||pair.every(f=>f.state==='当前')&&
       [answers['HDI-001.right'],answers['HDI-020.left']].every(v=>!v||v==='当前')
     questions.push(question({id:'HDI-020'},'left','请核对利伐沙班是否仍在使用及末次用药时间',['当前','既往','否认','未知'],[
       {label:'正在规律服用',value:'当前'},{label:'近期已停用',value:'既往'},{label:'确认未服用',value:'否认'},{label:'暂不清楚',value:'未知'}
     ]))
-    emit('HDI-020',high?'利伐沙班与圣约翰草 · 避免合用':'利伐沙班与圣约翰草 · 时间待核',
-      high?'圣约翰草强诱导 CYP3A4 / P-gp，可能降低利伐沙班暴露致抗凝失效（血栓高危）。请核实实际用药并交处方医师复核，勿自行停药。':'核对双方实际用药、否认或停用记录，不能据此认定合用。',
+    emit('HDI-020',recent?'利伐沙班与圣约翰草 · 近期停用，影响期待核':high?'利伐沙班与圣约翰草 · 避免合用':'利伐沙班与圣约翰草 · 时间待核',
+      recent?'停用后酶诱导作用可能持续。请核对末次使用日期并交处方医师复核，勿自行调整抗凝药。':high?'圣约翰草强诱导 CYP3A4 / P-gp，可能降低利伐沙班暴露致抗凝失效（血栓高危）。请核实实际用药并交处方医师复核，勿自行停药。':'核对双方实际用药、否认或停用记录，不能据此认定合用。',
       pair,{high,level:high?'L1':'L2',redGate:high})
   }
   const hasPruritus=usable.some(f=>f.name==='皮肤瘙痒'&&possible(f))
@@ -225,7 +261,7 @@ function review20(active,rx,answers,cards,trace,questions,meta=null){
   }
 
   const externalRx=((meta&&meta.externalProducts)||[]).map(p=>p.name+(p.id?' '+p.id:''))
-  resolve26(rx,emit,meta,externalRx)
+  const products=resolve26(rx,emit,meta,externalRx)
 
   const hyzRows=((meta&&meta.rows)||[]).filter(r=>/[黄黃][药藥]子/.test(r.name||''))
   const found=rx.filter(t=>/[黄黃][药藥]子/.test(t)&&!/去掉|去除|减去|不用|不含|停用|未用|删除/.test(t))
@@ -271,12 +307,14 @@ function review20(active,rx,answers,cards,trace,questions,meta=null){
   const bleedHerbs=rx.filter(t=>/[当當][归歸]|川芎/.test(t)&&!/去掉|去除|减去|不用|不含|停用|未用|删除/.test(t))
   const anticoag=usable.filter(f=>['利伐沙班','华法林','阿哌沙班','达比加群','依诺肝素','氯吡格雷','阿司匹林'].includes(f.name)&&possible(f))
   const gastritis=usable.filter(f=>f.name==='胃炎')
-  if(bleedHerbs.length&&(anticoag.length||gastritis.length)){
+  // 当归 or 川芎 inside a product on today's prescription counts the same as a loose herb.
+  const bleedProducts=products.filter(p=>p.channel==='拟方'&&p.items.some(n=>/当归|川芎/.test(n)))
+  if((bleedHerbs.length||bleedProducts.length)&&(anticoag.length||gastritis.length)){
     const level=anticoag.length?'L2':'L3'
     const reasons=[anticoag.length?('併用抗凝药（'+[...new Set(anticoag.map(f=>f.name))].join('、')+'）'):'',gastritis.length?'既往胃炎消化道黏膜基线':''].filter(Boolean).join('及')
-    emit('RX-BLEED',bleedHerbs.map(x=>x.replace(/\s*\d.*$/,'')).join('、')+' · 出血风险留意（'+level+'）',
+    emit('RX-BLEED',[...bleedHerbs.map(x=>x.replace(/\s*\d.*$/,'')),...bleedProducts.map(p=>p.name+'（含'+p.items.filter(n=>/当归|川芎/.test(n)).join('、')+'）')].join('、')+' · 出血风险留意（'+level+'）',
       '当归、川芎等活血养血药味'+reasons+'，临床需留意牙龈/皮下瘀斑及消化道出血征兆（如黑便）。此为 '+level+' 分级提醒，不与 L1 红灯混同，原型草案待专科复核。',
-      [...anticoag,...gastritis],{rx:bleedHerbs,level,redGate:false,source:'临床活血药併用抗凝/胃炎出血风险核对草案'})
+      [...anticoag,...gastritis],{rx:[...bleedHerbs,...bleedProducts.map(p=>p.raw)],products:bleedProducts,ingredients:['当归','川芎'],level,redGate:false,source:'临床活血药併用抗凝/胃炎出血风险核对草案'})
   }
 }
 const citations20={
@@ -399,5 +437,6 @@ function resolve26(rx,emit,meta=null,externalRx=[]){
  if(repeated.length)emit('CN26-DUP','同名成分重复 · '+repeated.join('、'),'核对各来源、总量和实际使用时间。名称重合不能判定超量。',[],{products:[...related],ingredients:repeated,rx:[...related].map(x=>x.raw).concat(extra)})
  if(unknown.length)emit('CN26-ID','中成药身份待核',unknown.map(x=>x.raw+' · '+x.reason).join('；')+'。未对这些条目推定新成分。',[],{rx:unknown.map(x=>x.raw),pending:true})
  if(products.length)emit('CN26-LABEL','已定位 '+products.length+' 个产品标签','仅展开标签列明成分，不保证完整。请核对实物、生产企业、剂型和最新说明书。',[],{products,rx:products.map(x=>x.raw),level:'L3',redGate:false})
+ return products
 }
 if(typeof module!=='undefined')module.exports.product26=product26

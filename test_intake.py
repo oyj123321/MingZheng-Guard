@@ -37,6 +37,10 @@ class Intake(unittest.TestCase):
         self.assertEqual(check()['origin']['mode'],'完整提取回退')
         self.assertEqual(infer.call_count,4)
 
+    def test_open_questions(self):
+        data=self.send('2026-12-02 胰腺癌，目前服用利伐沙班。\n2026-12-18 家属称上周停了一种药。').json['medlist']
+        self.assertEqual([(g['field'],g['options']) for g in data['gaps']],[('停的是哪种药',['利伐沙班'])])
+
     def test_input(self):
         for s in ['', '2026-02-30 记录', 'x'*1801, 'a\n'*21, 123]:
             self.assertEqual(self.send(s).status_code,400)

@@ -103,6 +103,7 @@ html,body{height:100%;margin:0!important;padding:0!important;overflow:hidden!imp
 .rp-herb-name{font-weight:600}
 .rp-tag-l1{display:block;color:#b91c1c;font-weight:700;font-size:12px;margin-top:2px}
 .rp-tag-l2{color:#b45309;font-weight:600;font-size:12px;margin-left:3px}
+.rp-stop28{border:1.5px solid #b45309;background:#fffbeb;padding:8px 14px;margin:8px 0 14px;border-radius:4px;color:#92400e;font-size:13px}
 .rp-usage{border:1px solid #9ca3af;border-top:0;padding:8px 10px;font-weight:700;font-size:13px;color:#111827;background:#f9fafb}
 .rp-exception{border:1.5px solid #b91c1c;background:#fff5f5;padding:10px 14px;margin:14px 0 10px;border-radius:4px;color:#111827}
 .rp-exception-title{color:#991b1b;font-weight:700;margin-bottom:6px;font-size:13.5px}
@@ -273,6 +274,17 @@ const cases22=[
     formula:{name:'',form:'汤剂',dailyDoses:'每日 1 剂，分 2 次服',decoct:'水煎服',days:7,extraNote:''},
     rows:[],externalProducts:[]
   }
+ ],
+ ['stop28','病例 5 · 停药不明＋今日新增中成药（补中益气丸）',
+  '2026-12-02 65岁，胰腺导管腺癌（PDAC）。化疗方案含伊立替康；目前服用利伐沙班；自行服用圣约翰草。\n2026-12-18 今日主诉胃痛、乏力。家属称上周停了一种药，不记得名字。',
+  '补中益气丸',
+  {
+    group:'demo',label:'病例 5 · 停药不明＋今日新增中成药',
+    diagnosis:'胰腺癌（PDAC）',date:'2026-12-18',
+    formula:{name:'补中益气丸',form:'成药',dailyDoses:'剂量按包装说明书核对',decoct:'口服',days:7,extraNote:''},
+    rows:[{name:'补中益气丸',prep:'本院常备',dose:'',unit:'丸',decoct:'冲服/吞服',productId:'Z11020244',isHospitalDefault:true}],
+    externalProducts:[]
+  }
  ]
 ]
 let selected22=-1,scan22=null,metrics22=null
@@ -290,6 +302,7 @@ base+'2026-11-03 仍在服用圣约翰草。\n2026-11-16 否认服用贯叶连�
 '2026-11-12 胆道支架在位。\n2026-11-16 今日发热，出现黄疸。',
 '2026-11-02 Current treatment: irinotecan.\n2026-11-16 Denies taking St. John’s wort. ALT 32 U/L.','2026-11-01 开始使用伊立替康。\n2026-11-06 开始服用贯叶连翘。\n2026-11-10 停用圣约翰草。\n2026-11-12 停用伊立替康。\n2026-11-16 昨日血小板 86×10⁹/L。','2026-11-01 目前治疗方案 FOLFIRINOX。\n2026-11-16 仍在服用贯叶连翘。','']
 const states=['当前','未知','既往','否认','计划','排除','条件假设','历史已解']
+let medlist27=null
 let records=[],facts=[],events=[],review='',epoch=0,modelStatus='',ready=false,edges=[],alerts=[]
 const put=(parent,tag,t,cls='')=>{let n=document.createElement(tag);n.className=cls;n.textContent=t;parent.append(n);return n}
 function opts(el,list){el.replaceChildren();list.forEach(t=>put(el,'option',t))}
@@ -298,6 +311,7 @@ function log(msg){events.push(new Date().toLocaleTimeString()+'　'+msg);$('trai
 function invalidate(){decisions={};review='';gate27={confirmed:false,reason:'',revised:gate27.revised};$('why').value='';$('status').textContent='未记录本版处理意见'}
 function clear(keepProfile=false){
  if(!keepProfile)intake012=null
+ medlist27=null
  atlas.reset()
  orbit.reset()
  owners099={}; visual099=null; history099=[]
@@ -446,6 +460,7 @@ async function parse(model,focus='',fast=false){
  if(!model){
  baseline=d.facts.map((f,i)=>({...f,id:'F'+(i+1)}))
  records=d.records;ready=true
+ medlist27=d.medlist||null
  opts($('ref'),records.map(r=>r.id))
  }
  if(model)orbit.findings17(d.facts)
@@ -616,6 +631,8 @@ function sheet(){
    put(box,'div','【安全核查状态】当前未命中非本方 L1 级高危交互或急症警讯（未命中不代表安全，仍须结合完整病历核对）。','rp-ok-pinned')
  }
 
+ for(const stop of alerts.filter(a=>a.id==='MED-STOP'))put(box,'div','【停药说法待核】'+stop.title+'。原文：'+stop.quote,'rp-stop28')
+
  // Rp. 3-column grid
  put(box,'div','Rp.','rp-title')
  const table=put(box,'table','','rp-grid')
@@ -646,6 +663,8 @@ function sheet(){
        put(td,'span','[⚠'+(isPow?'散剂直服｜':'')+(hasHswL1?'强肝毒叠加・需双签':'肝毒高危・需双签')+']','rp-tag-l1')
      }else if(isBleed&&hasBleedL2){
        put(td,'span','[留意：併用抗凝/胃炎]','rp-tag-l2')
+     }else if(r.productId&&alerts.some(a=>a.id==='RX-BLEED'&&a.products?.some(p=>p.id===r.productId))){
+       put(td,'span','[留意：含当归/川芎，併用抗凝/胃炎]','rp-tag-l2')
      }else if(r.productId){
        const dup=alerts.some(a=>a.id==='CN26-DUP'&&a.products?.some(p=>p.id===r.productId))
        const gc=alerts.some(a=>a.id==='CN25-GC'&&a.products?.some(p=>p.id===r.productId))
