@@ -14,7 +14,8 @@
       "defer_rate": 0.0,
       "false_defer_rate": 0.0,
       "avg_cost": 0.0,
-      "avg_loss": 8.32
+      "avg_loss": 8.32,
+      "l1_error_breakdown": {}
     },
     "pi_rule": {
       "n": 100,
@@ -24,7 +25,8 @@
       "defer_rate": 0.0,
       "false_defer_rate": 0.0,
       "avg_cost": 2.0,
-      "avg_loss": 8.64
+      "avg_loss": 8.64,
+      "l1_error_breakdown": {}
     },
     "pi_voi": {
       "n": 100,
@@ -34,7 +36,8 @@
       "defer_rate": 0.0,
       "false_defer_rate": 0.0,
       "avg_cost": 1.6,
-      "avg_loss": 7.16
+      "avg_loss": 7.16,
+      "l1_error_breakdown": {}
     },
     "pi_voi_conformal": {
       "n": 100,
@@ -44,7 +47,8 @@
       "defer_rate": 0.0,
       "false_defer_rate": 0.0,
       "avg_cost": 1.6,
-      "avg_loss": 7.16
+      "avg_loss": 7.16,
+      "l1_error_breakdown": {}
     }
   }
 }

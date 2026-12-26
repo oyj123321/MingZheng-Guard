@@ -1,0 +1,18 @@
+{
+  "model": "gpt-6.2-sol",
+  "mode": "multiturn_B2",
+  "budget": 2.0,
+  "n_cases": 10,
+  "errors": 0,
+  "summary": {
+    "n": 10,
+    "l1_miss_rate": 0.0,
+    "l2_miss_rate": 0.0,
+    "fp_per_case": 0.9,
+    "defer_rate": 0.9,
+    "false_defer_rate": 0.5,
+    "avg_cost": 1.18,
+    "avg_loss": 8.38,
+    "l1_error_breakdown": {}
+  }
+}

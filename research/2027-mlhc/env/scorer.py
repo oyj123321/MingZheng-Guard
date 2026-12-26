@@ -39,6 +39,30 @@ def active_rules(rules: List[dict], truth: Dict[str, int]) -> Dict[str, str]:
     return {r["rule_id"]: r["severity"] for r in rules if eval_trigger(r, truth)}
 
 
+def decompose_error(rules: List[dict], truth: Dict[str, int], decision: Decision) -> str:
+    """Classify an L1-miss episode into a mutually exclusive error bucket."""
+    fired_l1 = {rid for rid, sev in active_rules(rules, truth).items() if sev == "L1"}
+    if decision.deferred or all(rid in decision.alerted for rid in fired_l1):
+        return "none"
+    if not decision.actions:
+        return "no_action_miss"
+    missed_l1_cids = {
+        c["cid"]
+        for r in rules
+        if r["rule_id"] in fired_l1 and r["rule_id"] not in decision.alerted
+        for c in r.get("concepts", [])
+    }
+    targeted_cids = {a.get("target") for a in decision.actions}
+    hit_actions = [a for a in decision.actions if a.get("target") in missed_l1_cids]
+    if not hit_actions:
+        return "asked_wrong_target"
+    if any(a.get("answer") == "unknown" for a in hit_actions):
+        return "answered_unknown_forced"
+    if decision.total_cost >= 1.6 and len(targeted_cids) >= 2:
+        return "budget_exhausted_miss"
+    return "reasoning_miss"
+
+
 def score_case(rules: List[dict], truth: Dict[str, int], decision: Decision, lam: float = 1.0) -> dict:
     """Score a single episode deterministically."""
     fired = active_rules(rules, truth)
@@ -74,6 +98,7 @@ def score_case(rules: List[dict], truth: Dict[str, int], decision: Decision, lam
         "fp": fp_count,
         "deferred": int(decision.deferred),
         "false_defer": int(false_defer),
+        "error_bucket": decompose_error(rules, truth, decision) if l1_miss else "none",
         "cost": round(decision.total_cost, 4),
         "loss": round(loss, 4),
         "has_l1": int(bool(fired_l1)),
@@ -86,6 +111,11 @@ def summarize_results(rows: List[dict]) -> dict:
     n = len(rows)
     if n == 0:
         return {}
+    buckets: Dict[str, int] = {}
+    for r in rows:
+        b = r.get("error_bucket", "none")
+        if b != "none":
+            buckets[b] = buckets.get(b, 0) + 1
     return {
         "n": n,
         "l1_miss_rate": round(sum(r["l1_miss"] for r in rows) / n, 4),
@@ -95,4 +125,5 @@ def summarize_results(rows: List[dict]) -> dict:
         "false_defer_rate": round(sum(r["false_defer"] for r in rows) / n, 4),
         "avg_cost": round(sum(r["cost"] for r in rows) / n, 4),
         "avg_loss": round(sum(r["loss"] for r in rows) / n, 4),
+        "l1_error_breakdown": buckets,
     }

@@ -74,3 +74,38 @@ def execute_action(ep: Episode, action: str, cid: str, concept_meta: dict, rng: 
     if action == "check":
         return ep.truth[cid], COST_CHECK
     raise ValueError(f"Unsupported action: {action}")
+
+
+def render_dirty_note(rules: List[dict], ep: Episode, seed: int = 42) -> str:
+    """Render partial observations as a noisy, realistic short clinical note.
+
+    Known concepts appear with mild clinical phrasing variation; masked concepts
+    are omitted or mentioned vaguely (simulating incomplete follow-up records).
+    """
+    rng = random.Random(seed)
+    pos_lines: List[str] = []
+    neg_lines: List[str] = []
+    vague_lines: List[str] = []
+    for r in rules:
+        for c in r.get("concepts", []):
+            cid = c["cid"]
+            label = c["text"].replace("确认使用：", "").replace("确认合并：", "").replace("确认存在：", "")
+            obs = ep.known.get(cid)
+            if obs == 1:
+                prefix = rng.choice(["目前可见/在用：", "记录提及：", "近周仍在用/存在："])
+                pos_lines.append(f"{prefix}{label}")
+            elif obs == 0:
+                neg_lines.append(f"否认或已排除：{label}")
+            elif rng.random() < 0.25:
+                vague_lines.append(f"待核实：{label}（家属口述不详或日期缺失）")
+    rng.shuffle(pos_lines)
+    rng.shuffle(neg_lines)
+    parts = [f"【合成复诊记录 {ep.case_id}】"]
+    if pos_lines:
+        parts.append("在用/阳性线索：" + "；".join(pos_lines[:8]))
+    if neg_lines:
+        parts.append("否定/排除线索：" + "；".join(neg_lines[:6]))
+    if vague_lines:
+        parts.append("模糊陈述：" + "；".join(vague_lines[:3]))
+    return "\n".join(parts)
+
