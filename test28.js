@@ -73,6 +73,15 @@ const brand=run('爱斯万','希罗达').find(c=>c.id==='RX-TEG')
 assert(brand&&brand.redGate===true)
 const past=runAgent(book,[{id:'F1',name:'卡培他滨',kind:'药物',state:'既往',record:'R1'}],['维康达'],{}).cards
 assert(past.some(c=>c.id==='RX-TEG'&&c.level==='L2'&&c.redGate===false))
+// Symmetric: 替吉奥 recorded in the notes, another fluoropyrimidine proposed today.
+const fromNotes=runAgent(book,[{id:'F1',name:'替吉奥',kind:'药物',state:'当前',record:'R1'}],['卡培他滨 1000mg'],{}).cards
+const sym=fromNotes.find(c=>c.id==='RX-TEG')
+assert(sym&&sym.level==='L1'&&sym.redGate===true&&sym.refs.includes('F1'))
+const stopped=runAgent(book,[{id:'F1',name:'替加氟',kind:'药物',state:'既往',record:'R1'},
+  {id:'F2',name:'卡培他滨',kind:'药物',state:'既往',record:'R1'}],[],{}).cards
+assert(stopped.some(c=>c.id==='RX-TEG'&&c.level==='L2'&&c.redGate===false))
+assert(!has(runAgent(book,[{id:'F1',name:'替吉奥',kind:'药物',state:'否认',record:'R1'}],['卡培他滨'],{}).cards,'RX-TEG'))
+assert(!has(runAgent(book,[{id:'F1',name:'替吉奥',kind:'药物',state:'当前',record:'R1'}],[],{}).cards,'RX-TEG'))
 assert(!has(run('替吉奥'),'RX-TEG'))
 assert(!has(run('替吉奥','去掉卡培他滨'),'RX-TEG'))
 assert(!has(run('卡培他滨'),'RX-TEG'))

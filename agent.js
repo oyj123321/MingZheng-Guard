@@ -207,15 +207,20 @@ function review20(active,rx,answers,cards,trace,questions,meta=null){
   }
   // 0.28 氟尿嘧啶类重复：替吉奥说明书列为不得与其他氟尿嘧啶类或氟胞嘧啶合用，停药后至少间隔 7 天。
   const dropped=/去掉|去除|减去|不用|不含|停用|未用|删除|已停|取消|排除/
-  const tegRx=rx.filter(t=>/替吉奥|替加氟|爱斯万|维康达/.test(t)&&!dropped.test(t))
-  const fuRx=rx.filter(t=>/卡培他滨|氟尿嘧啶|氟胞嘧啶|希罗达/.test(t)&&!dropped.test(t))
-  // 既往停药也要查 7 天间隔，所以这里不沿用 possible()，只排除明确否认的记录。
-  const fuFacts=usable.filter(f=>['卡培他滨','氟尿嘧啶','氟胞嘧啶'].includes(f.name)&&f.state!=='否认'&&f.state!=='计划')
-  if(tegRx.length&&(fuRx.length||fuFacts.length)){
-    const current=fuRx.length||fuFacts.some(f=>f.state==='当前')
+  // 既往停药也要查 7 天间隔，所以这里不沿用 possible()，只排除明确否认与仅计划的记录。
+  const fuPair=[
+    {names:['替吉奥','替加氟'],rx:/替吉奥|替加氟|爱斯万|维康达/},
+    {names:['卡培他滨','氟尿嘧啶','氟胞嘧啶'],rx:/卡培他滨|氟尿嘧啶|氟胞嘧啶|希罗达/}
+  ].map(side=>({
+    rx:rx.filter(t=>side.rx.test(t)&&!dropped.test(t)),
+    facts:usable.filter(f=>side.names.includes(f.name)&&f.state!=='否认'&&f.state!=='计划')
+  }))
+  // 两侧对称：替吉奥可能来自病历，另一侧氟尿嘧啶类可能来自今日拟方，反之亦然。
+  if(fuPair.every(s=>s.rx.length||s.facts.length)){
+    const current=fuPair.every(s=>s.rx.length||s.facts.some(f=>f.state==='当前'))
     emit('RX-TEG',(current?'替吉奥与其他氟尿嘧啶类重复 · 优先复核':'替吉奥与氟尿嘧啶类 · 停药间隔待核'),
       '替吉奥说明书将正在使用其他氟尿嘧啶类抗肿瘤药或氟胞嘧啶列为不得合用，并要求停用后至少间隔 7 天再给药。请核实两侧的实际给药记录、末次用药日期与间隔天数，交处方医师与临床药师复核，不依据本提示自行停药或放行。',
-      fuFacts,{rx:[...tegRx,...fuRx],level:current?'L1':'L2',redGate:!!current})
+      fuPair.flatMap(s=>s.facts),{rx:fuPair.flatMap(s=>s.rx),level:current?'L1':'L2',redGate:!!current})
   }
 
   const externalRx=((meta&&meta.externalProducts)||[]).map(p=>p.name+(p.id?' '+p.id:''))
