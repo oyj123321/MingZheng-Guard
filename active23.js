@@ -117,71 +117,7 @@ function mount23(el,c,previous){
    }else if(query&&!playback)put(panel,'p',status.textContent)
  }
  button(bar,'查看原文 ↗',originals)
- button(bar,'追问',ask)
  if(previous?.title==='原文与出处')originals()
- if(previous?.title==='就这条提醒追问'){
-   ask()
-   if(previous.draft&&panel.querySelector('input'))panel.querySelector('input').value=previous.draft
- }
- function ask(){
-   show('就这条提醒追问')
-   const actions=put(panel,'div','','choices23')
-   const answer=put(panel,'div','','answer23')
-   function quick(label,fn){
-     button(actions,label,()=>{turn++;answer.replaceChildren();fn()})
-   }
-   quick('为什么提示？',()=>{
-     put(answer,'p',c.msg)
-     for(const r of records.filter(r=>related.some(f=>f.record===r.id)))quote22(answer,r,c.refs)
-     if(c.rx?.length)put(answer,'p','拟方 · '+c.rx.join('、'))
-   })
-   quick('证据有多强？',()=>{
-     put(answer,'p',cited?.label||c.source||'本地资料检查')
-     const grade=c.governance?.evidence
-     put(answer,'p',(!grade||grade==='UNRATED'?'本规则尚未分级':'规则分级 · '+grade)+'。'+(c.review||'需人工复核')+'。检索排序不代表证据强度。')
-   })
-   quick('还需核实什么？',()=>{
-     const qs=lastResult.questions.filter(q=>q.id.startsWith(id+'.')||q.id.startsWith(c.id+'.'))
-     if(!qs.length)put(answer,'p',c.msg)
-     for(const q of qs)put(answer,'p',q.text+' · '+(answers[q.id]||'待补问'))
-   })
-   if(!query||playback){
-     put(panel,'small',playback?'公开演示使用本地资料，实时追问请使用服务器版。':c.products?.length?'产品信息见查看原文，须核对最新包装。':'本项为资料核对，未关联文献查询。')
-     return
-   }
-   const form=put(panel,'form','','ask23')
-   const input=put(form,'input','')
-   input.maxLength=120;input.placeholder='只问本条资料，不输入个人信息'
-   input.setAttribute('aria-label','追问本条依据')
-   const submit=put(form,'button','查原句','ghost')
-   form.onsubmit=async e=>{
-     e.preventDefault()
-     const question=input.value.trim()
-     if(!question||submit.disabled)return
-     if(extracting||busy){
-       answer.textContent='请等本轮 AI 核查完成再提交，或先使用上方快捷追问。'
-       return
-     }
-     const ticket=++turn
-     submit.disabled=true;answer.textContent='仅在「'+query+'」相关段落中查找原句…'
-     try{
-       const response=await lookup23(query,question)
-       if(!response?.ok)throw Error()
-       const d=await response.json()
-       if(!alive()||turn!==ticket)return
-       const a=d.answer,doc=d.items?.[a?.index]
-       if(d.query!==query||!exact23(doc,a)){
-         answer.textContent='没有可逐字核对的回答。请查看原文或请专业人员复核。'
-         return
-       }
-       answer.replaceChildren()
-       put(answer,'small','模型选引 · 已核对原文字串，是否回答问题仍需人工确认')
-       document23(answer,doc,a)
-       if(round?.evidence23?.[c.id])round.evidence23[c.id].lastQuote={key:doc.key,version:doc.version,section:doc.section,url:doc.url,quote:a.quote,start:a.start,end:a.end}
-     }catch{if(alive()&&turn===ticket)answer.textContent='追问服务暂不可用，原提醒保留。'}
-     finally{submit.disabled=false}
-   }
- }
  if(!query)return
  function report(){
    const count=result?.items.length||0
