@@ -79,6 +79,21 @@ class Medlist(unittest.TestCase):
         for text in ('饭后服用较好。', '否认服用其他药物。', '没食欲。'):
             self.assertEqual(review('2026-11-16 胰腺癌。'+text)['gaps'], [])
 
+    def test_unnamed_stop_asks_once(self):
+        r = review('2026-11-02 胰腺癌，当前使用伊立替康。目前服用利伐沙班、圣约翰草。\n2026-11-16 家属称上周已停药。')
+        self.assertEqual(sorted(r['current']), sorted(['伊立替康','利伐沙班','圣约翰草']))
+        self.assertEqual([g['field'] for g in r['gaps']], ['停的是哪种药'])
+        self.assertEqual(r['gaps'][0]['options'][-1], '伊立替康')
+        self.assertTrue(all(i['stopMentioned'] for i in r['items']))
+
+    def test_stopped_drugs_stay_on_watch(self):
+        for said, phase in [('已停用圣约翰草，末次日期不详','待确认'), ('圣约翰草已停用60天','停用·影响期未核'),
+                            ('圣约翰草吃完了，没再买','待确认'), ('圣约翰草漏服两天','在用')]:
+            r = review('2026-11-16 胰腺癌。'+said+'。')
+            with self.subTest(said):
+                self.assertEqual((r['items'][0]['phase'], r['watch']), (phase, ['圣约翰草']))
+        self.assertEqual(review('2026-11-16 胰腺癌。否认服用圣约翰草。')['watch'], [])
+
     def test_browser_copies_agree(self):
         rows, want = [], []
         for text in TEXTS:

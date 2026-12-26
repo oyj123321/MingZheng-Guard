@@ -29,6 +29,11 @@ KIN = ('母亲|父亲|妈妈|爸爸|婆婆|公公|岳母|岳父|丈夫|妻子|�
        '弟弟|妹妹|外婆|外公|奶奶|爷爷|姥姥|姥爷|儿媳|女婿|我妈|我爸|家属|家人|家里人|亲属|朋友|邻居|'
        '爸|妈(?!富隆)|老豆|老母|阿婆|阿公|阿嫲|阿爷|老公|老婆|(?:我|他|她|佢|嘅)(?:先生|太太)|我(?:个|嘅)?(?:仔|女)|阿哥|阿姐|家姐|细佬|大佬|细妹|叔|姨|舅|姑姑|姑妈')
 SPEAKER = KIN+'|本人|患者'
+# Used up or ran out. Not a confirmed stop: tablets may be left over or bought again.
+RAN_OUT = r'(?:吃|用|服|食)完(?!饭|早|午|晚)|断(?:了)?药|没有?再买'
+# Given in hospital, so listed last when asking which drug was stopped at home.
+INFUSED = {'伊立替康','奥沙利铂','氟尿嘧啶','亚叶酸钙','吉西他滨','紫杉醇','FOLFIRINOX'}
+IN_USE, STOPPED, CHECK = '在用', '停用·影响期未核', '待确认'
 ONCOLOGY_DRUGS = {'伊立替康','奥沙利铂','氟尿嘧啶','吉西他滨','紫杉醇','卡培他滨','替吉奥','替加氟','奥拉帕利','厄洛替尼','FOLFIRINOX'}
 TUMOUR = r'胰腺癌|胰腺[导導]管腺癌|PDAC|癌|肿瘤|腫瘤|恶性|pancreatic cancer'
 TUMOUR_HINT = r'占位|化疗|放疗|靶向|免疫治疗|转移|胆(?:道|管)支架|CA\s*19-?9|Whipple|胰十二指肠'
@@ -167,10 +172,35 @@ def settle(mentions, rows):
     return known[-1]['state'], KNOWN, ''
 
 
+def unnamed_stops(rows, facts):
+    """{record: names} for a stop that does not say which drug. names are the drugs it lists, if any."""
+    found = {}
+    for row in rows:
+        text = fold(row['text'])
+        meds = [f for f in facts if f['record'] == row['id'] and f['kind'] in MEDS]
+        for clause in re.finditer('[^，,。；;！]+', text):
+            a, b, part = *clause.span(), clause[0]
+            if '停' not in part or re.search('(?:未|没有?|冇|否认)停', part):
+                continue
+            named = any(f['start'] < b and a < f['end'] for f in meds)
+            one_of = re.search('(?:其中|有)(?:一|某|几)[种个样]', part)
+            if not one_of and (named or not re.search('停(?:了)?(?:用|服|药|掉|了|咗)', part)):
+                continue
+            start = max(text.rfind(c, 0, a) for c in '。；;！')+1
+            before = [f['name'] for f in meds if start <= f['start'] and f['end'] <= a]
+            # "华法林，上周停了" refers back to the single drug named just before.
+            if len(before) == 1 and not one_of and not re.search('停药|的药|某|哪|什么药', part):
+                continue
+            found.setdefault(row['id'], []).extend(before)
+    return found
+
+
 def verify(rows, facts):
     """items, current and the open fields a clinician has to settle."""
     by_id = {r['id']: r for r in rows}
-    items, gaps, groups, loose = [], [], {}, []
+    items, gaps, groups = [], [], {}
+    latest = max((r['date'] for r in rows), default='')
+    loose = unnamed_stops(rows, facts)
 
     def gap(field, status, ask, record='', name='', quote=''):
         gaps.append(dict(field=field, name=name, status=status, record=record, quote=quote, ask=ask))
@@ -183,20 +213,36 @@ def verify(rows, facts):
             who = '家属' if f['owner'] == '家属' else '患者'
             groups.setdefault((f['name'], who, f['pending']), []).append(f)
     for (name, who, pending), mentions in groups.items():
-        state, status, why = settle(mentions, rows)
+        # "One of A and B was stopped" does not change what is known about A or B.
+        settled = [f for f in mentions if not (f['state'] == '未知' and f['record'] in loose)]
+        state, status, why = settle(settled or mentions, rows)
         last = max(mentions, key=lambda f: (by_id[f['record']]['date'], int(f['record'][1:]), f['start']))
         at = dict(record=last['record'], name=name, quote=by_id[last['record']]['text'])
         item = dict(name=name, kind=last['kind'], concept=last['concept'], identity=last['identity'],
                     owner=who, ownerStatus=UNKNOWN if pending else KNOWN, state=state, status=status, why=why,
-                    stopped=None, refs=[{k: f[k] for k in ('record','start','end','raw','state','model','source')} for f in mentions])
+                    stopped=None, stopMentioned=False, refs=[{k: f[k] for k in ('record','start','end','raw','state','model','source')} for f in mentions])
         if pending:
             gap('用药人', UNKNOWN, name+' 是患者本人在用，还是家属在用？', **at)
-        if status != KNOWN:
+        tail = re.split('[。；;！]', fold(by_id[last['record']]['text'])[last['end']:])[0]
+        ran_out = state != '既往' and re.search(RAN_OUT, tail) and not any(
+            f['record'] == last['record'] and last['end'] <= f['start'] < last['end']+len(tail) for f in facts if f['kind'] in MEDS)
+        if ran_out:
+            state, status, why = '未知', UNKNOWN, '已用完或断药，不等于停用'
+            item.update(state=state, status=status, why=why)
+            gap('末次使用', UNKNOWN, name+' 已用完或断药。末次使用是哪一天？是否还有余药或会再买？', **at)
+        elif status != KNOWN and last['record'] not in loose:
             gap('是否在用', status, name+' 目前是否仍在使用？'+why, **at)
         if state == '既往':
             item['stopped'] = stop_date(by_id[last['record']], last['start'], last['end'])
             if not item['stopped']:
                 gap('停用日期', UNKNOWN, name+' 末次使用是哪一天？', **at)
+        elapsed = None
+        if item['stopped'] and latest:
+            elapsed = (datetime.date.fromisoformat(latest)-datetime.date.fromisoformat(item['stopped'][1])).days
+        item['daysSinceStop'] = elapsed
+        # No phase says an effect has worn off: that needs a reviewed, sourced interval per drug.
+        item['phase'] = (CHECK if pending or status != KNOWN else IN_USE if state == '当前' else
+                         state if state != '既往' else STOPPED if item['stopped'] else CHECK)
         if last['identity'] == UNKNOWN:
             gap('产品身份', UNKNOWN, name+' 请按包装核对批准文号。', **at)
         items.append(item)
@@ -209,15 +255,6 @@ def verify(rows, facts):
         for clause in re.finditer('[^，,。；;！]+', text):
             a, b, part = *clause.span(), clause[0]
             named = not clear(a, b)
-            if re.search('(?:其中|有)(?:一|某|几)[种个样]', part) and '停' in part or (
-                    not named and re.search('停(?:了)?(?:用|服|药|掉|了)', part)
-                    # "华法林，上周停了" refers back to the single drug named just before.
-                    and not (clear(0, a) is False and len([1 for x, y in taken if y <= a]) == 1
-                             and not re.search('停药|的药|某|哪|什么药', part))):
-                if not re.search('(?:未|没有?|否认)停', part):
-                    gap('停的是哪种药', UNKNOWN, '停用的是哪一种药？末次使用是哪一天？', **at)
-                    if not any(y <= b for x, y in taken):
-                        loose.append(row)
             if not named and re.search(UNNAMED, part) and not re.search('否认|未服|没有?(?:服|吃|用)|^无|拟|来开|开中药|调理|想', part) and re.search(
                     '服|吃|用|带|买', part):
                 gap('药名或成分', UNKNOWN, '请提供包装、药名和成分。', **at)
@@ -231,13 +268,17 @@ def verify(rows, facts):
             if clear(a, b):
                 gap('药名疑误', UNKNOWN, '「'+row['text'][a:b]+'」与「'+name+'」只差一个字，请核对包装或原件。', name=name, **at)
 
-    # A later "stopped a drug" with no name could mean any drug still listed as current.
-    for item in items:
-        last = max((by_id[f['record']]['date'], int(f['record'][1:])) for f in item['refs'])
-        row = next((r for r in loose if (r['date'], int(r['id'][1:])) >= last), None)
-        if row and item['owner'] == '患者' and (item['state'], item['status']) == ('当前', KNOWN):
-            item.update(status=UNKNOWN, why='之后有一次未写药名的停药')
-            gap('是否在用', UNKNOWN, item['name']+' 目前是否仍在使用？'+item['why'], row['id'], item['name'], row['text'])
+    # One question per visit. Drugs already on the list keep their state and their warnings.
+    for id_, names in loose.items():
+        at = by_id[id_]['date'], int(id_[1:])
+        listed = names or [i['name'] for i in items if i['owner'] == '患者' and i['phase'] in (IN_USE, CHECK)
+                           and min((by_id[f['record']]['date'], int(f['record'][1:])) for f in i['refs']) <= at]
+        options = sorted(dict.fromkeys(listed), key=lambda n: n in INFUSED)
+        for i in items:
+            if i['name'] in options and i['owner'] == '患者':
+                i['stopMentioned'] = True
+        gap('停的是哪种药', UNKNOWN, '记录提到停用了某种药。请选择是哪一种，并核对末次使用日期。', id_, quote=by_id[id_]['text'])
+        gaps[-1]['options'] = options
 
     said, denied, hints = [], [], []
     for row in rows:
@@ -270,7 +311,9 @@ def verify(rows, facts):
             seen.add(key)
             unique.append(g)
     current = [i['name'] for i in items if (i['owner'], i['ownerStatus'], i['state'], i['status']) == ('患者', KNOWN, '当前', KNOWN)]
-    return dict(items=items, current=current, oncology=tumour, gaps=unique)
+    # Interaction checks should read watch: stopped and unclear drugs stay on it until a clinician clears them.
+    watch = [i['name'] for i in items if i['owner'] == '患者' and i['phase'] in (IN_USE, STOPPED, CHECK)]
+    return dict(items=items, current=current, watch=list(dict.fromkeys(watch)), oncology=tumour, gaps=unique)
 
 
 def review(text, candidates=None):

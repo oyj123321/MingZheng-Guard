@@ -87,6 +87,9 @@ def fold(text):
 
 # Colloquial stop, resume and denial wording. visit.html localScan27 mirrors these; test_medlist.py compares both.
 DOUBT = r'好像|似乎|记不清|不记得|说不清|忘了|停了吗|停没停'
+# A forgotten dose is still current use. Three days or more, or a stop word, goes back to unknown.
+MISSED = r'漏(?:服|吃|用)|忘(?:了|记)(?:按时)?(?:吃|服|用|买|带)'
+LONG_GAP = r'(?:[3-9]|\d{2,}|[三四五六七八九十几多半])个?(?:天|日)|周|星期|个月'
 KEPT = r'(?:未|没有?|冇|否认|从未|并未)(?:自行)?(?:停|漏服|中断|间断)'
 STOP = r'停(?:用|药|服|了|掉|咗)|已停|不再(?:服|吃|用|使用)|没再(?:服|吃|用)|不吃了|不用了'
 RESUME = r'(?:停|中断).*(?:恢复|重新|又开始|继续)'
@@ -103,6 +106,10 @@ def state(t,a,b):
         return '条件假设'
     before=re.split(r'但是|但|惟|然而|却|不过',before)[-1]
     nearby=before+after
+    following=(re.split(r'[，,]',re.split(r'[。；;！]',t[b:])[0].lower())+[''])[1]
+    skipped=nearby+(following if re.search('没有?(?:吃|服|用)',nearby) and re.match(MISSED,following) else '')
+    if re.search(MISSED,skipped) and not re.search('停|否认|未|不清|可能|家族|父亲|母亲',skipped):
+        return '未知' if re.search(LONG_GAP,skipped+following) else '当前'
     if re.search('未提|不清|有无|不排除|可能|疑似|待核|待确认|不明确|未记录|'+DOUBT,nearby):
         return '未知'
     if re.match('(?:现)?已缓解|已消失|已痊愈|已退热',after) or (t[a:b]=='急性胆管炎' and '曾发' in before and '已退热' in t[b:]):
@@ -114,7 +121,6 @@ def state(t,a,b):
     if re.search('家族|父亲|母亲|不详|不确定|待查|是否|unknown|family history',nearby):
         return '未知'
     tail=re.split('但是|但|惟|然而|却|不过',after)[0]
-    following=(re.split(r'[，,]',re.split(r'[。；;！]',t[b:])[0].lower())+[''])[1]
     if re.search(KEPT,before) and not re.match('(?:已|都|均)?停',tail) or re.match('(?:一直|仍|尚|从|并)?(?:未|没有?|冇)(?:停|漏服|中断)',tail):
         return '当前'
     if re.search(r'(?:拟|计划|考虑|建议|嘱|准备|需要?)[^，,]{0,6}停',nearby):
@@ -134,7 +140,7 @@ def state(t,a,b):
     if re.search(NEXT_STOP,following):
         # "A and B, stopped last week" does not say which one was stopped.
         return '未知' if re.search('[、和及与]',nearby) else '既往'
-    if re.search('食紧|仲食|在吃|在用|在服|还吃|一直吃|口服|改用|换用|换成|(?:化疗|维持|服用|使用)中|开始|started|现用|当前|目前|仍在|正在|服用|在位|今日|出现|近期|伴|化疗方案含|化療方案含|方案含|taking|current|today',nearby):
+    if re.search('食紧|仲食|在吃|在用|在服|还吃|一直吃|口服|改用|换用|换成|(?:化疗|维持|服用|使用)中|间歇期|开始|started|现用|当前|目前|仍在|正在|服用|在位|今日|出现|近期|伴|化疗方案含|化療方案含|方案含|taking|current|today',nearby):
         return '当前'
     return '未知'
 
