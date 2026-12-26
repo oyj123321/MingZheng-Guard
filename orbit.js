@@ -1543,7 +1543,7 @@ function renderGuardNet28(parent,risk,groups){
    g.addEventListener('click',()=>{selId=n.id;paint()})
    g.appendChild(mk('rect',{x:n.x-w/2,y:n.y-h/2,width:w,height:h,rx:'10',fill,stroke:col,'stroke-width':isSel?'2.2':'1.2'}))
    g.appendChild(mk('text',{x:n.x,y:n.y-3,'text-anchor':'middle',fill:'#f4f4f5','font-size':'13','font-weight':'700'},n.label))
-   g.appendChild(mk('text',{x:n.x,y:n.y+13,'text-anchor':'middle',fill:col,'font-size':'11'},n.sub))
+   g.appendChild(mk('text',{x:n.x,y:n.y+13,'text-anchor':'middle',fill:col,'font-size':'12'},n.sub))
    ng.appendChild(g)
   }
   detail.textContent=active.info

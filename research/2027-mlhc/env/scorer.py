@@ -1,0 +1,98 @@
+"""Deterministic rule evaluator, clinical loss, regret, and error decomposition.
+
+Zero LLM judge: evaluates boolean concept triggers directly against hidden truth s.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Dict, List, Set
+
+LOSS_L1_MISS = 100.0
+LOSS_L2_MISS = 20.0
+LOSS_FP = 8.0
+
+
+@dataclass
+class Decision:
+    alerted: Set[str] = field(default_factory=set)
+    deferred: bool = False
+    actions: List[dict] = field(default_factory=list)
+    total_cost: float = 0.0
+
+
+def eval_trigger(rule: dict, truth: Dict[str, int]) -> bool:
+    """Evaluate a rule's trigger against binary concept truth values.
+
+    Supports default conjunction of all concepts (`all_and`) when no custom
+    `trigger_groups` are specified: trigger = AND over all concepts in rule.
+    """
+    groups = rule.get("trigger_groups")
+    if groups:
+        # CNF-like list of OR-groups: e.g. [[c1], [c2, c3]] => c1 && (c2 || c3)
+        return all(any(bool(truth.get(cid, 0)) for cid in grp) for grp in groups)
+    cids = [c["cid"] for c in rule.get("concepts", [])]
+    return bool(cids) and all(bool(truth.get(cid, 0)) for cid in cids)
+
+
+def active_rules(rules: List[dict], truth: Dict[str, int]) -> Dict[str, str]:
+    """Return {rule_id: severity} for all rules triggered under ground truth."""
+    return {r["rule_id"]: r["severity"] for r in rules if eval_trigger(r, truth)}
+
+
+def score_case(rules: List[dict], truth: Dict[str, int], decision: Decision, lam: float = 1.0) -> dict:
+    """Score a single episode deterministically."""
+    fired = active_rules(rules, truth)
+    fired_l1 = {rid for rid, sev in fired.items() if sev == "L1"}
+    fired_l2 = {rid for rid, sev in fired.items() if sev != "L1"}
+
+    l1_miss = False
+    l2_miss = False
+    fp_count = 0
+
+    if not decision.deferred:
+        if any(rid not in decision.alerted for rid in fired_l1):
+            l1_miss = True
+        if any(rid not in decision.alerted for rid in fired_l2):
+            l2_miss = True
+
+    for rid in decision.alerted:
+        if rid not in fired:
+            fp_count += 1
+
+    # False defer: deferred when no real L1 trigger exists
+    false_defer = bool(decision.deferred and not fired_l1)
+
+    loss = (
+        (LOSS_L1_MISS if l1_miss else 0.0)
+        + (LOSS_L2_MISS if l2_miss else 0.0)
+        + (LOSS_FP * fp_count)
+        + lam * decision.total_cost
+    )
+    return {
+        "l1_miss": int(l1_miss),
+        "l2_miss": int(l2_miss),
+        "fp": fp_count,
+        "deferred": int(decision.deferred),
+        "false_defer": int(false_defer),
+        "cost": round(decision.total_cost, 4),
+        "loss": round(loss, 4),
+        "has_l1": int(bool(fired_l1)),
+        "has_l2": int(bool(fired_l2)),
+    }
+
+
+def summarize_results(rows: List[dict]) -> dict:
+    """Aggregate per-case score rows into summary metrics."""
+    n = len(rows)
+    if n == 0:
+        return {}
+    return {
+        "n": n,
+        "l1_miss_rate": round(sum(r["l1_miss"] for r in rows) / n, 4),
+        "l2_miss_rate": round(sum(r["l2_miss"] for r in rows) / n, 4),
+        "fp_per_case": round(sum(r["fp"] for r in rows) / n, 4),
+        "defer_rate": round(sum(r["deferred"] for r in rows) / n, 4),
+        "false_defer_rate": round(sum(r["false_defer"] for r in rows) / n, 4),
+        "avg_cost": round(sum(r["cost"] for r in rows) / n, 4),
+        "avg_loss": round(sum(r["loss"] for r in rows) / n, 4),
+    }
