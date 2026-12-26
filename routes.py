@@ -2,8 +2,23 @@ from flask import request, abort, jsonify
 from pilot import SAMPLES, TASKS, FACT, LABEL, program, decide, digest
 from live import infer
 
+IMAGE_ENDPOINTS = {'/api/ocr', '/api/tongue'}
+JSON_MAX_BYTES = 24_576
+
+
 def register(app):
-    app.config['MAX_CONTENT_LENGTH'] = 24576
+    app.config['MAX_CONTENT_LENGTH'] = 3_200_000
+
+    @app.before_request
+    def limit_non_image_payload():
+        if request.path in IMAGE_ENDPOINTS:
+            return
+        cl = request.content_length
+        if cl is not None and cl > JSON_MAX_BYTES:
+            abort(413)
+        if request.method in ('POST', 'PUT', 'PATCH') and len(request.get_data(cache=True)) > JSON_MAX_BYTES:
+            abort(413)
+
     from intake import register_intake
     register_intake(app)
 

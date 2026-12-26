@@ -6,11 +6,13 @@ from pathlib import Path
 import subprocess
 import sys
 from threading import Lock
-from flask import request, abort, jsonify, Blueprint
+from flask import request, abort, jsonify, Blueprint, current_app
 from retrieval099 import retrieve, QUERIES
 
 api = Blueprint('assist', __name__)
 vision_lock = Lock()
+ocr_lock = Lock()
+JPEG_SOI = b'\xff\xd8\xff'
 
 
 @api.before_request
@@ -57,17 +59,25 @@ def plan():
 
 @api.post('/api/tongue')
 def tongue():
+    if request.mimetype != 'image/jpeg' or request.headers.get('X-Synthetic') != 'yes':
+        abort(400)
+    cl = request.content_length
+    if cl is not None and (cl <= 0 or cl > 3_000_000):
+        abort(400)
     if not os.getenv('GUARD_VISION'):
         abort(503)
-    if request.mimetype != 'image/jpeg' or request.headers.get('X-Synthetic') != 'yes':
+    blob = request.get_data(cache=False)
+    if not blob or len(blob) > 3_000_000 or not blob.startswith(JPEG_SOI):
         abort(400)
     if not vision_lock.acquire(False):
         abort(429)
     try:
         proc = subprocess.run([sys.executable, str(Path(__file__).resolve())],
-                              input=request.get_data(), capture_output=True, timeout=60,
+                              input=blob, capture_output=True, timeout=60,
                               env=dict(os.environ, CUDA_VISIBLE_DEVICES=''))
         if proc.returncode:
+            err = proc.stderr.decode('utf-8', 'replace').strip()[:240]
+            current_app.logger.warning('tongue subprocess failed rc=%s err=%s', proc.returncode, err)
             abort(503)
         return jsonify(json.loads(proc.stdout))
     except (subprocess.TimeoutExpired, ValueError):
@@ -76,12 +86,46 @@ def tongue():
         vision_lock.release()
 
 
+# Faithful line-by-line OCR of a synthetic image. Never supplies rule text or
+# rewrites records; the UI always shows the transcription for manual confirmation.
+# Optional VLM fallback (GUARD_OCR_VLM=1) is gated separately, off by default.
+@api.post('/api/ocr')
+def ocr():
+    if request.mimetype != 'image/jpeg' or request.headers.get('X-Synthetic') != 'yes':
+        abort(400)
+    cl = request.content_length
+    if cl is not None and (cl <= 0 or cl > 3_000_000):
+        abort(400)
+    if not os.getenv('GUARD_OCR_PY'):
+        abort(503)
+    blob = request.get_data(cache=False)
+    if not blob or len(blob) > 3_000_000 or not blob.startswith(JPEG_SOI):
+        abort(400)
+    if not ocr_lock.acquire(False):
+        abort(429)
+    try:
+        proc = subprocess.run([os.environ['GUARD_OCR_PY'], str(Path(__file__).with_name('ocr099.py'))],
+                              input=blob, capture_output=True, timeout=60,
+                              env=dict(os.environ, CUDA_VISIBLE_DEVICES=''))
+        if proc.returncode:
+            err = proc.stderr.decode('utf-8', 'replace').strip()[:240]
+            current_app.logger.warning('ocr subprocess failed rc=%s err=%s', proc.returncode, err)
+            abort(503)
+        return jsonify(json.loads(proc.stdout.decode('utf-8')))
+    except (subprocess.TimeoutExpired, ValueError, UnicodeDecodeError):
+        abort(503)
+    finally:
+        ocr_lock.release()
+
+
 def analyze():
     from PIL import Image
+    Image.MAX_IMAGE_PIXELS = 4_000_000
     blob = sys.stdin.buffer.read()
     im = Image.open(io.BytesIO(blob))
     if im.format != 'JPEG' or max(im.size)>640 or min(im.size)<64:
         return {'warning':'请换用清晰的合成裁剪图'}
+    im.load()
     from PIL import ImageStat
     grayscale = im.convert('L')
     if min(ImageStat.Stat(grayscale.resize((32,32))).var)<15 or any(

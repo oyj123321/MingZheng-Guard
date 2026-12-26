@@ -24,7 +24,7 @@ def run(p,url,static):
         p.uncheck('#orb-ai16')
     p.click('#orb-next15')
     gate=p.locator('#orb-gate27')
-    expect(gate).to_contain_text('L1 高危红灯')
+    expect(gate).to_contain_text('L1 红灯')
     card=lambda text:out.locator('.item15',has_text=text)
     stop=out.locator('.item15').first
     # Asked once, before the warnings, and every warning stays.
@@ -41,7 +41,7 @@ def run(p,url,static):
     stop.locator('.chip27',has_text='圣约翰草').click()
     expect(out.locator('.item15').first).to_contain_text('已选停用药物 · 圣约翰草')
     expect(out).to_contain_text('近期停用，影响期待核')
-    expect(gate).to_contain_text('L1 高危红灯')
+    expect(gate).to_contain_text('L1 红灯')
     if snaps and not static:
         p.screenshot(path=str(snaps/'2_picked.png'))
     # Changing the answer restores the first state. The anticoagulant keeps its bleeding prompt.
@@ -53,6 +53,8 @@ def run(p,url,static):
     # Printed sheet carries the open stop statement.
     p.check('#orb-gateConfirm27')
     p.fill('#orb-gateReason27','已请家属带药盒核对')
+    p.fill('#orb-signoff28 input[type=text]','测试医师')
+    p.check('#orb-signoff28 input[type=checkbox]')
     p.click('#orb-next15')
     sheet=p.locator('#report #content .rp-sheet')
     expect(sheet).to_contain_text('停药说法待核')
