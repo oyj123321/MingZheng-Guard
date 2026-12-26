@@ -184,7 +184,8 @@ function review20(active,rx,answers,cards,trace,questions,meta=null){
   const drug=usable.filter(f=>f.name==='利伐沙班')
   const herb=usable.filter(f=>f.name==='圣约翰草')
   const possible=f=>!['否认','既往','计划'].includes(f.state)
-  if(drug.some(possible)&&herb.some(possible)){
+  // Enzyme induction outlasts the last dose, so a stopped herb keeps a card to check the date.
+  if(drug.some(possible)&&herb.some(f=>possible(f)||f.state==='既往')){
     const pair=drug.concat(herb)
     const high=pair.every(f=>f.state==='当前')&&
       [answers['HDI-001.right'],answers['HDI-020.left']].every(v=>!v||v==='当前')

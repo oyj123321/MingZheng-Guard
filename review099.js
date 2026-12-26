@@ -1,3 +1,8 @@
+const kin099='母亲|父亲|妈妈|爸爸|婆婆|公公|岳母|岳父|丈夫|妻子|老伴|爱人|配偶|儿子|女儿|哥哥|姐姐|弟弟|妹妹|外婆|外公|奶奶|爷爷|姥姥|姥爷|儿媳|女婿|我妈|我爸|家属|家人|家里人|亲属|朋友|邻居|爸|妈(?!富隆)|老豆|老母|阿婆|阿公|阿嫲|阿爷|老公|老婆|(?:我|他|她|佢|嘅)(?:先生|太太)|我(?:个|嘅)?(?:仔|女)|阿哥|阿姐|家姐|细佬|大佬|细妹|叔|姨|舅|姑姑|姑妈'
+const t2s099='丟丢並并亞亚佈布佔占併并來来侶侣個个備备傢家傷伤僅仅兒儿兩两別别則则劑剂務务匱匮區区卻却厤历參参問问喫吃單单嗎吗嘔呕嚥咽嚮向嚴严囑嘱國国執执塊块壓压壯壮壽寿奧奥婦妇媽妈宮宫實实寧宁寫写寶宝將将對对導导屬属嵗岁嶽岳帶带幾几強强彆别彔录後后從从復复悅悦悶闷惡恶愛爱態态慮虑慾欲換换據据擬拟敎教敗败敵敌數数斷断旂旗旣既時时曆历曏向朮术査查條条棄弃棗枣極极榮荣構构樂乐標标樣样檢检歲岁歷历歸归氣气沒没涼凉減减測测湯汤準准溫温溼湿滅灭漸渐潛潜潤润濃浓濕湿濟济濱滨瀉泻為为烏乌無无熱热燒烧營营爲为爺爷狀状獨独現现瓊琼產产産产甯宁異异當当痠酸瘡疮療疗癒愈癢痒癥症發发眞真確确祕秘種种稱称窩窝箇个範范簡简約约紅红級级細细組组結结絡络給给絲丝經经綫线維维緊紧編编緩缓縮缩總总繼继續续纔才羣群翹翘聖圣脈脉脩修脫脱腎肾腦脑腫肿腸肠膚肤膠胶膽胆與与荊荆華华葉叶葯药蓮莲蔘参薈荟薑姜藍蓝藥药蘆芦處处虛虚號号蟲虫蠶蚕術术衕同衚胡裏里補补裝装裡里製制複复覈核見见親亲計计記记設设訴诉診诊註注詞词試试詳详誌志認认語语說说説说調调請请諾诺譯译議议護护貝贝貫贯賽赛軟软輔辅輸输轉转迴回連连週周進进過过達达遙遥適适選选遺遗還还鄰邻醣糖釋释鈎钩鈣钙鉑铂鉤钩銀银鋒锋錄录錐锥錢钱録录錶表鎖锁長长間间閤合闆板闇暗陰阴陳陈陽阳際际隻只雙双雞鸡雲云靈灵韆千韋韦項项順顺須须頭头頸颈顆颗顏颜顔颜類类顯显風风飲饮養养馬马驅驱驗验體体髮发鬆松鬍胡鬚须鬱郁魚鱼鰐鳄鱷鳄鳳凤鷄鸡麥麦黃黄點点黴霉齒齿齡龄齣出龍龙龜龟囉啰'
+const map099=new Map(t2s099.match(/../g).map(p=>[p[0],p[1]]))
+// One character to one, so spans keep their offsets. Same table as intake.T2S.
+const fold099=s=>s.replace(/[\u4e00-\u9fff]/g,c=>map099.get(c)||c)
 let owners099={}, visual099=null, history099=[]
 function timeline099(rows,items,confirmed){
  const timeline=[]
@@ -5,13 +10,17 @@ function timeline099(rows,items,confirmed){
  for(const f of items){
    const row=rows.find(r=>r.id===f.record)
    if(!row)continue
-   const before=Array.from(row.text).slice(0,f.start).join('').split(/[。；;！]/).pop()
-   const speaker=/母亲|父亲|家属|家人|本人|患者/g
+   const before=Array.from(fold099(row.text)).slice(0,f.start).join('').split(/[。；;！]/).pop()
+   const speaker=new RegExp(kin099+'|本人|患者','g')
+   const after=Array.from(fold099(row.text)).slice(f.end).join('').split(/[。；;！]/)[0]
    const mentions=[...before.matchAll(speaker)]
    const who=s=>!s?'未知':/本人|患者/.test(s)?'患者':'家属'
-   const report=before.match(/(母亲|父亲|家属|家人|患者|本人)(?:表示|称|说|提到|自述|告知)/)
-   const owner=who(report?(before.slice(report.index+report[0].length).match(speaker)||[]).slice(-1)[0]:(mentions.slice(-1)[0]||[])[0])
-   const ambiguous=mentions.some(m=>who(m[0])==='家属')&&(['草药','药物','方案'].includes(f.kind)||owner!=='患者')
+   const report=before.match(new RegExp('('+kin099+'|患者|本人)(?:代诉|表示|称|说|提到|自述|告知)'))
+   // "家里有华法林，是老伴的药" names the owner after the drug.
+   const belongs=new RegExp('^[^。；;！]{0,12}(?:是|为|给)(?:'+kin099+')(?:的|用|吃|服|在)').test(after)
+   const own=new RegExp('患者本人(?:(?!'+kin099+')[^，,])*$').test(before)&&!belongs
+   const owner=belongs?'家属':who(report?(before.slice(report.index+report[0].length).match(speaker)||[]).slice(-1)[0]:(mentions.slice(-1)[0]||[])[0])
+   const ambiguous=belongs||!own&&mentions.some(m=>who(m[0])==='家属')&&(['草药','药物','方案'].includes(f.kind)||owner!=='患者')
    const key=JSON.stringify([row.id,row.sha256,f.start,f.end,f.raw])
    const chosen=confirmed[key]
    f.subject=chosen||owner
@@ -193,4 +202,4 @@ function tongue099(detail,current){
  }
  file.onchange=()=>{canvas.hidden=true;out.replaceChildren()}
 }
-if(typeof module!=='undefined')module.exports={timeline099,assessments099}
+if(typeof module!=='undefined')module.exports={fold099,t2s099,timeline099,assessments099}

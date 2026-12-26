@@ -99,3 +99,12 @@ console.log('conditional checks, provenance and planning OK')
  assert(!run(['利伐沙班','圣约翰草'],{'HDI-020.left':'否认'}).cards.some(c=>c.high))
  assert(!run([],{},['海藻']).cards.some(c=>c.id==='RX-HYZ'))
 }
+{
+ // A stopped inducer still needs a date check. A denied one does not raise the card.
+ const cards=state=>runAgent(book,[
+  {id:'F1',record:'R1',name:'利伐沙班',kind:'药物',state:'当前',source:'程序'},
+  {id:'F2',record:'R1',name:'圣约翰草',kind:'草药',state,source:'程序'}],[],{}).cards
+ const past=cards('既往').find(c=>c.id==='HDI-020')
+ assert(past&&!past.redGate&&past.title.includes('时间待核'))
+ assert(!cards('否认').some(c=>c.id==='HDI-020'))
+}
