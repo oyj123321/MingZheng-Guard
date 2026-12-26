@@ -315,7 +315,11 @@ def register_intake(app):
             trace.append(dict(tool='model',id='Qwen',status='降级' if '未完成' in status else '完成',
                               refs=[r['id'] for r in target],output=(focus+' 二次核验 ' if focus else '')+status,
                               ms=round((time.perf_counter()-start)*1000,2)))
-        response=jsonify(records=rows,facts=facts,origin=origin,status=status,trace=trace,failure=failure)
+        # Open questions only. Program facts, before any model output.
+        from medlist import review
+        listed=review(obj['text'])
+        response=jsonify(records=rows,facts=facts,origin=origin,status=status,trace=trace,failure=failure,
+                         medlist={k:listed[k] for k in ('gaps','oncology')})
         response.headers['Cache-Control']='no-store'
         return response
 

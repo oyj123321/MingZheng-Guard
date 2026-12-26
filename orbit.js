@@ -237,7 +237,14 @@ function orbitLanguage(root,host){
   '为什么提示？':'Why flagged?',
   '证据有多强？':'How strong is the evidence?',
   '还需核实什么？':'What else needs checking?',
-  '本地资料检查':'Local data check'
+  '本地资料检查':'Local data check',
+  '请先确认 · 停药对象':'Confirm first · which drug was stopped','停药对象待核':'Stopped drug not named','停用的是哪一种药？':'Which drug was stopped?',
+  '病历提到停用了某种药，但没写药名。确认前，原有药物按在用处理，相关提醒全部保留。':'The note says a drug was stopped but not which one. Until confirmed, listed drugs count as in use and every warning stays.',
+  '停用后影响可能持续，相关提醒不会因此撤销。请核对末次使用日期。':'Effects may outlast the last dose, so warnings are not withdrawn. Check the last-use date.',
+  '都不是，另有其药':'None of these','已选停用药物':'Marked as stopped','停用药物不在清单 · 请补录药名':'Stopped drug not listed · add its name',
+  '另有停药说法待核，确认前保留本提醒。':'A stop is mentioned without a drug name; this warning stays until confirmed.',
+  '圣约翰草近期停用 · 影响期待核':'St. John’s wort recently stopped · check interval','利伐沙班与圣约翰草 · 近期停用，影响期待核':'Rivaroxaban and St. John’s wort · recently stopped, check interval',
+  '浏览器快速提取：未核对停药对象、用药人和药名疑误，请人工补问。':'Quick browser extraction: unnamed stops, who takes each drug and misspelled names were not checked.'
   })
  for(const [en,zh] of Object.entries(book.publicRules.names))dictionary[zh]??=en==='st. john\'s wort'?'St. John’s wort':en[0].toUpperCase()+en.slice(1)
  const pattern=new RegExp(Object.keys(dictionary).sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g')
@@ -1833,7 +1840,7 @@ function render15(n,refresh=false){
    const head=put(el,'div','','cardHead27')
    const titleWrap=put(head,'div','')
    put(titleWrap,'span',lvl==='L1'?'L1 红灯':lvl==='L2'?'L2 留意':'L3 提示','lvlBadge27 lvl-'+lvl)
-   put(titleWrap,'b',[c.title,names(c)].filter(Boolean).join('　'))
+   put(titleWrap,'b',[c.title,c.id.startsWith('MED-')?'':names(c)].filter(Boolean).join('　'))
    // Inline quick-revise buttons for high-risk herbs
    if(c.id==='RX-HYZ'){
      const rev=put(head,'button','当场修方：移除黄药子并重跑','reviseBtn27')
@@ -1851,13 +1858,15 @@ function render15(n,refresh=false){
      }
    }
    put(el,'p',c.msg)
+   if(c.quote)put(el,'p','原文：'+c.quote,'quote')
+   for(const line of c.lines||[])put(el,'small',line)
    for(const p of c.products||[]){
      const hit=p.items.filter(n=>c.ingredients?.includes(n))
      put(el,'small',(p.channel==='院外自用'?'[院外自带] ':'[本院常备] ')+p.name+' → '+(hit.length?hit.join('、')+' → '+c.title:p.items.join('、')))
    }
 
    // Embedded 1-Click Confirmation Chips directly under corresponding risk card
-   const qs=cardQuestions(c).filter(q=>!renderedQs.has(q.id))
+   const qs=cardQuestions(c).filter(q=>!renderedQs.has(q.id)&&(!c.gap||q.id===c.id+'.'+c.gap||q.id.startsWith(c.id+'.'+c.gap+'.')))
    for(const q of qs){
      renderedQs.add(q.id)
      const box=put(el,'div','','chipsBox27')
@@ -1891,6 +1900,7 @@ function render15(n,refresh=false){
      }
    }
 
+   if(c.id.startsWith('MED-'))return
    // Active RAG bar (compact) + in-place expandable 2D 临床规则与循证证据图谱
    mount23(el,c,panels23.get(c.id))
    const d=put(el,'details','')
@@ -1936,8 +1946,15 @@ function render15(n,refresh=false){
    if(c.rx?.length)put(d,'p','涉及拟方：'+c.rx.join('、'),'quote')
  }
 
+ // The one question that decides how the warnings below should be read comes first.
+ const stopCards=cards.filter(c=>c.id==='MED-STOP')
+ if(stopCards.length){
+   put(out,'div','请先确认 · 停药对象','secHead27')
+   for(const c of stopCards)renderCard(c,out)
+ }
+ if(!medlist27)put(out,'small','浏览器快速提取：未核对停药对象、用药人和药名疑误，请人工补问。')
  const l1Cards=cards.filter(c=>c.level==='L1'||c.redGate||c.urgent||c.high)
- const otherCards=cards.filter(c=>!l1Cards.includes(c)&&c.id!=='D1')
+ const otherCards=cards.filter(c=>!l1Cards.includes(c)&&!stopCards.includes(c)&&c.id!=='D1')
  if(l1Cards.length){
    put(out,'div','L1 高危红灯 · 须当场修方或双签确认（'+l1Cards.length+' 项）','secHead27')
    for(const c of l1Cards)renderCard(c,out)
