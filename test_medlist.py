@@ -62,6 +62,23 @@ class Medlist(unittest.TestCase):
         self.assertIsNone(r['items'][0]['concept'])
         self.assertIn('产品身份:附子理中丸=UNKNOWN', summary(r)['open'])
 
+    def test_traditional_text(self):
+        from intake import T2S, fold
+        text = '2026-11-16 家屬稱患者服用聖約翰草，體溫 38°C 🎯，目前服用華法林。'
+        self.assertEqual(len(fold(text)), len(text))
+        _, facts, _ = extract(text)
+        self.assertEqual([(f['name'], f['raw'], f['owner']) for f in facts if f['kind'] in ('药物','草药')],
+                         [('华法林','華法林','患者'), ('圣约翰草','聖約翰草','患者')])
+        self.assertIn("const t2s099='"+T2S+"'", (Path(__file__).parent/'review099.js').read_text('utf8'))
+
+    def test_unlisted_name_is_never_silent(self):
+        for text, field in [('目前服用利伐沙斑。','药名疑误'), ('目前服用头孢。','药名或成分')]:
+            r = review('2026-11-16 胰腺癌。'+text)
+            self.assertEqual(r['current'], [])
+            self.assertIn(field, [g['field'] for g in r['gaps']])
+        for text in ('饭后服用较好。', '否认服用其他药物。', '没食欲。'):
+            self.assertEqual(review('2026-11-16 胰腺癌。'+text)['gaps'], [])
+
     def test_browser_copies_agree(self):
         rows, want = [], []
         for text in TEXTS:
@@ -72,10 +89,10 @@ class Medlist(unittest.TestCase):
             rows.append(dict(rows=source, facts=facts))
             want.append([[f['state'], f['owner'], f['pending']] for f in facts])
         script = r'''
-const fs=require('fs'),{timeline099}=require('./review099')
+const fs=require('fs'),{timeline099,fold099}=require('./review099')
 const html=fs.readFileSync('visit.html','utf8')
 const body=html.slice(html.indexOf(' // Mirrors intake.state'),html.indexOf(' const out=[]',html.indexOf('localScan27')))
-const inferState=new Function(body+';return inferState')()
+const inferState=new Function('fold099',body+';return inferState')(fold099)
 console.log(JSON.stringify(JSON.parse(fs.readFileSync(0,'utf8')).map(({rows,facts})=>{
  timeline099(rows,facts,{})
  return facts.map(f=>[inferState(rows.find(r=>r.id===f.record).text,f.start,f.end),f.subject,f.ownerPending])

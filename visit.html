@@ -330,6 +330,9 @@ function localScan27(rawText){
  const rules=[
    ['药物','伊立替康',/伊立替康|irinotecan|camptosar|(?<![a-z0-9])cpt[- ]?11(?![a-z0-9])/gi],
    ['药物','利伐沙班',/利伐沙班|拜瑞妥|rivaroxaban|xarelto/gi],
+   ['药物','替吉奥',/替吉奥|爱斯万|维康达/g],
+   ['药物','替加氟',/替加氟/g],
+   ['药物','卡培他滨',/卡培他滨|希罗达|capecitabine|xeloda/gi],
    ['药物','华法林',/华法林|華法林|warfarin/gi],
    ['药物','阿哌沙班',/阿哌沙班|apixaban/gi],
    ['药物','奥沙利铂',/奥沙利铂|oxaliplatin/gi],
@@ -351,10 +354,11 @@ function localScan27(rawText){
    ['检验','',/(?:血小板|PLT|ALT|AST|TBIL|DBIL|INR|WBC|HGB|Cr|总胆红素)\s*[:：=]?\s*\d+(?:\.\d+)?(?:\s*(?:[×x*]\s*10[\^⁰¹²³⁴⁵⁶⁷⁸⁹\d]+\/L|[μµa-z]+\/[a-z]+))?/gi],
    ['年龄','',/\d{1,3}\s*[岁歲]/g]
  ]
- // Mirrors intake.state. test_medlist.py checks both on the same cases.
- const DOUBT=/好像|似乎|记不清|不记得|说不清|忘了|停了吗|停没停/,KEPT=/(?:未|没有?|否认|从未|并未)(?:自行)?(?:停|漏服|中断|间断)/,STOP=/停(?:用|药|服|了|掉)|已停|不再(?:服|吃|用|使用)|没再(?:服|吃|用)|不吃了|不用了/,RESUME=/(?:停|中断).*(?:恢复|重新|又开始|继续)/
+ // Mirrors intake.state. fold099 is in review099.js. test_medlist.py checks both on the same cases.
+ const DOUBT=/好像|似乎|记不清|不记得|说不清|忘了|停了吗|停没停/,KEPT=/(?:未|没有?|冇|否认|从未|并未)(?:自行)?(?:停|漏服|中断|间断)/,STOP=/停(?:用|药|服|了|掉|咗)|已停|不再(?:服|吃|用|使用)|没再(?:服|吃|用)|不吃了|不用了/,RESUME=/(?:停|中断).*(?:恢复|重新|又开始|继续)/
  const NEXT_STOP=/^(?:但|后)?(?:已于|于)?(?:上周|上个?月|今[日天]|昨[日天]|前天|前几天|近日|[\d.\-\/年月日]+|[\d一二两三四五六七八九十半]+(?:个)?[天周月年]前)?(?:已经?|就|自行)*(?:停(?:用|药|服|了|掉)|已停|不再(?:服|吃|用|使用)|没再(?:服|吃|用)|不吃了|不用了)/,NEXT_DOUBT=/^[^，,。；;！]*(?:是否.{0,4}(?:停|仍|还)|(?:好像|似乎|可能).{0,6}停|停没停)/
  const inferState=(t,a,b)=>{
+   t=fold099(t)
    let before=t.slice(0,a).split(/[，,。；;！]/).pop().toLowerCase()
    const after=t.slice(b).split(/[，,。；;！]/)[0].toLowerCase()
    const clause=t.slice(0,a).split(/[。；;！]/).pop()
@@ -368,16 +372,16 @@ function localScan27(rawText){
    if(/家族|父亲|母亲|不详|不确定|待查|是否|unknown|family history/.test(nearby))return '未知'
    const tail=after.split(/但是|但|惟|然而|却|不过/)[0]
    const following=t.slice(b).split(/[。；;！]/)[0].toLowerCase().split(/[，,]/)[1]||''
-   if(KEPT.test(before)&&!/^(?:已|都|均)?停/.test(tail)||/^(?:一直|仍|尚|从|并)?(?:未|没有?)(?:停|漏服|中断)/.test(tail))return '当前'
+   if(KEPT.test(before)&&!/^(?:已|都|均)?停/.test(tail)||/^(?:一直|仍|尚|从|并)?(?:未|没有?|冇)(?:停|漏服|中断)/.test(tail))return '当前'
    if(/(?:拟|计划|考虑|建议|嘱|准备|需要?)[^，,]{0,6}停/.test(nearby))return '未知'
    if(RESUME.test(nearby))return '当前'
-   if(/^(?:[:：（(\s]*否认|(?:胶囊|片)?(?:从|均|都|并)?(?:未|没有?|不曾)(?:在)?(?:服|用|吃(?!完)|使用|口服))/.test(tail))return '否认'
-   if(/否认|未曾|不曾|从未|没有|未服|未用|未口服|未使用|没(?:在)?(?:吃(?!完)|服|用(?!完))|无$|\b(no|denies|not taking)\b/.test(before))return '否认'
+   if(/^(?:[:：（(\s]*否认|(?:胶囊|片)?(?:从|均|都|并)?(?:未|没有?|冇|不曾)(?:在)?(?:服|用|吃(?!完)|食(?!完|欲)|使用|口服))/.test(tail))return '否认'
+   if(/否认|未曾|不曾|从未|没有|未服|未用|未口服|未使用|没(?:在)?(?:吃(?!完)|服|用(?!完))|冇(?:服|用|食(?!完|欲))|无$|\b(no|denies|not taking)\b/.test(before))return '否认'
    if(/停用|既往|曾经?(?:口服|服|使用|用|吃)|已停|已取出|previously|stopped/.test(nearby)||STOP.test(nearby)||/^已?(?:改用|换成|换用)/.test(tail))return '既往'
    if(/拟|计划|考虑|planned/.test(before))return '计划'
    if(NEXT_DOUBT.test(following))return '未知'
    if(NEXT_STOP.test(following))return /[、和及与]/.test(nearby)?'未知':'既往'
-   if(/在吃|在用|在服|还吃|一直吃|口服|改用|换用|换成|(?:化疗|维持|服用|使用)中|开始|started|现用|当前|目前|仍在|正在|服用|在位|今日|出现|近期|伴|化疗方案含|化療方案含|方案含|taking|current|today/.test(nearby))return '当前'
+   if(/食紧|仲食|在吃|在用|在服|还吃|一直吃|口服|改用|换用|换成|(?:化疗|维持|服用|使用)中|开始|started|现用|当前|目前|仍在|正在|服用|在位|今日|出现|近期|伴|化疗方案含|化療方案含|方案含|taking|current|today/.test(nearby))return '当前'
    return '未知'
  }
  const out=[]
@@ -385,8 +389,8 @@ function localScan27(rawText){
    for(const [kind,name,re] of rules){
      re.lastIndex=0
      let m
-     while((m=re.exec(row.text))!==null){
-       const raw=m[0],start=Array.from(row.text.slice(0,m.index)).length,end=start+Array.from(raw).length
+     while((m=re.exec(fold099(row.text)))!==null){
+       const raw=row.text.slice(m.index,m.index+m[0].length),start=Array.from(row.text.slice(0,m.index)).length,end=start+Array.from(raw).length
        const lab=kind==='检验'?raw.match(/\d+(?:\.\d+)?/):null
        out.push({record:row.id,start,end,raw,name:name||raw,kind,state:inferState(row.text,m.index,m.index+raw.length),source:'程序',value:lab?lab[0]:'',unit:lab?raw.slice(lab.index+lab[0].length).trim():''})
      }

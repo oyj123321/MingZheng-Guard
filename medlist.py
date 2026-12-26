@@ -13,7 +13,7 @@ import re
 import sys
 from pathlib import Path
 
-from intake import records, scan, validate, RESUME
+from intake import TERMS, fold, records, scan, validate, RESUME
 from knowledge import resolve
 
 KNOWN, CONFLICT, UNKNOWN = 'KNOWN', 'CONFLICT', 'UNKNOWN'
@@ -21,23 +21,29 @@ MEDS = ('药物', '草药', '方案', '中成药')
 CASES = Path(__file__).with_name('medlist_cases.json')
 PRODUCTS = {}
 for _row in json.loads(Path(__file__).with_name('products26.json').read_text('utf8'))['rows']:
-    PRODUCTS.setdefault(_row['name'], []).append(_row['id'])
+    PRODUCTS.setdefault(fold(_row['name']), []).append(_row['id'])
 _PRODUCT = re.compile('|'.join(re.escape(n) for n in sorted(PRODUCTS, key=len, reverse=True)))
 
 # Same wording as review099.js timeline099. test_medlist.py compares both.
 KIN = ('母亲|父亲|妈妈|爸爸|婆婆|公公|岳母|岳父|丈夫|妻子|老伴|爱人|配偶|儿子|女儿|哥哥|姐姐|'
-       '弟弟|妹妹|外婆|外公|奶奶|爷爷|姥姥|姥爷|儿媳|女婿|我妈|我爸|家属|家人|家里人|亲属|朋友|邻居')
+       '弟弟|妹妹|外婆|外公|奶奶|爷爷|姥姥|姥爷|儿媳|女婿|我妈|我爸|家属|家人|家里人|亲属|朋友|邻居|'
+       '爸|妈(?!富隆)|老豆|老母|阿婆|阿公|阿嫲|阿爷|老公|老婆|(?:我|他|她|佢|嘅)(?:先生|太太)|我(?:个|嘅)?(?:仔|女)|阿哥|阿姐|家姐|细佬|大佬|细妹|叔|姨|舅|姑姑|姑妈')
 SPEAKER = KIN+'|本人|患者'
-ONCOLOGY_DRUGS = {'伊立替康','奥沙利铂','氟尿嘧啶','吉西他滨','紫杉醇','卡培他滨','奥拉帕利','厄洛替尼','FOLFIRINOX'}
+ONCOLOGY_DRUGS = {'伊立替康','奥沙利铂','氟尿嘧啶','吉西他滨','紫杉醇','卡培他滨','替吉奥','替加氟','奥拉帕利','厄洛替尼','FOLFIRINOX'}
 TUMOUR = r'胰腺癌|胰腺[导導]管腺癌|PDAC|癌|肿瘤|腫瘤|恶性|pancreatic cancer'
 TUMOUR_HINT = r'占位|化疗|放疗|靶向|免疫治疗|转移|胆(?:道|管)支架|CA\s*19-?9|Whipple|胰十二指肠'
 DENY = r'否认|无|没有|未见|排除|denies|no '
 UNNAMED = r'(?:中成药|中药|草药|草本|偏方|保健品|药酒|止痛药|抗凝药|降压药|一种药|自用产品|胶囊|药丸|药片)'
+# Three characters or more: shorter names differ from ordinary words by one character too often.
+NAMES = sorted({n for k, n, _ in TERMS if k in ('药物','草药') and re.fullmatch('[\u4e00-\u9fff]{3,}', n)})
+TAKING = re.compile(r'(?:服用|口服|在吃|在服|在用|食紧|服食)(?!过敏)([\u4e00-\u9fff]{2,12})')
+NOT_A_NAME = r'^(?:后|前|时|期|过|了|的|情况|方法|不|无|其他|药物?(?:$|不|情)|西药|较|一|两|至|到|半|多|等)'
 FORM = re.compile(r'[^，,。；;！：:\s]{1,20}(?:胶囊|片|丸|颗粒|注射液|口服液)')
 
 
 def owner(text, a, b):
     """(患者|家属|未知, pending). Any relative in the sentence keeps a drug pending."""
+    text = fold(text)
     before = re.split('[。；;！]', text[:a])[-1]
     after = re.split('[。；;！]', text[b:])[0]
     who = lambda s: '未知' if not s else '患者' if s in ('本人','患者') else '家属'
@@ -50,9 +56,18 @@ def owner(text, a, b):
     return who(found[-1] if found else ''), not own and any(who(m) == '家属' for m in mentions)
 
 
+def lookalikes(text):
+    """Spans one character away from a listed drug name, as in OCR or speech errors. Never counted as that drug."""
+    for name in NAMES:
+        for i in range(len(text)-len(name)+1):
+            part = text[i:i+len(name)]
+            if sum(x != y for x, y in zip(part, name)) == 1 and re.fullmatch('[\u4e00-\u9fff]+', part):
+                yield i, i+len(name), name
+
+
 def stop_date(row, a, b):
     """Range for an explicit stop date, else None. A vague date is not converted."""
-    text = row['text']
+    text = fold(row['text'])
     # The visit date at the start of a line is not a stop date by itself.
     before = re.sub(r'^\s*\d{4}[-/.年]\d{1,2}[-/.月]\d{1,2}日?', '', text[:a])
     near = re.split('[。；;！]', before)[-1][-14:]+' '+re.split('[。；;！]', text[b:])[0]
@@ -93,7 +108,7 @@ def extract(text, candidates=None):
     facts = [dict(f, model=None) for f in scan(rows)]
     from intake import fact, state
     for row in rows:
-        for m in _PRODUCT.finditer(row['text']):
+        for m in _PRODUCT.finditer(fold(row['text'])):
             facts.append(dict(fact(row, *m.span(), '中成药', m[0], state(row['text'], *m.span()), '程序'), model=None))
     lost = 0
     if candidates is not None:
@@ -140,7 +155,7 @@ def settle(mentions, rows):
         return '未知', UNKNOWN, '原文未说明目前是否使用' if not known else '最近一次记录未说明目前是否使用'
     if len({f['state'] for f in known}) > 1 and any(not order[f['record']][0] for f in known):
         return '未知', CONFLICT, '说法不同且记录缺日期，无法排先后'
-    text = {r['id']: r['text'] for r in rows}
+    text = {r['id']: fold(r['text']) for r in rows}
     for old, new in zip(known, known[1:]):
         pair = old['state'], new['state']
         clause = re.split('[，,。；;！]', text[new['record']][:new['start']])[-1]
@@ -187,10 +202,10 @@ def verify(rows, facts):
         items.append(item)
 
     for row in rows:
-        text = row['text']
+        text = fold(row['text'])
         taken = [(f['start'], f['end']) for f in facts if f['record'] == row['id'] and f['kind'] in MEDS]
         clear = lambda a, b: not any(x < b and a < y for x, y in taken)
-        at = dict(record=row['id'], quote=text)
+        at = dict(record=row['id'], quote=row['text'])
         for clause in re.finditer('[^，,。；;！]+', text):
             a, b, part = *clause.span(), clause[0]
             named = not clear(a, b)
@@ -208,6 +223,13 @@ def verify(rows, facts):
                 gap('药名或成分', UNKNOWN, '请提供包装、药名和成分。', **at)
             elif not named and FORM.search(part) and not re.search('否认', part):
                 gap('药名或成分', UNKNOWN, '词表未收录此制剂，请核对药名和成分。', **at)
+            elif not named and not re.search('否认|未|没|冇', part):
+                m = TAKING.search(part)
+                if m and not re.search(NOT_A_NAME, m[1]):
+                    gap('药名或成分', UNKNOWN, '服药描述中有词表未识别的名称，请核对药名。', **at)
+        for a, b, name in lookalikes(text):
+            if clear(a, b):
+                gap('药名疑误', UNKNOWN, '「'+row['text'][a:b]+'」与「'+name+'」只差一个字，请核对包装或原件。', name=name, **at)
 
     # A later "stopped a drug" with no name could mean any drug still listed as current.
     for item in items:
@@ -219,8 +241,8 @@ def verify(rows, facts):
 
     said, denied, hints = [], [], []
     for row in rows:
-        for m in re.finditer(TUMOUR+'|'+TUMOUR_HINT, row['text'], re.I):
-            clause = re.split('[，,。；;！]', row['text'][:m.start()])[-1]
+        for m in re.finditer(TUMOUR+'|'+TUMOUR_HINT, fold(row['text']), re.I):
+            clause = re.split('[，,。；;！]', fold(row['text'])[:m.start()])[-1]
             who, pending = owner(row['text'], *m.span())
             if who == '家属' or re.search('家族|家里|家中', clause):
                 continue
