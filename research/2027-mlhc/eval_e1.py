@@ -38,6 +38,7 @@ def _query_openai_compat(api_base: str, api_key: str, model: str, prompt: str, t
         headers={
             "Content-Type": "application/json",
             "Authorization": f"Bearer {api_key}",
+            "User-Agent": "mingzheng-guard-eval/0.1",
         },
         method="POST",
     )
@@ -74,7 +75,9 @@ def run_api_probe(rules: List[dict], args: argparse.Namespace) -> dict:
             from env.scorer import Decision
             dec = Decision(alerted=set(obj.get("alerted", [])), deferred=bool(obj.get("defer", False)))
             rows.append(score_case(rules, ep.truth, dec, lam=1.0))
-        except Exception:
+        except Exception as exc:
+            if errors == 0:
+                print(f"[api_probe first error] {type(exc).__name__}: {str(exc)[:240]}", file=sys.stderr)
             errors += 1
     return {"model": args.model, "n_cases": args.n_cases, "errors": errors, "summary": summarize_results(rows)}
 
