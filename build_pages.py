@@ -38,7 +38,7 @@ with sync_playwright() as pw:
     assert len(masks)==56 and all(Path(f'docs/ct/{i}.webp').is_file() for i in range(1,562))
     public=dict(runs=runs,masks=sorted(masks),kb=json.loads(Path('public_rules.json').read_text('utf8')),rules=json.loads(Path('rules.json').read_text('utf8'))['rules'])
     road=[client.post('/api/intake',headers={'X-Guard':'synthetic'},json={'text':c[2],'model':False}).json for c in page.evaluate('cases22')]
-    assert len(road)==5 and all(x['records'] for x in road)
+    assert len(road)==6 and all(x['records'] for x in road)
     data=json.dumps(dict(road22=road,scans=scans,publicData=public),ensure_ascii=False).replace('<',r'\u003c')
     html=html.replace('const playback=null','const playback='+data,1)
     html=html.replace('<html lang="zh-CN">',"""<html lang="zh-CN"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">""",1)

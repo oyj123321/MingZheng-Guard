@@ -27,7 +27,7 @@ with sync_playwright() as pw:
     # 1. Single demo switcher + Main Demo Case loaded by default + structured Rx table (11 herbs)
     expect(p.locator('#orb-caseSelect27')).to_be_visible()
     assert p.locator('#orb-cases22').count()==0
-    assert p.locator('#orb-rxBody27 tr').count()==11
+    expect(p.locator('#orb-rxBody27 tr')).to_have_count(11)
     assert p.locator('#orb-rxBody27 .prepWarn27').count()>=1
     if snap_dir:
         p.screenshot(path=str(snap_dir/'01_intake.png'),full_page=True)
@@ -169,17 +169,17 @@ with sync_playwright() as pw:
     p.wait_for_selector('#orb-sortMeta28',timeout=25000)
     expect(p.locator('#orb-note15')).to_have_value('主诉：皮肤瘙痒')
     expect(p.locator('#orb-hx20')).to_have_value('既往史：胰腺癌术后')
-    assert p.locator('#orb-rxBody27 tr').count()==2
+    expect(p.locator('#orb-rxBody27 tr')).to_have_count(2)
     # Notes-only sort preserves existing 04 table
     p.fill('#orb-paste20','合成测试\n主诉：皮肤瘙痒加重')
     p.click('#orb-sort20')
     p.wait_for_selector('#orb-sortMeta28',timeout=25000)
-    assert p.locator('#orb-rxBody27 tr').count()==2
+    expect(p.locator('#orb-rxBody27 tr')).to_have_count(2)
     # Pure-rx paste updates 04 while preserving existing 01-03 notes
     p.fill('#orb-paste20','合成测试\n今日拟方：\n玄参 12g、麦冬 12g、生地黄 12g')
     p.click('#orb-sort20')
     p.wait_for_selector('#orb-sortMeta28',timeout=25000)
-    assert p.locator('#orb-rxBody27 tr').count()==3
+    expect(p.locator('#orb-rxBody27 tr')).to_have_count(3)
     assert '皮肤瘙痒加重' in p.input_value('#orb-note15')
 
     assert not errors,errors
