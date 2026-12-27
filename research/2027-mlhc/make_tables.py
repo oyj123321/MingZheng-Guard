@@ -73,6 +73,14 @@ def main() -> None:
         if d.get("summary"):
             lines.append(_row(f"`{d['model']}` ({d.get('mode', 'mt')})", d["summary"]))
 
+    for p in sorted(RESULTS.glob("pk_same_llm_*.json")):
+        d = json.loads(p.read_text(encoding="utf-8"))
+        tag = f"{d['model']}, n={d.get('n_extracted', '?')}"
+        for sk, s in d.get("strategies_on_same_llm_beliefs", {}).items():
+            lines.append(_row(f"PK `{sk}` ({tag})", s))
+        for ak, s in d.get("conformal_loo_sweep", {}).items():
+            lines.append(_row(f"PK conformal ({tag}, {ak}, τ̂={s.get('avg_tau_hat')})", s))
+
     lines.append("")
     OUT.write_text("\n".join(lines), encoding="utf-8")
     print(f"Wrote {OUT} ({len(lines)} lines)")

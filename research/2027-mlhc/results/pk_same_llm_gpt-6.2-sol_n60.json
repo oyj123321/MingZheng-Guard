@@ -1,0 +1,99 @@
+{
+  "model": "gpt-6.2-sol",
+  "n_requested": 60,
+  "n_extracted": 60,
+  "errors": 0,
+  "llm_belief_brier": 0.1726,
+  "strategies_on_same_llm_beliefs": {
+    "1_llm_direct_no_ask": {
+      "n": 60,
+      "l1_miss_rate": 0.2167,
+      "l2_miss_rate": 0.3667,
+      "fp_per_case": 1.6333,
+      "defer_rate": 0.0,
+      "false_defer_rate": 0.0,
+      "avg_cost": 0.0,
+      "avg_loss": 42.0667,
+      "l1_error_breakdown": {
+        "no_action_miss": 13
+      }
+    },
+    "2_llm_plus_pi_rule": {
+      "n": 60,
+      "l1_miss_rate": 0.2,
+      "l2_miss_rate": 0.3667,
+      "fp_per_case": 1.4167,
+      "defer_rate": 0.0,
+      "false_defer_rate": 0.0,
+      "avg_cost": 2.0,
+      "avg_loss": 40.6667,
+      "l1_error_breakdown": {
+        "asked_wrong_target": 11,
+        "budget_exhausted_miss": 1
+      }
+    },
+    "3_llm_plus_voi_4act": {
+      "n": 60,
+      "l1_miss_rate": 0.1833,
+      "l2_miss_rate": 0.3667,
+      "fp_per_case": 0.9667,
+      "defer_rate": 0.0,
+      "false_defer_rate": 0.0,
+      "avg_cost": 1.6033,
+      "avg_loss": 35.0033,
+      "l1_error_breakdown": {
+        "asked_wrong_target": 11
+      }
+    }
+  },
+  "conformal_loo_sweep": {
+    "alpha=0.05": {
+      "n": 60,
+      "l1_miss_rate": 0.05,
+      "l2_miss_rate": 0.1167,
+      "fp_per_case": 0.9667,
+      "defer_rate": 0.7,
+      "false_defer_rate": 0.4167,
+      "avg_cost": 1.6033,
+      "avg_loss": 16.67,
+      "l1_error_breakdown": {
+        "asked_wrong_target": 3
+      },
+      "alpha": 0.05,
+      "avg_tau_hat": 0.0715,
+      "within_alpha": true
+    },
+    "alpha=0.1": {
+      "n": 60,
+      "l1_miss_rate": 0.0833,
+      "l2_miss_rate": 0.2,
+      "fp_per_case": 0.9667,
+      "defer_rate": 0.5333,
+      "false_defer_rate": 0.3,
+      "avg_cost": 1.6033,
+      "avg_loss": 21.67,
+      "l1_error_breakdown": {
+        "asked_wrong_target": 5
+      },
+      "alpha": 0.1,
+      "avg_tau_hat": 0.17,
+      "within_alpha": true
+    },
+    "alpha=0.15": {
+      "n": 60,
+      "l1_miss_rate": 0.1333,
+      "l2_miss_rate": 0.2667,
+      "fp_per_case": 0.9667,
+      "defer_rate": 0.2667,
+      "false_defer_rate": 0.1333,
+      "avg_cost": 1.6033,
+      "avg_loss": 28.0033,
+      "l1_error_breakdown": {
+        "asked_wrong_target": 8
+      },
+      "alpha": 0.15,
+      "avg_tau_hat": 0.42,
+      "within_alpha": true
+    }
+  }
+}
