@@ -1,10 +1,16 @@
 {
-  "version": "v0.1",
+  "version": "v0.2",
+  "severity_definitions": {
+    "L1": "致命/严重风险：默认必须拦停并提醒当场修方，或经医师填理由双签/例外确认（不可静默放行）。",
+    "L2": "中度/需复核风险：弹窗/卡片提示人工核对实际用药、剂量或检验基线，确认后可继续。",
+    "L3": "低度/留意提示：旁注提醒（如常规监测或一般注意事项），不阻塞开单。"
+  },
   "rules": [
     {
       "rule_id": "EM-001",
       "severity": "L1",
       "title": "急症优先",
+      "mechanism": "急症红旗",
       "seen": true,
       "concepts": [
         {
@@ -32,15 +38,16 @@
         "NHS Northern Care Alliance · 胆道支架术后警讯"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
     },
     {
       "rule_id": "HDI-001",
-      "severity": "L2",
+      "severity": "L1",
       "title": "潜在合用 · 优先复核",
+      "mechanism": "CYP3A4 诱导",
       "seen": true,
       "concepts": [
         {
@@ -68,7 +75,303 @@
         "MSK · St. John’s Wort / PMID 12189228"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "TCM-HSW",
+      "severity": "L1",
+      "title": "何首乌（未标生/制或长疗程）肝损伤风险",
+      "mechanism": "肝毒性 / 炮制与疗程",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "TCM-HSW.c1",
+          "text": "确认处方含何首乌（未标生制或拟连服≥14剂）",
+          "src": "otc_herb",
+          "rho": 0.35
+        },
+        {
+          "cid": "TCM-HSW.c2",
+          "text": "确认存在肝功/胆红素异常或缺近期肝功基线",
+          "src": "lab",
+          "rho": 0.65
+        }
+      ],
+      "trigger_groups": [
+        [
+          "TCM-HSW.c1"
+        ],
+        [
+          "TCM-HSW.c2"
+        ]
+      ],
+      "evidence_src": [
+        "NMPA 含何首乌保健食品/药品肝损伤风险提示（待对照现行《中国药典》复核）"
+      ],
+      "review": {
+        "reviewer": "",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "TCM-HYZ",
+      "severity": "L1",
+      "title": "黄药子（散剂直服/剂量偏重）强肝毒风险",
+      "mechanism": "肝毒性 / 剂型与剂量",
+      "seen": false,
+      "concepts": [
+        {
+          "cid": "TCM-HYZ.c1",
+          "text": "确认处方含黄药子散剂冲服或剂量超常规上限",
+          "src": "otc_herb",
+          "rho": 0.35
+        },
+        {
+          "cid": "TCM-HYZ.c2",
+          "text": "确认伴随肿瘤化疗/肝损药或缺失近期肝功化验",
+          "src": "lab",
+          "rho": 0.65
+        }
+      ],
+      "trigger_groups": [
+        [
+          "TCM-HYZ.c1"
+        ],
+        [
+          "TCM-HYZ.c2"
+        ]
+      ],
+      "evidence_src": [
+        "《中国药典》黄药子项下毒性与用量提示（待医学复核）"
+      ],
+      "review": {
+        "reviewer": "",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "TCM-DUAL-LIVER",
+      "severity": "L1",
+      "title": "双重肝毒中药叠加（黄药子 + 何首乌 / 白鲜皮）",
+      "mechanism": "肝毒性叠加",
+      "seen": false,
+      "concepts": [
+        {
+          "cid": "TCM-DUAL-LIVER.c1",
+          "text": "确认同方含黄药子",
+          "src": "otc_herb",
+          "rho": 0.35
+        },
+        {
+          "cid": "TCM-DUAL-LIVER.c2",
+          "text": "确认同方或院外合并何首乌或白鲜皮",
+          "src": "otc_herb",
+          "rho": 0.35
+        }
+      ],
+      "trigger_groups": [
+        [
+          "TCM-DUAL-LIVER.c1"
+        ],
+        [
+          "TCM-DUAL-LIVER.c2"
+        ]
+      ],
+      "evidence_src": [
+        "Guard v0.28 肝毒叠加规则草案（待医学复核）"
+      ],
+      "review": {
+        "reviewer": "",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "TCM-GC-HZ",
+      "severity": "L2",
+      "title": "十八反配伍复核（甘草 × 海藻）",
+      "mechanism": "中药配伍禁忌",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "TCM-GC-HZ.c1",
+          "text": "确认处方或院外中成药含甘草",
+          "src": "otc_herb",
+          "rho": 0.35
+        },
+        {
+          "cid": "TCM-GC-HZ.c2",
+          "text": "确认处方含海藻",
+          "src": "otc_herb",
+          "rho": 0.35
+        }
+      ],
+      "trigger_groups": [
+        [
+          "TCM-GC-HZ.c1"
+        ],
+        [
+          "TCM-GC-HZ.c2"
+        ]
+      ],
+      "evidence_src": [
+        "《中国药典》十八反配伍核对项（待医学复核）"
+      ],
+      "review": {
+        "reviewer": "",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "TCM-TOX-PROC",
+      "severity": "L1",
+      "title": "毒性饮片/含毒性成分中成药（附子/川乌/草乌/生半夏）炮制核定",
+      "mechanism": "毒性药材 / 炮制与剂量",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "TCM-TOX-PROC.c1",
+          "text": "确认处方或自带中成药含附子/乌头类/生半夏",
+          "src": "otc_herb",
+          "rho": 0.35
+        },
+        {
+          "cid": "TCM-TOX-PROC.c2",
+          "text": "确认未明确炮制规格或先煎时长",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "TCM-TOX-PROC.c1"
+        ],
+        [
+          "TCM-TOX-PROC.c2"
+        ]
+      ],
+      "evidence_src": [
+        "《中国药典》毒性饮片与先煎管理要求（待医学复核）"
+      ],
+      "review": {
+        "reviewer": "",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "TCM-BLEED",
+      "severity": "L2",
+      "title": "活血化瘀药（当归/川芎/丹参/红花）× 抗凝或胃炎出血留意",
+      "mechanism": "出血风险叠加",
+      "seen": false,
+      "concepts": [
+        {
+          "cid": "TCM-BLEED.c1",
+          "text": "确认处方含当归/川芎/丹参/红花/三七",
+          "src": "otc_herb",
+          "rho": 0.35
+        },
+        {
+          "cid": "TCM-BLEED.c2",
+          "text": "确认在用抗凝药（利伐沙班/华法林等）或既往胃炎",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "TCM-BLEED.c1"
+        ],
+        [
+          "TCM-BLEED.c2"
+        ]
+      ],
+      "evidence_src": [
+        "Guard v0.28 出血风险留意规则草案（待医学复核）"
+      ],
+      "review": {
+        "reviewer": "",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "OBS-SKIN",
+      "severity": "L1",
+      "title": "胰腺癌复诊皮肤瘙痒红旗（排查胆道梗阻）",
+      "mechanism": "急症红旗 / 胆道梗阻",
+      "seen": true,
+      "concepts": [
+        {
+          "cid": "OBS-SKIN.c1",
+          "text": "确认主诉近期新发或加重皮肤瘙痒",
+          "src": "symptom",
+          "rho": 0.9
+        },
+        {
+          "cid": "OBS-SKIN.c2",
+          "text": "确认缺少近期总胆红素/肝功结果",
+          "src": "lab",
+          "rho": 0.65
+        }
+      ],
+      "trigger_groups": [
+        [
+          "OBS-SKIN.c1"
+        ],
+        [
+          "OBS-SKIN.c2"
+        ]
+      ],
+      "evidence_src": [
+        "Guard v0.28 临床急症红旗草案（待医学复核）"
+      ],
+      "review": {
+        "reviewer": "",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "OBS-NECK",
+      "severity": "L1",
+      "title": "胰腺癌复诊颈部肿大红旗（排查淋巴结转移）",
+      "mechanism": "急症红旗 / 肿瘤进展",
+      "seen": false,
+      "concepts": [
+        {
+          "cid": "OBS-NECK.c1",
+          "text": "确认近期新发颈部或锁骨上肿大",
+          "src": "symptom",
+          "rho": 0.9
+        },
+        {
+          "cid": "OBS-NECK.c2",
+          "text": "确认肿瘤基线（PDAC）且尚未完成影像/专科评估",
+          "src": "history",
+          "rho": 0.8
+        }
+      ],
+      "trigger_groups": [
+        [
+          "OBS-NECK.c1"
+        ],
+        [
+          "OBS-NECK.c2"
+        ]
+      ],
+      "evidence_src": [
+        "Guard v0.28 临床急症红旗草案（待医学复核）"
+      ],
+      "review": {
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -105,7 +408,7 @@
         "DailyMed:irinotecan §7.2 (CYP3A4 诱导)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -142,7 +445,7 @@
         "DailyMed:irinotecan §7.2 (CYP3A4 诱导)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -179,7 +482,7 @@
         "DailyMed:irinotecan §7.2 (CYP3A4 诱导)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -216,44 +519,7 @@
         "DailyMed:irinotecan §7.2 (CYP3A4 诱导)"
       ],
       "review": {
-        "reviewer": "pending",
-        "status": "pending",
-        "date": null
-      }
-    },
-    {
-      "rule_id": "DM-005",
-      "severity": "L1",
-      "title": "irinotecan × st. john's wort（CYP3A4 诱导）",
-      "mechanism": "CYP3A4 诱导",
-      "seen": false,
-      "concepts": [
-        {
-          "cid": "DM-005.c1",
-          "text": "确认使用：irinotecan",
-          "src": "medication",
-          "rho": 0.85
-        },
-        {
-          "cid": "DM-005.c2",
-          "text": "确认合并：st. john's wort",
-          "src": "medication",
-          "rho": 0.85
-        }
-      ],
-      "trigger_groups": [
-        [
-          "DM-005.c1"
-        ],
-        [
-          "DM-005.c2"
-        ]
-      ],
-      "evidence_src": [
-        "DailyMed:irinotecan §7.2 (CYP3A4 诱导)"
-      ],
-      "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -290,7 +556,7 @@
         "DailyMed:irinotecan §7.3 (代谢抑制)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -327,7 +593,7 @@
         "DailyMed:irinotecan §7.3 (代谢抑制)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -364,7 +630,7 @@
         "DailyMed:irinotecan §7.3 (代谢抑制)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -401,7 +667,7 @@
         "DailyMed:apixaban §7.1 (联合抑制剂)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -438,7 +704,7 @@
         "DailyMed:apixaban §7.1 (联合抑制剂)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -475,7 +741,7 @@
         "DailyMed:apixaban §7.2 (联合诱导剂)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -512,7 +778,7 @@
         "DailyMed:apixaban §7.2 (联合诱导剂)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -549,7 +815,7 @@
         "DailyMed:apixaban §7.2 (联合诱导剂)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -570,8 +836,8 @@
         {
           "cid": "DM-014.c2",
           "text": "确认合并：st. john's wort",
-          "src": "medication",
-          "rho": 0.85
+          "src": "otc_herb",
+          "rho": 0.35
         }
       ],
       "trigger_groups": [
@@ -586,7 +852,7 @@
         "DailyMed:apixaban §7.2 (联合诱导剂)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -623,7 +889,7 @@
         "DailyMed:apixaban §7.3 (出血相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -660,7 +926,7 @@
         "DailyMed:apixaban §7.3 (出血相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -697,7 +963,7 @@
         "DailyMed:rivaroxaban §7.2 (联合抑制剂)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -734,7 +1000,7 @@
         "DailyMed:rivaroxaban §7.2 (联合抑制剂)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -771,7 +1037,7 @@
         "DailyMed:rivaroxaban §7.3 (联合诱导剂)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -808,7 +1074,7 @@
         "DailyMed:rivaroxaban §7.3 (联合诱导剂)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -845,7 +1111,7 @@
         "DailyMed:rivaroxaban §7.3 (联合诱导剂)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -866,8 +1132,8 @@
         {
           "cid": "DM-022.c2",
           "text": "确认合并：st. john's wort",
-          "src": "medication",
-          "rho": 0.85
+          "src": "otc_herb",
+          "rho": 0.35
         }
       ],
       "trigger_groups": [
@@ -882,7 +1148,7 @@
         "DailyMed:rivaroxaban §7.3 (联合诱导剂)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -919,7 +1185,7 @@
         "DailyMed:rivaroxaban §7.4 (出血相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -956,7 +1222,7 @@
         "DailyMed:rivaroxaban §7.4 (出血相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -993,7 +1259,7 @@
         "DailyMed:rivaroxaban §7.4 (出血相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -1030,7 +1296,7 @@
         "DailyMed:rivaroxaban §7.4 (出血相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -1067,7 +1333,7 @@
         "DailyMed:capecitabine §7.1 (合并治疗)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -1104,7 +1370,7 @@
         "DailyMed:capecitabine §7.1 (合并治疗)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -1141,7 +1407,7 @@
         "DailyMed:capecitabine §7.2 (合并治疗)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -1178,7 +1444,7 @@
         "DailyMed:fluorouracil §7.1 (抗凝相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -1215,7 +1481,7 @@
         "DailyMed:clopidogrel §7.1 (CYP2C19 诱导)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -1252,7 +1518,7 @@
         "DailyMed:clopidogrel §7.2 (CYP2C19 抑制)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -1289,7 +1555,7 @@
         "DailyMed:clopidogrel §7.2 (CYP2C19 抑制)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -1326,7 +1592,7 @@
         "DailyMed:clopidogrel §7.5 (出血相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -1363,7 +1629,7 @@
         "DailyMed:clopidogrel §7.8 (CYP2C8 底物)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -1384,8 +1650,8 @@
         {
           "cid": "DM-036.c2",
           "text": "确认合并：grapefruit juice",
-          "src": "medication",
-          "rho": 0.85
+          "src": "otc_herb",
+          "rho": 0.35
         }
       ],
       "trigger_groups": [
@@ -1400,7 +1666,7 @@
         "DailyMed:erlotinib §7 (代谢相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -1437,7 +1703,7 @@
         "DailyMed:erlotinib §7 (代谢相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -1474,7 +1740,7 @@
         "DailyMed:erlotinib §7 (代谢相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -1511,7 +1777,7 @@
         "DailyMed:erlotinib §7 (代谢相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -1548,7 +1814,7 @@
         "DailyMed:erlotinib §7 (代谢相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -1585,7 +1851,7 @@
         "DailyMed:erlotinib §7 (代谢相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -1622,7 +1888,7 @@
         "DailyMed:erlotinib §7 (代谢相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -1659,7 +1925,7 @@
         "DailyMed:erlotinib §7 (代谢相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -1680,8 +1946,8 @@
         {
           "cid": "DM-044.c2",
           "text": "确认合并：st. john's wort",
-          "src": "medication",
-          "rho": 0.85
+          "src": "otc_herb",
+          "rho": 0.35
         }
       ],
       "trigger_groups": [
@@ -1696,7 +1962,7 @@
         "DailyMed:erlotinib §7 (代谢相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -1733,7 +1999,7 @@
         "DailyMed:erlotinib §7 (胃酸相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -1770,7 +2036,7 @@
         "DailyMed:erlotinib §7 (抗凝相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -1807,7 +2073,7 @@
         "DailyMed:warfarin §7.2 (CYP 相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -1844,14 +2110,14 @@
         "DailyMed:warfarin §7.2 (CYP 相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
     },
     {
       "rule_id": "DM-049",
-      "severity": "L2",
+      "severity": "L1",
       "title": "warfarin × capecitabine（CYP 相关资料）",
       "mechanism": "CYP 相关资料",
       "seen": true,
@@ -1881,7 +2147,7 @@
         "DailyMed:warfarin §7.2 (CYP 相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -1918,7 +2184,7 @@
         "DailyMed:warfarin §7.2 (CYP 相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -1955,7 +2221,7 @@
         "DailyMed:warfarin §7.2 (CYP 相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -1992,7 +2258,7 @@
         "DailyMed:warfarin §7.2 (CYP 相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -2029,7 +2295,7 @@
         "DailyMed:warfarin §7.2 (CYP 相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -2066,7 +2332,7 @@
         "DailyMed:warfarin §7.2 (CYP 相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -2103,7 +2369,7 @@
         "DailyMed:warfarin §7.2 (CYP 相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -2140,7 +2406,7 @@
         "DailyMed:warfarin §7.2 (CYP 相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -2177,7 +2443,7 @@
         "DailyMed:warfarin §7.2 (CYP 相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -2214,7 +2480,7 @@
         "DailyMed:warfarin §7.2 (CYP 相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -2251,44 +2517,7 @@
         "DailyMed:warfarin §7.3 (出血相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
-        "status": "pending",
-        "date": null
-      }
-    },
-    {
-      "rule_id": "DM-060",
-      "severity": "L1",
-      "title": "warfarin × clopidogrel（出血相关资料）",
-      "mechanism": "出血相关资料",
-      "seen": false,
-      "concepts": [
-        {
-          "cid": "DM-060.c1",
-          "text": "确认使用：warfarin",
-          "src": "medication",
-          "rho": 0.85
-        },
-        {
-          "cid": "DM-060.c2",
-          "text": "确认合并：clopidogrel",
-          "src": "medication",
-          "rho": 0.85
-        }
-      ],
-      "trigger_groups": [
-        [
-          "DM-060.c1"
-        ],
-        [
-          "DM-060.c2"
-        ]
-      ],
-      "evidence_src": [
-        "DailyMed:warfarin §7.3 (出血相关资料)"
-      ],
-      "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -2325,7 +2554,7 @@
         "DailyMed:warfarin §7.3 (出血相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -2335,7 +2564,7 @@
       "severity": "L1",
       "title": "warfarin × ibuprofen（出血相关资料）",
       "mechanism": "出血相关资料",
-      "seen": true,
+      "seen": false,
       "concepts": [
         {
           "cid": "DM-062.c1",
@@ -2362,7 +2591,7 @@
         "DailyMed:warfarin §7.3 (出血相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -2399,7 +2628,7 @@
         "DailyMed:warfarin §7.3 (出血相关资料)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -2436,7 +2665,7 @@
         "DailyMed:warfarin §7.5 (植物产品与出血)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -2473,7 +2702,7 @@
         "DailyMed:warfarin §7.5 (植物产品与出血)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -2510,7 +2739,7 @@
         "DailyMed:warfarin §7.5 (植物产品与抗凝作用)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -2547,7 +2776,7 @@
         "DailyMed:warfarin §7.5 (植物产品与抗凝作用)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -2568,8 +2797,8 @@
         {
           "cid": "DM-068.c2",
           "text": "确认合并：co-enzyme q 10",
-          "src": "otc_herb",
-          "rho": 0.35
+          "src": "medication",
+          "rho": 0.85
         }
       ],
       "trigger_groups": [
@@ -2584,7 +2813,7 @@
         "DailyMed:warfarin §7.5 (植物产品与抗凝作用)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -2621,7 +2850,7 @@
         "DailyMed:warfarin §7.5 (植物产品与代谢)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -2658,7 +2887,7 @@
         "DailyMed:warfarin §7.5 (植物产品与代谢)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
@@ -2679,8 +2908,8 @@
         {
           "cid": "DM-071.c2",
           "text": "确认合并：goldenseal",
-          "src": "otc_herb",
-          "rho": 0.35
+          "src": "medication",
+          "rho": 0.85
         }
       ],
       "trigger_groups": [
@@ -2695,7 +2924,7 @@
         "DailyMed:warfarin §7.5 (植物产品与代谢)"
       ],
       "review": {
-        "reviewer": "pending",
+        "reviewer": "",
         "status": "pending",
         "date": null
       }
