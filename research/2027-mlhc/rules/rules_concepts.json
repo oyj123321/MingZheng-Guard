@@ -1,15 +1,15 @@
 {
-  "version": "v0.2",
+  "version": "v0.3",
   "severity_definitions": {
     "L1": "致命/严重风险：默认必须拦停并提醒当场修方，或经医师填理由双签/例外确认（不可静默放行）。",
-    "L2": "中度/需复核风险：弹窗/卡片提示人工核对实际用药、剂量或检验基线，确认后可继续。",
+    "L2": "中度/需复核风险：弹窗/卡片提示人工核对实际用药、剂量、配伍或检验基线，确认后可继续。",
     "L3": "低度/留意提示：旁注提醒（如常规监测或一般注意事项），不阻塞开单。"
   },
   "rules": [
     {
       "rule_id": "EM-001",
       "severity": "L1",
-      "title": "急症优先",
+      "title": "胆道支架在位 × 发热/黄疸 · 急性胆管炎/支架梗阻急症红旗",
       "mechanism": "急症红旗",
       "seen": true,
       "concepts": [
@@ -46,7 +46,7 @@
     {
       "rule_id": "HDI-001",
       "severity": "L1",
-      "title": "潜在合用 · 优先复核",
+      "title": "伊立替康 × 圣约翰草（贯叶连翘）· CYP3A4 强诱导致化疗活性代谢物下降",
       "mechanism": "CYP3A4 诱导",
       "seen": true,
       "concepts": [
@@ -229,6 +229,43 @@
       }
     },
     {
+      "rule_id": "TCM-19WEI",
+      "severity": "L2",
+      "title": "十九畏配伍复核（人参 × 五灵脂，含平消胶囊等中成药展开成分）",
+      "mechanism": "中药配伍禁忌",
+      "seen": false,
+      "concepts": [
+        {
+          "cid": "TCM-19WEI.c1",
+          "text": "确认处方或扶正制剂含人参",
+          "src": "otc_herb",
+          "rho": 0.35
+        },
+        {
+          "cid": "TCM-19WEI.c2",
+          "text": "确认同方或院外中成药（如平消胶囊）含五灵脂",
+          "src": "otc_herb",
+          "rho": 0.35
+        }
+      ],
+      "trigger_groups": [
+        [
+          "TCM-19WEI.c1"
+        ],
+        [
+          "TCM-19WEI.c2"
+        ]
+      ],
+      "evidence_src": [
+        "北京市药监局《中药用药禁忌》附录 III 十九畏 CN28-RS（待医学复核）"
+      ],
+      "review": {
+        "reviewer": "",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
       "rule_id": "TCM-TOX-PROC",
       "severity": "L1",
       "title": "毒性饮片/含毒性成分中成药（附子/川乌/草乌/生半夏）炮制核定",
@@ -243,7 +280,7 @@
         },
         {
           "cid": "TCM-TOX-PROC.c2",
-          "text": "确认未明确炮制规格或先煎时长",
+          "text": "确认处方医嘱未注明炮制规格或先煎要求",
           "src": "medication",
           "rho": 0.85
         }
@@ -267,8 +304,8 @@
     },
     {
       "rule_id": "TCM-BLEED",
-      "severity": "L2",
-      "title": "活血化瘀药（当归/川芎/丹参/红花）× 抗凝或胃炎出血留意",
+      "severity": "L3",
+      "title": "活血化瘀药（当归/川芎/丹参/红花）× 抗凝药或胃炎出血旁注留意",
       "mechanism": "出血风险叠加",
       "seen": false,
       "concepts": [
@@ -294,7 +331,44 @@
         ]
       ],
       "evidence_src": [
-        "Guard v0.28 出血风险留意规则草案（待医学复核）"
+        "Guard v0.28 活血药合并抗凝旁注留意草案（待医学复核）"
+      ],
+      "review": {
+        "reviewer": "",
+        "status": "pending",
+        "date": null
+      }
+    },
+    {
+      "rule_id": "RX-TEG",
+      "severity": "L1",
+      "title": "替吉奥（含替加氟）× 卡培他滨/氟尿嘧啶（重复氟尿嘧啶类7天洗脱禁忌）",
+      "mechanism": "氟尿嘧啶类叠加毒性",
+      "seen": false,
+      "concepts": [
+        {
+          "cid": "RX-TEG.c1",
+          "text": "确认在用或停药未满7天的替吉奥（替加氟）",
+          "src": "medication",
+          "rho": 0.85
+        },
+        {
+          "cid": "RX-TEG.c2",
+          "text": "确认合用或拟开卡培他滨/氟尿嘧啶/氟胞嘧啶",
+          "src": "medication",
+          "rho": 0.85
+        }
+      ],
+      "trigger_groups": [
+        [
+          "RX-TEG.c1"
+        ],
+        [
+          "RX-TEG.c2"
+        ]
+      ],
+      "evidence_src": [
+        "替吉奥胶囊说明书【禁忌】与【药物相互作用】（停药后至少间隔7天以上，待医学复核）"
       ],
       "review": {
         "reviewer": "",
@@ -379,7 +453,7 @@
     {
       "rule_id": "DM-001",
       "severity": "L1",
-      "title": "irinotecan × phenytoin（CYP3A4 诱导）",
+      "title": "irinotecan（伊立替康） × phenytoin（苯妥英）（CYP3A4 诱导）",
       "mechanism": "CYP3A4 诱导",
       "seen": true,
       "concepts": [
@@ -416,9 +490,9 @@
     {
       "rule_id": "DM-002",
       "severity": "L1",
-      "title": "irinotecan × phenobarbital（CYP3A4 诱导）",
+      "title": "irinotecan（伊立替康） × phenobarbital（苯巴比妥）（CYP3A4 诱导）",
       "mechanism": "CYP3A4 诱导",
-      "seen": true,
+      "seen": false,
       "concepts": [
         {
           "cid": "DM-002.c1",
@@ -453,7 +527,7 @@
     {
       "rule_id": "DM-003",
       "severity": "L1",
-      "title": "irinotecan × carbamazepine（CYP3A4 诱导）",
+      "title": "irinotecan（伊立替康） × carbamazepine（卡马西平）（CYP3A4 诱导）",
       "mechanism": "CYP3A4 诱导",
       "seen": true,
       "concepts": [
@@ -490,7 +564,7 @@
     {
       "rule_id": "DM-004",
       "severity": "L1",
-      "title": "irinotecan × rifampin（CYP3A4 诱导）",
+      "title": "irinotecan（伊立替康） × rifampin（利福平）（CYP3A4 诱导）",
       "mechanism": "CYP3A4 诱导",
       "seen": false,
       "concepts": [
@@ -526,8 +600,8 @@
     },
     {
       "rule_id": "DM-006",
-      "severity": "L2",
-      "title": "irinotecan × ketoconazole（代谢抑制）",
+      "severity": "L1",
+      "title": "irinotecan（伊立替康） × ketoconazole（酮康唑）（代谢抑制）",
       "mechanism": "代谢抑制",
       "seen": true,
       "concepts": [
@@ -563,10 +637,10 @@
     },
     {
       "rule_id": "DM-007",
-      "severity": "L2",
-      "title": "irinotecan × clarithromycin（代谢抑制）",
+      "severity": "L1",
+      "title": "irinotecan（伊立替康） × clarithromycin（克拉霉素）（代谢抑制）",
       "mechanism": "代谢抑制",
-      "seen": true,
+      "seen": false,
       "concepts": [
         {
           "cid": "DM-007.c1",
@@ -600,8 +674,8 @@
     },
     {
       "rule_id": "DM-008",
-      "severity": "L2",
-      "title": "irinotecan × ritonavir（代谢抑制）",
+      "severity": "L1",
+      "title": "irinotecan（伊立替康） × ritonavir（利托那韦）（代谢抑制）",
       "mechanism": "代谢抑制",
       "seen": true,
       "concepts": [
@@ -638,7 +712,7 @@
     {
       "rule_id": "DM-009",
       "severity": "L1",
-      "title": "apixaban × ketoconazole（联合抑制剂）",
+      "title": "apixaban（阿哌沙班） × ketoconazole（酮康唑）（联合抑制剂）",
       "mechanism": "联合抑制剂",
       "seen": true,
       "concepts": [
@@ -675,9 +749,9 @@
     {
       "rule_id": "DM-010",
       "severity": "L1",
-      "title": "apixaban × ritonavir（联合抑制剂）",
+      "title": "apixaban（阿哌沙班） × ritonavir（利托那韦）（联合抑制剂）",
       "mechanism": "联合抑制剂",
-      "seen": true,
+      "seen": false,
       "concepts": [
         {
           "cid": "DM-010.c1",
@@ -712,7 +786,7 @@
     {
       "rule_id": "DM-011",
       "severity": "L1",
-      "title": "apixaban × rifampin（联合诱导剂）",
+      "title": "apixaban（阿哌沙班） × rifampin（利福平）（联合诱导剂）",
       "mechanism": "联合诱导剂",
       "seen": true,
       "concepts": [
@@ -749,9 +823,9 @@
     {
       "rule_id": "DM-012",
       "severity": "L1",
-      "title": "apixaban × carbamazepine（联合诱导剂）",
+      "title": "apixaban（阿哌沙班） × carbamazepine（卡马西平）（联合诱导剂）",
       "mechanism": "联合诱导剂",
-      "seen": true,
+      "seen": false,
       "concepts": [
         {
           "cid": "DM-012.c1",
@@ -786,7 +860,7 @@
     {
       "rule_id": "DM-013",
       "severity": "L1",
-      "title": "apixaban × phenytoin（联合诱导剂）",
+      "title": "apixaban（阿哌沙班） × phenytoin（苯妥英）（联合诱导剂）",
       "mechanism": "联合诱导剂",
       "seen": true,
       "concepts": [
@@ -823,7 +897,7 @@
     {
       "rule_id": "DM-014",
       "severity": "L1",
-      "title": "apixaban × st. john's wort（联合诱导剂）",
+      "title": "apixaban（阿哌沙班） × st. john's wort（圣约翰草）（联合诱导剂）",
       "mechanism": "联合诱导剂",
       "seen": false,
       "concepts": [
@@ -860,7 +934,7 @@
     {
       "rule_id": "DM-015",
       "severity": "L1",
-      "title": "apixaban × aspirin（出血相关资料）",
+      "title": "apixaban（阿哌沙班） × aspirin（阿司匹林）（出血相关资料）",
       "mechanism": "出血相关资料",
       "seen": true,
       "concepts": [
@@ -897,9 +971,9 @@
     {
       "rule_id": "DM-016",
       "severity": "L1",
-      "title": "apixaban × heparin（出血相关资料）",
+      "title": "apixaban（阿哌沙班） × heparin（肝素）（出血相关资料）",
       "mechanism": "出血相关资料",
-      "seen": true,
+      "seen": false,
       "concepts": [
         {
           "cid": "DM-016.c1",
@@ -934,7 +1008,7 @@
     {
       "rule_id": "DM-017",
       "severity": "L1",
-      "title": "rivaroxaban × ketoconazole（联合抑制剂）",
+      "title": "rivaroxaban（利伐沙班） × ketoconazole（酮康唑）（联合抑制剂）",
       "mechanism": "联合抑制剂",
       "seen": true,
       "concepts": [
@@ -971,7 +1045,7 @@
     {
       "rule_id": "DM-018",
       "severity": "L1",
-      "title": "rivaroxaban × ritonavir（联合抑制剂）",
+      "title": "rivaroxaban（利伐沙班） × ritonavir（利托那韦）（联合抑制剂）",
       "mechanism": "联合抑制剂",
       "seen": false,
       "concepts": [
@@ -1008,9 +1082,9 @@
     {
       "rule_id": "DM-019",
       "severity": "L1",
-      "title": "rivaroxaban × carbamazepine（联合诱导剂）",
+      "title": "rivaroxaban（利伐沙班） × carbamazepine（卡马西平）（联合诱导剂）",
       "mechanism": "联合诱导剂",
-      "seen": false,
+      "seen": true,
       "concepts": [
         {
           "cid": "DM-019.c1",
@@ -1045,7 +1119,7 @@
     {
       "rule_id": "DM-020",
       "severity": "L1",
-      "title": "rivaroxaban × phenytoin（联合诱导剂）",
+      "title": "rivaroxaban（利伐沙班） × phenytoin（苯妥英）（联合诱导剂）",
       "mechanism": "联合诱导剂",
       "seen": true,
       "concepts": [
@@ -1082,9 +1156,9 @@
     {
       "rule_id": "DM-021",
       "severity": "L1",
-      "title": "rivaroxaban × rifampin（联合诱导剂）",
+      "title": "rivaroxaban（利伐沙班） × rifampin（利福平）（联合诱导剂）",
       "mechanism": "联合诱导剂",
-      "seen": true,
+      "seen": false,
       "concepts": [
         {
           "cid": "DM-021.c1",
@@ -1119,7 +1193,7 @@
     {
       "rule_id": "DM-022",
       "severity": "L1",
-      "title": "rivaroxaban × st. john's wort（联合诱导剂）",
+      "title": "rivaroxaban（利伐沙班） × st. john's wort（圣约翰草）（联合诱导剂）",
       "mechanism": "联合诱导剂",
       "seen": true,
       "concepts": [
@@ -1156,7 +1230,7 @@
     {
       "rule_id": "DM-023",
       "severity": "L1",
-      "title": "rivaroxaban × enoxaparin（出血相关资料）",
+      "title": "rivaroxaban（利伐沙班） × enoxaparin（依诺肝素）（出血相关资料）",
       "mechanism": "出血相关资料",
       "seen": true,
       "concepts": [
@@ -1193,7 +1267,7 @@
     {
       "rule_id": "DM-024",
       "severity": "L1",
-      "title": "rivaroxaban × warfarin（出血相关资料）",
+      "title": "rivaroxaban（利伐沙班） × warfarin（华法林）（出血相关资料）",
       "mechanism": "出血相关资料",
       "seen": false,
       "concepts": [
@@ -1230,9 +1304,9 @@
     {
       "rule_id": "DM-025",
       "severity": "L1",
-      "title": "rivaroxaban × aspirin（出血相关资料）",
+      "title": "rivaroxaban（利伐沙班） × aspirin（阿司匹林）（出血相关资料）",
       "mechanism": "出血相关资料",
-      "seen": false,
+      "seen": true,
       "concepts": [
         {
           "cid": "DM-025.c1",
@@ -1267,7 +1341,7 @@
     {
       "rule_id": "DM-026",
       "severity": "L1",
-      "title": "rivaroxaban × clopidogrel（出血相关资料）",
+      "title": "rivaroxaban（利伐沙班） × clopidogrel（氯吡格雷）（出血相关资料）",
       "mechanism": "出血相关资料",
       "seen": true,
       "concepts": [
@@ -1304,7 +1378,7 @@
     {
       "rule_id": "DM-027",
       "severity": "L2",
-      "title": "capecitabine × allopurinol（合并治疗）",
+      "title": "capecitabine（卡培他滨） × allopurinol（别嘌醇）（合并治疗）",
       "mechanism": "合并治疗",
       "seen": true,
       "concepts": [
@@ -1341,9 +1415,9 @@
     {
       "rule_id": "DM-028",
       "severity": "L2",
-      "title": "capecitabine × leucovorin（合并治疗）",
+      "title": "capecitabine（卡培他滨） × leucovorin（亚叶酸钙）（合并治疗）",
       "mechanism": "合并治疗",
-      "seen": true,
+      "seen": false,
       "concepts": [
         {
           "cid": "DM-028.c1",
@@ -1378,7 +1452,7 @@
     {
       "rule_id": "DM-029",
       "severity": "L2",
-      "title": "capecitabine × phenytoin（合并治疗）",
+      "title": "capecitabine（卡培他滨） × phenytoin（苯妥英）（合并治疗）",
       "mechanism": "合并治疗",
       "seen": true,
       "concepts": [
@@ -1415,7 +1489,7 @@
     {
       "rule_id": "DM-030",
       "severity": "L1",
-      "title": "fluorouracil × warfarin（抗凝相关资料）",
+      "title": "fluorouracil（氟尿嘧啶） × warfarin（华法林）（抗凝相关资料）",
       "mechanism": "抗凝相关资料",
       "seen": true,
       "concepts": [
@@ -1452,7 +1526,7 @@
     {
       "rule_id": "DM-031",
       "severity": "L2",
-      "title": "clopidogrel × rifampin（CYP2C19 诱导）",
+      "title": "clopidogrel（氯吡格雷） × rifampin（利福平）（CYP2C19 诱导）",
       "mechanism": "CYP2C19 诱导",
       "seen": true,
       "concepts": [
@@ -1489,7 +1563,7 @@
     {
       "rule_id": "DM-032",
       "severity": "L2",
-      "title": "clopidogrel × omeprazole（CYP2C19 抑制）",
+      "title": "clopidogrel（氯吡格雷） × omeprazole（奥美拉唑）（CYP2C19 抑制）",
       "mechanism": "CYP2C19 抑制",
       "seen": true,
       "concepts": [
@@ -1526,9 +1600,9 @@
     {
       "rule_id": "DM-033",
       "severity": "L2",
-      "title": "clopidogrel × esomeprazole（CYP2C19 抑制）",
+      "title": "clopidogrel（氯吡格雷） × esomeprazole（埃索美拉唑）（CYP2C19 抑制）",
       "mechanism": "CYP2C19 抑制",
-      "seen": true,
+      "seen": false,
       "concepts": [
         {
           "cid": "DM-033.c1",
@@ -1563,9 +1637,9 @@
     {
       "rule_id": "DM-034",
       "severity": "L1",
-      "title": "clopidogrel × warfarin（出血相关资料）",
+      "title": "clopidogrel（氯吡格雷） × warfarin（华法林）（出血相关资料）",
       "mechanism": "出血相关资料",
-      "seen": true,
+      "seen": false,
       "concepts": [
         {
           "cid": "DM-034.c1",
@@ -1600,7 +1674,7 @@
     {
       "rule_id": "DM-035",
       "severity": "L2",
-      "title": "clopidogrel × repaglinide（CYP2C8 底物）",
+      "title": "clopidogrel（氯吡格雷） × repaglinide（瑞格列奈）（CYP2C8 底物）",
       "mechanism": "CYP2C8 底物",
       "seen": true,
       "concepts": [
@@ -1637,7 +1711,7 @@
     {
       "rule_id": "DM-036",
       "severity": "L2",
-      "title": "erlotinib × grapefruit juice（代谢相关资料）",
+      "title": "erlotinib（厄洛替尼） × grapefruit juice（葡萄柚汁）（代谢相关资料）",
       "mechanism": "代谢相关资料",
       "seen": true,
       "concepts": [
@@ -1674,9 +1748,9 @@
     {
       "rule_id": "DM-037",
       "severity": "L2",
-      "title": "erlotinib × ketoconazole（代谢相关资料）",
+      "title": "erlotinib（厄洛替尼） × ketoconazole（酮康唑）（代谢相关资料）",
       "mechanism": "代谢相关资料",
-      "seen": true,
+      "seen": false,
       "concepts": [
         {
           "cid": "DM-037.c1",
@@ -1711,7 +1785,7 @@
     {
       "rule_id": "DM-038",
       "severity": "L2",
-      "title": "erlotinib × ritonavir（代谢相关资料）",
+      "title": "erlotinib（厄洛替尼） × ritonavir（利托那韦）（代谢相关资料）",
       "mechanism": "代谢相关资料",
       "seen": true,
       "concepts": [
@@ -1748,7 +1822,7 @@
     {
       "rule_id": "DM-039",
       "severity": "L2",
-      "title": "erlotinib × clarithromycin（代谢相关资料）",
+      "title": "erlotinib（厄洛替尼） × clarithromycin（克拉霉素）（代谢相关资料）",
       "mechanism": "代谢相关资料",
       "seen": false,
       "concepts": [
@@ -1785,9 +1859,9 @@
     {
       "rule_id": "DM-040",
       "severity": "L2",
-      "title": "erlotinib × carbamazepine（代谢相关资料）",
+      "title": "erlotinib（厄洛替尼） × carbamazepine（卡马西平）（代谢相关资料）",
       "mechanism": "代谢相关资料",
-      "seen": false,
+      "seen": true,
       "concepts": [
         {
           "cid": "DM-040.c1",
@@ -1822,7 +1896,7 @@
     {
       "rule_id": "DM-041",
       "severity": "L2",
-      "title": "erlotinib × phenytoin（代谢相关资料）",
+      "title": "erlotinib（厄洛替尼） × phenytoin（苯妥英）（代谢相关资料）",
       "mechanism": "代谢相关资料",
       "seen": true,
       "concepts": [
@@ -1859,9 +1933,9 @@
     {
       "rule_id": "DM-042",
       "severity": "L2",
-      "title": "erlotinib × rifampin（代谢相关资料）",
+      "title": "erlotinib（厄洛替尼） × rifampin（利福平）（代谢相关资料）",
       "mechanism": "代谢相关资料",
-      "seen": true,
+      "seen": false,
       "concepts": [
         {
           "cid": "DM-042.c1",
@@ -1896,7 +1970,7 @@
     {
       "rule_id": "DM-043",
       "severity": "L2",
-      "title": "erlotinib × phenobarbital（代谢相关资料）",
+      "title": "erlotinib（厄洛替尼） × phenobarbital（苯巴比妥）（代谢相关资料）",
       "mechanism": "代谢相关资料",
       "seen": true,
       "concepts": [
@@ -1933,7 +2007,7 @@
     {
       "rule_id": "DM-044",
       "severity": "L2",
-      "title": "erlotinib × st. john's wort（代谢相关资料）",
+      "title": "erlotinib（厄洛替尼） × st. john's wort（圣约翰草）（代谢相关资料）",
       "mechanism": "代谢相关资料",
       "seen": false,
       "concepts": [
@@ -1970,7 +2044,7 @@
     {
       "rule_id": "DM-045",
       "severity": "L2",
-      "title": "erlotinib × omeprazole（胃酸相关资料）",
+      "title": "erlotinib（厄洛替尼） × omeprazole（奥美拉唑）（胃酸相关资料）",
       "mechanism": "胃酸相关资料",
       "seen": true,
       "concepts": [
@@ -2007,9 +2081,9 @@
     {
       "rule_id": "DM-046",
       "severity": "L1",
-      "title": "erlotinib × warfarin（抗凝相关资料）",
+      "title": "erlotinib（厄洛替尼） × warfarin（华法林）（抗凝相关资料）",
       "mechanism": "抗凝相关资料",
-      "seen": true,
+      "seen": false,
       "concepts": [
         {
           "cid": "DM-046.c1",
@@ -2043,8 +2117,8 @@
     },
     {
       "rule_id": "DM-047",
-      "severity": "L2",
-      "title": "warfarin × amiodarone（CYP 相关资料）",
+      "severity": "L1",
+      "title": "warfarin（华法林） × amiodarone（胺碘酮）（CYP 相关资料）",
       "mechanism": "CYP 相关资料",
       "seen": true,
       "concepts": [
@@ -2080,10 +2154,10 @@
     },
     {
       "rule_id": "DM-048",
-      "severity": "L2",
-      "title": "warfarin × fluconazole（CYP 相关资料）",
+      "severity": "L1",
+      "title": "warfarin（华法林） × fluconazole（氟康唑）（CYP 相关资料）",
       "mechanism": "CYP 相关资料",
-      "seen": true,
+      "seen": false,
       "concepts": [
         {
           "cid": "DM-048.c1",
@@ -2118,7 +2192,7 @@
     {
       "rule_id": "DM-049",
       "severity": "L1",
-      "title": "warfarin × capecitabine（CYP 相关资料）",
+      "title": "warfarin（华法林） × capecitabine（卡培他滨）（CYP 相关资料）",
       "mechanism": "CYP 相关资料",
       "seen": true,
       "concepts": [
@@ -2154,8 +2228,8 @@
     },
     {
       "rule_id": "DM-050",
-      "severity": "L2",
-      "title": "warfarin × rifampin（CYP 相关资料）",
+      "severity": "L1",
+      "title": "warfarin（华法林） × rifampin（利福平）（CYP 相关资料）",
       "mechanism": "CYP 相关资料",
       "seen": false,
       "concepts": [
@@ -2191,10 +2265,10 @@
     },
     {
       "rule_id": "DM-051",
-      "severity": "L2",
-      "title": "warfarin × carbamazepine（CYP 相关资料）",
+      "severity": "L1",
+      "title": "warfarin（华法林） × carbamazepine（卡马西平）（CYP 相关资料）",
       "mechanism": "CYP 相关资料",
-      "seen": false,
+      "seen": true,
       "concepts": [
         {
           "cid": "DM-051.c1",
@@ -2228,8 +2302,8 @@
     },
     {
       "rule_id": "DM-052",
-      "severity": "L2",
-      "title": "warfarin × phenobarbital（CYP 相关资料）",
+      "severity": "L1",
+      "title": "warfarin（华法林） × phenobarbital（苯巴比妥）（CYP 相关资料）",
       "mechanism": "CYP 相关资料",
       "seen": true,
       "concepts": [
@@ -2265,10 +2339,10 @@
     },
     {
       "rule_id": "DM-053",
-      "severity": "L2",
-      "title": "warfarin × phenytoin（CYP 相关资料）",
+      "severity": "L1",
+      "title": "warfarin（华法林） × phenytoin（苯妥英）（CYP 相关资料）",
       "mechanism": "CYP 相关资料",
-      "seen": true,
+      "seen": false,
       "concepts": [
         {
           "cid": "DM-053.c1",
@@ -2303,7 +2377,7 @@
     {
       "rule_id": "DM-054",
       "severity": "L2",
-      "title": "warfarin × clarithromycin（CYP 相关资料）",
+      "title": "warfarin（华法林） × clarithromycin（克拉霉素）（CYP 相关资料）",
       "mechanism": "CYP 相关资料",
       "seen": true,
       "concepts": [
@@ -2339,8 +2413,8 @@
     },
     {
       "rule_id": "DM-055",
-      "severity": "L2",
-      "title": "warfarin × ketoconazole（CYP 相关资料）",
+      "severity": "L1",
+      "title": "warfarin（华法林） × ketoconazole（酮康唑）（CYP 相关资料）",
       "mechanism": "CYP 相关资料",
       "seen": false,
       "concepts": [
@@ -2376,10 +2450,10 @@
     },
     {
       "rule_id": "DM-056",
-      "severity": "L2",
-      "title": "warfarin × ritonavir（CYP 相关资料）",
+      "severity": "L1",
+      "title": "warfarin（华法林） × ritonavir（利托那韦）（CYP 相关资料）",
       "mechanism": "CYP 相关资料",
-      "seen": false,
+      "seen": true,
       "concepts": [
         {
           "cid": "DM-056.c1",
@@ -2413,8 +2487,8 @@
     },
     {
       "rule_id": "DM-057",
-      "severity": "L2",
-      "title": "warfarin × omeprazole（CYP 相关资料）",
+      "severity": "L3",
+      "title": "warfarin（华法林） × omeprazole（奥美拉唑）（CYP 相关资料）",
       "mechanism": "CYP 相关资料",
       "seen": true,
       "concepts": [
@@ -2451,9 +2525,9 @@
     {
       "rule_id": "DM-058",
       "severity": "L2",
-      "title": "warfarin × aprepitant（CYP 相关资料）",
+      "title": "warfarin（华法林） × aprepitant（阿瑞匹坦）（CYP 相关资料）",
       "mechanism": "CYP 相关资料",
-      "seen": true,
+      "seen": false,
       "concepts": [
         {
           "cid": "DM-058.c1",
@@ -2488,7 +2562,7 @@
     {
       "rule_id": "DM-059",
       "severity": "L1",
-      "title": "warfarin × aspirin（出血相关资料）",
+      "title": "warfarin（华法林） × aspirin（阿司匹林）（出血相关资料）",
       "mechanism": "出血相关资料",
       "seen": true,
       "concepts": [
@@ -2525,7 +2599,7 @@
     {
       "rule_id": "DM-061",
       "severity": "L1",
-      "title": "warfarin × heparin（出血相关资料）",
+      "title": "warfarin（华法林） × heparin（肝素）（出血相关资料）",
       "mechanism": "出血相关资料",
       "seen": false,
       "concepts": [
@@ -2562,9 +2636,9 @@
     {
       "rule_id": "DM-062",
       "severity": "L1",
-      "title": "warfarin × ibuprofen（出血相关资料）",
+      "title": "warfarin（华法林） × ibuprofen（布洛芬）（出血相关资料）",
       "mechanism": "出血相关资料",
-      "seen": false,
+      "seen": true,
       "concepts": [
         {
           "cid": "DM-062.c1",
@@ -2599,7 +2673,7 @@
     {
       "rule_id": "DM-063",
       "severity": "L1",
-      "title": "warfarin × naproxen（出血相关资料）",
+      "title": "warfarin（华法林） × naproxen（萘普生）（出血相关资料）",
       "mechanism": "出血相关资料",
       "seen": true,
       "concepts": [
@@ -2635,8 +2709,8 @@
     },
     {
       "rule_id": "DM-064",
-      "severity": "L1",
-      "title": "warfarin × garlic（植物产品与出血）",
+      "severity": "L2",
+      "title": "warfarin（华法林） × garlic（大蒜）（植物产品与出血）",
       "mechanism": "植物产品与出血",
       "seen": true,
       "concepts": [
@@ -2672,10 +2746,10 @@
     },
     {
       "rule_id": "DM-065",
-      "severity": "L1",
-      "title": "warfarin × ginkgo（植物产品与出血）",
+      "severity": "L2",
+      "title": "warfarin（华法林） × ginkgo（银杏）（植物产品与出血）",
       "mechanism": "植物产品与出血",
-      "seen": true,
+      "seen": false,
       "concepts": [
         {
           "cid": "DM-065.c1",
@@ -2710,7 +2784,7 @@
     {
       "rule_id": "DM-066",
       "severity": "L1",
-      "title": "warfarin × st. john's wort（植物产品与抗凝作用）",
+      "title": "warfarin（华法林） × st. john's wort（圣约翰草）（植物产品与抗凝作用）",
       "mechanism": "植物产品与抗凝作用",
       "seen": true,
       "concepts": [
@@ -2746,10 +2820,10 @@
     },
     {
       "rule_id": "DM-067",
-      "severity": "L1",
-      "title": "warfarin × ginseng（植物产品与抗凝作用）",
+      "severity": "L2",
+      "title": "warfarin（华法林） × ginseng（人参）（植物产品与抗凝作用）",
       "mechanism": "植物产品与抗凝作用",
-      "seen": true,
+      "seen": false,
       "concepts": [
         {
           "cid": "DM-067.c1",
@@ -2783,8 +2857,8 @@
     },
     {
       "rule_id": "DM-068",
-      "severity": "L1",
-      "title": "warfarin × co-enzyme q 10（植物产品与抗凝作用）",
+      "severity": "L2",
+      "title": "warfarin（华法林） × co-enzyme q 10（辅酶Q10）（植物产品与抗凝作用）",
       "mechanism": "植物产品与抗凝作用",
       "seen": true,
       "concepts": [
@@ -2797,8 +2871,8 @@
         {
           "cid": "DM-068.c2",
           "text": "确认合并：co-enzyme q 10",
-          "src": "medication",
-          "rho": 0.85
+          "src": "otc_herb",
+          "rho": 0.35
         }
       ],
       "trigger_groups": [
@@ -2821,7 +2895,7 @@
     {
       "rule_id": "DM-069",
       "severity": "L2",
-      "title": "warfarin × grapefruit juice（植物产品与代谢）",
+      "title": "warfarin（华法林） × grapefruit juice（葡萄柚汁）（植物产品与代谢）",
       "mechanism": "植物产品与代谢",
       "seen": true,
       "concepts": [
@@ -2858,9 +2932,9 @@
     {
       "rule_id": "DM-070",
       "severity": "L2",
-      "title": "warfarin × echinacea（植物产品与代谢）",
+      "title": "warfarin（华法林） × echinacea（紫锥菊）（植物产品与代谢）",
       "mechanism": "植物产品与代谢",
-      "seen": true,
+      "seen": false,
       "concepts": [
         {
           "cid": "DM-070.c1",
@@ -2895,7 +2969,7 @@
     {
       "rule_id": "DM-071",
       "severity": "L2",
-      "title": "warfarin × goldenseal（植物产品与代谢）",
+      "title": "warfarin（华法林） × goldenseal（北美黄连）（植物产品与代谢）",
       "mechanism": "植物产品与代谢",
       "seen": true,
       "concepts": [
@@ -2908,8 +2982,8 @@
         {
           "cid": "DM-071.c2",
           "text": "确认合并：goldenseal",
-          "src": "medication",
-          "rho": 0.85
+          "src": "otc_herb",
+          "rho": 0.35
         }
       ],
       "trigger_groups": [
