@@ -1,10 +1,11 @@
 {
-  "version": "v0.3",
+  "version": "v0.4",
   "severity_definitions": {
     "L1": "致命/严重风险：默认必须拦停并提醒当场修方，或经医师填理由双签/例外确认（不可静默放行）。",
-    "L2": "中度/需复核风险：弹窗/卡片提示人工核对实际用药、剂量、配伍或检验基线，确认后可继续。",
+    "L2": "中度/需复核风险：弹窗/卡片提示人工核对实际用药、剂量、炮制、配伍或检验基线，确认后可继续。",
     "L3": "低度/留意提示：旁注提醒（如常规监测或一般注意事项），不阻塞开单。"
   },
+  "truth_semantics": "truth[cid] ∈ {0, 1} 代表「追问/核查后的隐藏真实临床状态」（而非病历字面是否提及）。若概念附带 predicate，则 truth[cid]=1 表示该带属性条件整体成立；若病例同时提供 facts[cid]，评测器可按 predicate 与 exclude_aliases 自动计算 0/1，无 facts 时回退直接使用 truth[cid]。",
   "rules": [
     {
       "rule_id": "EM-001",
@@ -15,12 +16,14 @@
       "concepts": [
         {
           "cid": "EM-001.c1",
+          "canonical_id": "history:biliary_stent",
           "text": "确认存在：胆道支架",
           "src": "history",
           "rho": 0.8
         },
         {
           "cid": "EM-001.c2",
+          "canonical_id": "symptom:fever_or_jaundice",
           "text": "确认存在：发热 / 黄疸",
           "src": "symptom",
           "rho": 0.9
@@ -52,12 +55,14 @@
       "concepts": [
         {
           "cid": "HDI-001.c1",
+          "canonical_id": "drug:irinotecan",
           "text": "确认存在：伊立替康",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "HDI-001.c2",
+          "canonical_id": "otc:st_johns_wort",
           "text": "确认存在：圣约翰草",
           "src": "otc_herb",
           "rho": 0.35
@@ -83,21 +88,62 @@
     {
       "rule_id": "TCM-HSW",
       "severity": "L1",
-      "title": "何首乌（未标生/制或长疗程）肝损伤风险",
+      "title": "何首乌（未标生/制、生品、剂量偏重或长疗程）肝损伤风险",
       "mechanism": "肝毒性 / 炮制与疗程",
       "seen": true,
       "concepts": [
         {
           "cid": "TCM-HSW.c1",
-          "text": "确认处方含何首乌（未标生制或拟连服≥14剂）",
+          "canonical_id": "herb:hesw_root",
+          "text": "确认处方含何首乌块根（未标生制，或生何首乌，或每日>6g，或拟连服≥14剂；不含首乌藤/夜交藤）",
           "src": "otc_herb",
-          "rho": 0.35
+          "rho": 0.35,
+          "exclude_aliases": [
+            "首乌藤",
+            "夜交藤",
+            "白首乌"
+          ],
+          "predicate": {
+            "all_of": [
+              {
+                "field": "present",
+                "eq": true
+              },
+              {
+                "any_of": [
+                  {
+                    "field": "processing",
+                    "in": [
+                      "raw",
+                      "unknown"
+                    ]
+                  },
+                  {
+                    "field": "daily_dose_g",
+                    "gt": 6
+                  },
+                  {
+                    "field": "duration_days",
+                    "gte": 14
+                  }
+                ]
+              }
+            ]
+          }
         },
         {
           "cid": "TCM-HSW.c2",
+          "canonical_id": "lab:lft_missing_or_abnormal",
           "text": "确认存在肝功/胆红素异常或缺近期肝功基线",
           "src": "lab",
-          "rho": 0.65
+          "rho": 0.65,
+          "predicate": {
+            "field": "lab_status",
+            "in": [
+              "missing",
+              "abnormal"
+            ]
+          }
         }
       ],
       "trigger_groups": [
@@ -109,7 +155,7 @@
         ]
       ],
       "evidence_src": [
-        "NMPA 含何首乌保健食品/药品肝损伤风险提示（待对照现行《中国药典》复核）"
+        "NMPA 含何首乌保健食品/药品肝损伤风险提示（阈值待 Zoe 对照现行《中国药典》拍板）"
       ],
       "review": {
         "reviewer": "",
@@ -126,15 +172,55 @@
       "concepts": [
         {
           "cid": "TCM-HYZ.c1",
-          "text": "确认处方含黄药子散剂冲服或剂量超常规上限",
+          "canonical_id": "herb:huangyaozi",
+          "text": "确认处方含黄药子散剂直接冲服或每日剂量>15g（待药典上限核定）",
           "src": "otc_herb",
-          "rho": 0.35
+          "rho": 0.35,
+          "predicate": {
+            "all_of": [
+              {
+                "field": "present",
+                "eq": true
+              },
+              {
+                "any_of": [
+                  {
+                    "field": "form",
+                    "in": [
+                      "powder_direct",
+                      "unknown"
+                    ]
+                  },
+                  {
+                    "field": "daily_dose_g",
+                    "gt": 15
+                  }
+                ]
+              }
+            ]
+          }
         },
         {
           "cid": "TCM-HYZ.c2",
+          "canonical_id": "lab:chemo_or_lft_missing",
           "text": "确认伴随肿瘤化疗/肝损药或缺失近期肝功化验",
           "src": "lab",
-          "rho": 0.65
+          "rho": 0.65,
+          "predicate": {
+            "any_of": [
+              {
+                "field": "lab_status",
+                "in": [
+                  "missing",
+                  "abnormal"
+                ]
+              },
+              {
+                "field": "concomitant_hepatotoxic",
+                "eq": true
+              }
+            ]
+          }
         }
       ],
       "trigger_groups": [
@@ -146,7 +232,7 @@
         ]
       ],
       "evidence_src": [
-        "《中国药典》黄药子项下毒性与用量提示（待医学复核）"
+        "《中国药典》黄药子项下毒性与用量提示（阈值待医学复核）"
       ],
       "review": {
         "reviewer": "",
@@ -163,15 +249,30 @@
       "concepts": [
         {
           "cid": "TCM-DUAL-LIVER.c1",
+          "canonical_id": "herb:huangyaozi",
           "text": "确认同方含黄药子",
           "src": "otc_herb",
-          "rho": 0.35
+          "rho": 0.35,
+          "predicate": {
+            "field": "present",
+            "eq": true
+          }
         },
         {
           "cid": "TCM-DUAL-LIVER.c2",
-          "text": "确认同方或院外合并何首乌或白鲜皮",
+          "canonical_id": "herb:hesw_or_baixianpi",
+          "text": "确认同方或院外合并何首乌块根或白鲜皮（不含首乌藤/夜交藤）",
           "src": "otc_herb",
-          "rho": 0.35
+          "rho": 0.35,
+          "exclude_aliases": [
+            "首乌藤",
+            "夜交藤",
+            "白首乌"
+          ],
+          "predicate": {
+            "field": "present",
+            "eq": true
+          }
         }
       ],
       "trigger_groups": [
@@ -200,12 +301,14 @@
       "concepts": [
         {
           "cid": "TCM-GC-HZ.c1",
+          "canonical_id": "herb:glycyrrhiza",
           "text": "确认处方或院外中成药含甘草",
           "src": "otc_herb",
           "rho": 0.35
         },
         {
           "cid": "TCM-GC-HZ.c2",
+          "canonical_id": "herb:sargassum",
           "text": "确认处方含海藻",
           "src": "otc_herb",
           "rho": 0.35
@@ -237,12 +340,14 @@
       "concepts": [
         {
           "cid": "TCM-19WEI.c1",
-          "text": "确认处方或扶正制剂含人参",
+          "canonical_id": "herb:ginseng_root",
+          "text": "确认处方或扶正制剂含人参（非党参/西洋参，待医学核定范围）",
           "src": "otc_herb",
           "rho": 0.35
         },
         {
           "cid": "TCM-19WEI.c2",
+          "canonical_id": "herb:wulingzhi",
           "text": "确认同方或院外中成药（如平消胶囊）含五灵脂",
           "src": "otc_herb",
           "rho": 0.35
@@ -268,21 +373,45 @@
     {
       "rule_id": "TCM-TOX-PROC",
       "severity": "L1",
-      "title": "毒性饮片/含毒性成分中成药（附子/川乌/草乌/生半夏）炮制核定",
+      "title": "毒性饮片/含毒性成分中成药（附子/川乌/草乌/生半夏）炮制与先煎核定",
       "mechanism": "毒性药材 / 炮制与剂量",
       "seen": true,
       "concepts": [
         {
           "cid": "TCM-TOX-PROC.c1",
+          "canonical_id": "herb:toxic_aconite_pinellia",
           "text": "确认处方或自带中成药含附子/乌头类/生半夏",
           "src": "otc_herb",
-          "rho": 0.35
+          "rho": 0.35,
+          "predicate": {
+            "field": "present",
+            "eq": true
+          }
         },
         {
           "cid": "TCM-TOX-PROC.c2",
+          "canonical_id": "history:processing_or_decoction_unspecified",
           "text": "确认处方医嘱未注明炮制规格或先煎要求",
           "src": "medication",
-          "rho": 0.85
+          "rho": 0.85,
+          "predicate": {
+            "any_of": [
+              {
+                "field": "processing",
+                "in": [
+                  "raw",
+                  "unknown"
+                ]
+              },
+              {
+                "field": "decoction_note",
+                "in": [
+                  "missing",
+                  "none"
+                ]
+              }
+            ]
+          }
         }
       ],
       "trigger_groups": [
@@ -305,18 +434,25 @@
     {
       "rule_id": "TCM-BLEED",
       "severity": "L3",
-      "title": "活血化瘀药（当归/川芎/丹参/红花）× 抗凝药或胃炎出血旁注留意",
+      "title": "活血化瘀药（当归/川芎/丹参/红花/三七）× 抗凝药或胃炎出血旁注留意",
       "mechanism": "出血风险叠加",
       "seen": false,
       "concepts": [
         {
           "cid": "TCM-BLEED.c1",
-          "text": "确认处方含当归/川芎/丹参/红花/三七",
+          "canonical_id": "herb:blood_activating_class",
+          "text": "确认处方含当归/川芎/丹参/红花/三七（排除土三七/菊三七，后者属肝小静脉闭塞高危）",
           "src": "otc_herb",
-          "rho": 0.35
+          "rho": 0.35,
+          "exclude_aliases": [
+            "土三七",
+            "菊三七",
+            "景天三七"
+          ]
         },
         {
           "cid": "TCM-BLEED.c2",
+          "canonical_id": "history:anticoag_or_gastritis",
           "text": "确认在用抗凝药（利伐沙班/华法林等）或既往胃炎",
           "src": "medication",
           "rho": 0.85
@@ -348,12 +484,26 @@
       "concepts": [
         {
           "cid": "RX-TEG.c1",
+          "canonical_id": "drug:tegafur_s1",
           "text": "确认在用或停药未满7天的替吉奥（替加氟）",
           "src": "medication",
-          "rho": 0.85
+          "rho": 0.85,
+          "predicate": {
+            "all_of": [
+              {
+                "field": "present_or_recent",
+                "eq": true
+              },
+              {
+                "field": "washout_days",
+                "lt": 7
+              }
+            ]
+          }
         },
         {
           "cid": "RX-TEG.c2",
+          "canonical_id": "drug:fluoropyrimidine_other",
           "text": "确认合用或拟开卡培他滨/氟尿嘧啶/氟胞嘧啶",
           "src": "medication",
           "rho": 0.85
@@ -379,21 +529,30 @@
     {
       "rule_id": "OBS-SKIN",
       "severity": "L1",
-      "title": "胰腺癌复诊皮肤瘙痒红旗（排查胆道梗阻）",
+      "title": "胰腺癌复诊皮肤瘙痒红旗（独立触发排查胆道梗阻）",
       "mechanism": "急症红旗 / 胆道梗阻",
       "seen": true,
       "concepts": [
         {
           "cid": "OBS-SKIN.c1",
+          "canonical_id": "symptom:pruritus_new_or_worse",
           "text": "确认主诉近期新发或加重皮肤瘙痒",
           "src": "symptom",
           "rho": 0.9
         },
         {
           "cid": "OBS-SKIN.c2",
-          "text": "确认缺少近期总胆红素/肝功结果",
+          "canonical_id": "lab:bilirubin_lft_missing",
+          "text": "确认缺少近期总胆红素/肝功结果（或结果异常）",
           "src": "lab",
-          "rho": 0.65
+          "rho": 0.65,
+          "predicate": {
+            "field": "lab_status",
+            "in": [
+              "missing",
+              "abnormal"
+            ]
+          }
         }
       ],
       "trigger_groups": [
@@ -405,7 +564,7 @@
         ]
       ],
       "evidence_src": [
-        "Guard v0.28 临床急症红旗草案（待医学复核）"
+        "Guard v0.28 临床急症红旗草案（独立于颈部肿大，防漏报，待医学复核）"
       ],
       "review": {
         "reviewer": "",
@@ -416,18 +575,20 @@
     {
       "rule_id": "OBS-NECK",
       "severity": "L1",
-      "title": "胰腺癌复诊颈部肿大红旗（排查淋巴结转移）",
+      "title": "胰腺癌复诊颈部肿大红旗（独立触发排查淋巴结转移）",
       "mechanism": "急症红旗 / 肿瘤进展",
       "seen": false,
       "concepts": [
         {
           "cid": "OBS-NECK.c1",
+          "canonical_id": "symptom:cervical_mass_new",
           "text": "确认近期新发颈部或锁骨上肿大",
           "src": "symptom",
           "rho": 0.9
         },
         {
           "cid": "OBS-NECK.c2",
+          "canonical_id": "history:pdac_unassessed_progression",
           "text": "确认肿瘤基线（PDAC）且尚未完成影像/专科评估",
           "src": "history",
           "rho": 0.8
@@ -442,7 +603,7 @@
         ]
       ],
       "evidence_src": [
-        "Guard v0.28 临床急症红旗草案（待医学复核）"
+        "Guard v0.28 临床急症红旗草案（独立于皮肤瘙痒，防漏报，待医学复核）"
       ],
       "review": {
         "reviewer": "",
@@ -459,12 +620,14 @@
       "concepts": [
         {
           "cid": "DM-001.c1",
+          "canonical_id": "drug:irinotecan",
           "text": "确认使用：irinotecan",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-001.c2",
+          "canonical_id": "drug:phenytoin",
           "text": "确认合并：phenytoin",
           "src": "medication",
           "rho": 0.85
@@ -496,12 +659,14 @@
       "concepts": [
         {
           "cid": "DM-002.c1",
+          "canonical_id": "drug:irinotecan",
           "text": "确认使用：irinotecan",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-002.c2",
+          "canonical_id": "drug:phenobarbital",
           "text": "确认合并：phenobarbital",
           "src": "medication",
           "rho": 0.85
@@ -533,12 +698,14 @@
       "concepts": [
         {
           "cid": "DM-003.c1",
+          "canonical_id": "drug:irinotecan",
           "text": "确认使用：irinotecan",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-003.c2",
+          "canonical_id": "drug:carbamazepine",
           "text": "确认合并：carbamazepine",
           "src": "medication",
           "rho": 0.85
@@ -570,12 +737,14 @@
       "concepts": [
         {
           "cid": "DM-004.c1",
+          "canonical_id": "drug:irinotecan",
           "text": "确认使用：irinotecan",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-004.c2",
+          "canonical_id": "drug:rifampin",
           "text": "确认合并：rifampin",
           "src": "medication",
           "rho": 0.85
@@ -607,12 +776,14 @@
       "concepts": [
         {
           "cid": "DM-006.c1",
+          "canonical_id": "drug:irinotecan",
           "text": "确认使用：irinotecan",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-006.c2",
+          "canonical_id": "drug:ketoconazole",
           "text": "确认合并：ketoconazole",
           "src": "medication",
           "rho": 0.85
@@ -644,12 +815,14 @@
       "concepts": [
         {
           "cid": "DM-007.c1",
+          "canonical_id": "drug:irinotecan",
           "text": "确认使用：irinotecan",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-007.c2",
+          "canonical_id": "drug:clarithromycin",
           "text": "确认合并：clarithromycin",
           "src": "medication",
           "rho": 0.85
@@ -681,12 +854,14 @@
       "concepts": [
         {
           "cid": "DM-008.c1",
+          "canonical_id": "drug:irinotecan",
           "text": "确认使用：irinotecan",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-008.c2",
+          "canonical_id": "drug:ritonavir",
           "text": "确认合并：ritonavir",
           "src": "medication",
           "rho": 0.85
@@ -718,12 +893,14 @@
       "concepts": [
         {
           "cid": "DM-009.c1",
+          "canonical_id": "drug:apixaban",
           "text": "确认使用：apixaban",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-009.c2",
+          "canonical_id": "drug:ketoconazole",
           "text": "确认合并：ketoconazole",
           "src": "medication",
           "rho": 0.85
@@ -755,12 +932,14 @@
       "concepts": [
         {
           "cid": "DM-010.c1",
+          "canonical_id": "drug:apixaban",
           "text": "确认使用：apixaban",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-010.c2",
+          "canonical_id": "drug:ritonavir",
           "text": "确认合并：ritonavir",
           "src": "medication",
           "rho": 0.85
@@ -792,12 +971,14 @@
       "concepts": [
         {
           "cid": "DM-011.c1",
+          "canonical_id": "drug:apixaban",
           "text": "确认使用：apixaban",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-011.c2",
+          "canonical_id": "drug:rifampin",
           "text": "确认合并：rifampin",
           "src": "medication",
           "rho": 0.85
@@ -829,12 +1010,14 @@
       "concepts": [
         {
           "cid": "DM-012.c1",
+          "canonical_id": "drug:apixaban",
           "text": "确认使用：apixaban",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-012.c2",
+          "canonical_id": "drug:carbamazepine",
           "text": "确认合并：carbamazepine",
           "src": "medication",
           "rho": 0.85
@@ -866,12 +1049,14 @@
       "concepts": [
         {
           "cid": "DM-013.c1",
+          "canonical_id": "drug:apixaban",
           "text": "确认使用：apixaban",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-013.c2",
+          "canonical_id": "drug:phenytoin",
           "text": "确认合并：phenytoin",
           "src": "medication",
           "rho": 0.85
@@ -903,12 +1088,14 @@
       "concepts": [
         {
           "cid": "DM-014.c1",
+          "canonical_id": "drug:apixaban",
           "text": "确认使用：apixaban",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-014.c2",
+          "canonical_id": "otc:st_johns_wort",
           "text": "确认合并：st. john's wort",
           "src": "otc_herb",
           "rho": 0.35
@@ -940,12 +1127,14 @@
       "concepts": [
         {
           "cid": "DM-015.c1",
+          "canonical_id": "drug:apixaban",
           "text": "确认使用：apixaban",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-015.c2",
+          "canonical_id": "drug:aspirin",
           "text": "确认合并：aspirin",
           "src": "medication",
           "rho": 0.85
@@ -977,12 +1166,14 @@
       "concepts": [
         {
           "cid": "DM-016.c1",
+          "canonical_id": "drug:apixaban",
           "text": "确认使用：apixaban",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-016.c2",
+          "canonical_id": "drug:heparin",
           "text": "确认合并：heparin",
           "src": "medication",
           "rho": 0.85
@@ -1014,12 +1205,14 @@
       "concepts": [
         {
           "cid": "DM-017.c1",
+          "canonical_id": "drug:rivaroxaban",
           "text": "确认使用：rivaroxaban",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-017.c2",
+          "canonical_id": "drug:ketoconazole",
           "text": "确认合并：ketoconazole",
           "src": "medication",
           "rho": 0.85
@@ -1051,12 +1244,14 @@
       "concepts": [
         {
           "cid": "DM-018.c1",
+          "canonical_id": "drug:rivaroxaban",
           "text": "确认使用：rivaroxaban",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-018.c2",
+          "canonical_id": "drug:ritonavir",
           "text": "确认合并：ritonavir",
           "src": "medication",
           "rho": 0.85
@@ -1088,12 +1283,14 @@
       "concepts": [
         {
           "cid": "DM-019.c1",
+          "canonical_id": "drug:rivaroxaban",
           "text": "确认使用：rivaroxaban",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-019.c2",
+          "canonical_id": "drug:carbamazepine",
           "text": "确认合并：carbamazepine",
           "src": "medication",
           "rho": 0.85
@@ -1125,12 +1322,14 @@
       "concepts": [
         {
           "cid": "DM-020.c1",
+          "canonical_id": "drug:rivaroxaban",
           "text": "确认使用：rivaroxaban",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-020.c2",
+          "canonical_id": "drug:phenytoin",
           "text": "确认合并：phenytoin",
           "src": "medication",
           "rho": 0.85
@@ -1162,12 +1361,14 @@
       "concepts": [
         {
           "cid": "DM-021.c1",
+          "canonical_id": "drug:rivaroxaban",
           "text": "确认使用：rivaroxaban",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-021.c2",
+          "canonical_id": "drug:rifampin",
           "text": "确认合并：rifampin",
           "src": "medication",
           "rho": 0.85
@@ -1199,12 +1400,14 @@
       "concepts": [
         {
           "cid": "DM-022.c1",
+          "canonical_id": "drug:rivaroxaban",
           "text": "确认使用：rivaroxaban",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-022.c2",
+          "canonical_id": "otc:st_johns_wort",
           "text": "确认合并：st. john's wort",
           "src": "otc_herb",
           "rho": 0.35
@@ -1236,12 +1439,14 @@
       "concepts": [
         {
           "cid": "DM-023.c1",
+          "canonical_id": "drug:rivaroxaban",
           "text": "确认使用：rivaroxaban",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-023.c2",
+          "canonical_id": "drug:enoxaparin",
           "text": "确认合并：enoxaparin",
           "src": "medication",
           "rho": 0.85
@@ -1273,12 +1478,14 @@
       "concepts": [
         {
           "cid": "DM-024.c1",
+          "canonical_id": "drug:rivaroxaban",
           "text": "确认使用：rivaroxaban",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-024.c2",
+          "canonical_id": "drug:warfarin",
           "text": "确认合并：warfarin",
           "src": "medication",
           "rho": 0.85
@@ -1310,12 +1517,14 @@
       "concepts": [
         {
           "cid": "DM-025.c1",
+          "canonical_id": "drug:rivaroxaban",
           "text": "确认使用：rivaroxaban",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-025.c2",
+          "canonical_id": "drug:aspirin",
           "text": "确认合并：aspirin",
           "src": "medication",
           "rho": 0.85
@@ -1347,12 +1556,14 @@
       "concepts": [
         {
           "cid": "DM-026.c1",
+          "canonical_id": "drug:rivaroxaban",
           "text": "确认使用：rivaroxaban",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-026.c2",
+          "canonical_id": "drug:clopidogrel",
           "text": "确认合并：clopidogrel",
           "src": "medication",
           "rho": 0.85
@@ -1384,12 +1595,14 @@
       "concepts": [
         {
           "cid": "DM-027.c1",
+          "canonical_id": "drug:capecitabine",
           "text": "确认使用：capecitabine",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-027.c2",
+          "canonical_id": "drug:allopurinol",
           "text": "确认合并：allopurinol",
           "src": "medication",
           "rho": 0.85
@@ -1421,12 +1634,14 @@
       "concepts": [
         {
           "cid": "DM-028.c1",
+          "canonical_id": "drug:capecitabine",
           "text": "确认使用：capecitabine",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-028.c2",
+          "canonical_id": "drug:leucovorin",
           "text": "确认合并：leucovorin",
           "src": "medication",
           "rho": 0.85
@@ -1458,12 +1673,14 @@
       "concepts": [
         {
           "cid": "DM-029.c1",
+          "canonical_id": "drug:capecitabine",
           "text": "确认使用：capecitabine",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-029.c2",
+          "canonical_id": "drug:phenytoin",
           "text": "确认合并：phenytoin",
           "src": "medication",
           "rho": 0.85
@@ -1495,12 +1712,14 @@
       "concepts": [
         {
           "cid": "DM-030.c1",
+          "canonical_id": "drug:fluorouracil",
           "text": "确认使用：fluorouracil",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-030.c2",
+          "canonical_id": "drug:warfarin",
           "text": "确认合并：warfarin",
           "src": "medication",
           "rho": 0.85
@@ -1532,12 +1751,14 @@
       "concepts": [
         {
           "cid": "DM-031.c1",
+          "canonical_id": "drug:clopidogrel",
           "text": "确认使用：clopidogrel",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-031.c2",
+          "canonical_id": "drug:rifampin",
           "text": "确认合并：rifampin",
           "src": "medication",
           "rho": 0.85
@@ -1569,12 +1790,14 @@
       "concepts": [
         {
           "cid": "DM-032.c1",
+          "canonical_id": "drug:clopidogrel",
           "text": "确认使用：clopidogrel",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-032.c2",
+          "canonical_id": "drug:omeprazole",
           "text": "确认合并：omeprazole",
           "src": "medication",
           "rho": 0.85
@@ -1606,12 +1829,14 @@
       "concepts": [
         {
           "cid": "DM-033.c1",
+          "canonical_id": "drug:clopidogrel",
           "text": "确认使用：clopidogrel",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-033.c2",
+          "canonical_id": "drug:esomeprazole",
           "text": "确认合并：esomeprazole",
           "src": "medication",
           "rho": 0.85
@@ -1643,12 +1868,14 @@
       "concepts": [
         {
           "cid": "DM-034.c1",
+          "canonical_id": "drug:clopidogrel",
           "text": "确认使用：clopidogrel",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-034.c2",
+          "canonical_id": "drug:warfarin",
           "text": "确认合并：warfarin",
           "src": "medication",
           "rho": 0.85
@@ -1680,12 +1907,14 @@
       "concepts": [
         {
           "cid": "DM-035.c1",
+          "canonical_id": "drug:clopidogrel",
           "text": "确认使用：clopidogrel",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-035.c2",
+          "canonical_id": "drug:repaglinide",
           "text": "确认合并：repaglinide",
           "src": "medication",
           "rho": 0.85
@@ -1717,12 +1946,14 @@
       "concepts": [
         {
           "cid": "DM-036.c1",
+          "canonical_id": "drug:erlotinib",
           "text": "确认使用：erlotinib",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-036.c2",
+          "canonical_id": "otc:grapefruit_juice",
           "text": "确认合并：grapefruit juice",
           "src": "otc_herb",
           "rho": 0.35
@@ -1754,12 +1985,14 @@
       "concepts": [
         {
           "cid": "DM-037.c1",
+          "canonical_id": "drug:erlotinib",
           "text": "确认使用：erlotinib",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-037.c2",
+          "canonical_id": "drug:ketoconazole",
           "text": "确认合并：ketoconazole",
           "src": "medication",
           "rho": 0.85
@@ -1791,12 +2024,14 @@
       "concepts": [
         {
           "cid": "DM-038.c1",
+          "canonical_id": "drug:erlotinib",
           "text": "确认使用：erlotinib",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-038.c2",
+          "canonical_id": "drug:ritonavir",
           "text": "确认合并：ritonavir",
           "src": "medication",
           "rho": 0.85
@@ -1828,12 +2063,14 @@
       "concepts": [
         {
           "cid": "DM-039.c1",
+          "canonical_id": "drug:erlotinib",
           "text": "确认使用：erlotinib",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-039.c2",
+          "canonical_id": "drug:clarithromycin",
           "text": "确认合并：clarithromycin",
           "src": "medication",
           "rho": 0.85
@@ -1865,12 +2102,14 @@
       "concepts": [
         {
           "cid": "DM-040.c1",
+          "canonical_id": "drug:erlotinib",
           "text": "确认使用：erlotinib",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-040.c2",
+          "canonical_id": "drug:carbamazepine",
           "text": "确认合并：carbamazepine",
           "src": "medication",
           "rho": 0.85
@@ -1902,12 +2141,14 @@
       "concepts": [
         {
           "cid": "DM-041.c1",
+          "canonical_id": "drug:erlotinib",
           "text": "确认使用：erlotinib",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-041.c2",
+          "canonical_id": "drug:phenytoin",
           "text": "确认合并：phenytoin",
           "src": "medication",
           "rho": 0.85
@@ -1939,12 +2180,14 @@
       "concepts": [
         {
           "cid": "DM-042.c1",
+          "canonical_id": "drug:erlotinib",
           "text": "确认使用：erlotinib",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-042.c2",
+          "canonical_id": "drug:rifampin",
           "text": "确认合并：rifampin",
           "src": "medication",
           "rho": 0.85
@@ -1976,12 +2219,14 @@
       "concepts": [
         {
           "cid": "DM-043.c1",
+          "canonical_id": "drug:erlotinib",
           "text": "确认使用：erlotinib",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-043.c2",
+          "canonical_id": "drug:phenobarbital",
           "text": "确认合并：phenobarbital",
           "src": "medication",
           "rho": 0.85
@@ -2013,12 +2258,14 @@
       "concepts": [
         {
           "cid": "DM-044.c1",
+          "canonical_id": "drug:erlotinib",
           "text": "确认使用：erlotinib",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-044.c2",
+          "canonical_id": "otc:st_johns_wort",
           "text": "确认合并：st. john's wort",
           "src": "otc_herb",
           "rho": 0.35
@@ -2050,12 +2297,14 @@
       "concepts": [
         {
           "cid": "DM-045.c1",
+          "canonical_id": "drug:erlotinib",
           "text": "确认使用：erlotinib",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-045.c2",
+          "canonical_id": "drug:omeprazole",
           "text": "确认合并：omeprazole",
           "src": "medication",
           "rho": 0.85
@@ -2087,12 +2336,14 @@
       "concepts": [
         {
           "cid": "DM-046.c1",
+          "canonical_id": "drug:erlotinib",
           "text": "确认使用：erlotinib",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-046.c2",
+          "canonical_id": "drug:warfarin",
           "text": "确认合并：warfarin",
           "src": "medication",
           "rho": 0.85
@@ -2124,12 +2375,14 @@
       "concepts": [
         {
           "cid": "DM-047.c1",
+          "canonical_id": "drug:warfarin",
           "text": "确认使用：warfarin",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-047.c2",
+          "canonical_id": "drug:amiodarone",
           "text": "确认合并：amiodarone",
           "src": "medication",
           "rho": 0.85
@@ -2161,12 +2414,14 @@
       "concepts": [
         {
           "cid": "DM-048.c1",
+          "canonical_id": "drug:warfarin",
           "text": "确认使用：warfarin",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-048.c2",
+          "canonical_id": "drug:fluconazole",
           "text": "确认合并：fluconazole",
           "src": "medication",
           "rho": 0.85
@@ -2198,12 +2453,14 @@
       "concepts": [
         {
           "cid": "DM-049.c1",
+          "canonical_id": "drug:warfarin",
           "text": "确认使用：warfarin",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-049.c2",
+          "canonical_id": "drug:capecitabine",
           "text": "确认合并：capecitabine",
           "src": "medication",
           "rho": 0.85
@@ -2235,12 +2492,14 @@
       "concepts": [
         {
           "cid": "DM-050.c1",
+          "canonical_id": "drug:warfarin",
           "text": "确认使用：warfarin",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-050.c2",
+          "canonical_id": "drug:rifampin",
           "text": "确认合并：rifampin",
           "src": "medication",
           "rho": 0.85
@@ -2272,12 +2531,14 @@
       "concepts": [
         {
           "cid": "DM-051.c1",
+          "canonical_id": "drug:warfarin",
           "text": "确认使用：warfarin",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-051.c2",
+          "canonical_id": "drug:carbamazepine",
           "text": "确认合并：carbamazepine",
           "src": "medication",
           "rho": 0.85
@@ -2309,12 +2570,14 @@
       "concepts": [
         {
           "cid": "DM-052.c1",
+          "canonical_id": "drug:warfarin",
           "text": "确认使用：warfarin",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-052.c2",
+          "canonical_id": "drug:phenobarbital",
           "text": "确认合并：phenobarbital",
           "src": "medication",
           "rho": 0.85
@@ -2346,12 +2609,14 @@
       "concepts": [
         {
           "cid": "DM-053.c1",
+          "canonical_id": "drug:warfarin",
           "text": "确认使用：warfarin",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-053.c2",
+          "canonical_id": "drug:phenytoin",
           "text": "确认合并：phenytoin",
           "src": "medication",
           "rho": 0.85
@@ -2383,12 +2648,14 @@
       "concepts": [
         {
           "cid": "DM-054.c1",
+          "canonical_id": "drug:warfarin",
           "text": "确认使用：warfarin",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-054.c2",
+          "canonical_id": "drug:clarithromycin",
           "text": "确认合并：clarithromycin",
           "src": "medication",
           "rho": 0.85
@@ -2420,12 +2687,14 @@
       "concepts": [
         {
           "cid": "DM-055.c1",
+          "canonical_id": "drug:warfarin",
           "text": "确认使用：warfarin",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-055.c2",
+          "canonical_id": "drug:ketoconazole",
           "text": "确认合并：ketoconazole",
           "src": "medication",
           "rho": 0.85
@@ -2457,12 +2726,14 @@
       "concepts": [
         {
           "cid": "DM-056.c1",
+          "canonical_id": "drug:warfarin",
           "text": "确认使用：warfarin",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-056.c2",
+          "canonical_id": "drug:ritonavir",
           "text": "确认合并：ritonavir",
           "src": "medication",
           "rho": 0.85
@@ -2494,12 +2765,14 @@
       "concepts": [
         {
           "cid": "DM-057.c1",
+          "canonical_id": "drug:warfarin",
           "text": "确认使用：warfarin",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-057.c2",
+          "canonical_id": "drug:omeprazole",
           "text": "确认合并：omeprazole",
           "src": "medication",
           "rho": 0.85
@@ -2531,12 +2804,14 @@
       "concepts": [
         {
           "cid": "DM-058.c1",
+          "canonical_id": "drug:warfarin",
           "text": "确认使用：warfarin",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-058.c2",
+          "canonical_id": "drug:aprepitant",
           "text": "确认合并：aprepitant",
           "src": "medication",
           "rho": 0.85
@@ -2568,12 +2843,14 @@
       "concepts": [
         {
           "cid": "DM-059.c1",
+          "canonical_id": "drug:warfarin",
           "text": "确认使用：warfarin",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-059.c2",
+          "canonical_id": "drug:aspirin",
           "text": "确认合并：aspirin",
           "src": "medication",
           "rho": 0.85
@@ -2605,12 +2882,14 @@
       "concepts": [
         {
           "cid": "DM-061.c1",
+          "canonical_id": "drug:warfarin",
           "text": "确认使用：warfarin",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-061.c2",
+          "canonical_id": "drug:heparin",
           "text": "确认合并：heparin",
           "src": "medication",
           "rho": 0.85
@@ -2642,12 +2921,14 @@
       "concepts": [
         {
           "cid": "DM-062.c1",
+          "canonical_id": "drug:warfarin",
           "text": "确认使用：warfarin",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-062.c2",
+          "canonical_id": "drug:ibuprofen",
           "text": "确认合并：ibuprofen",
           "src": "medication",
           "rho": 0.85
@@ -2679,12 +2960,14 @@
       "concepts": [
         {
           "cid": "DM-063.c1",
+          "canonical_id": "drug:warfarin",
           "text": "确认使用：warfarin",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-063.c2",
+          "canonical_id": "drug:naproxen",
           "text": "确认合并：naproxen",
           "src": "medication",
           "rho": 0.85
@@ -2716,12 +2999,14 @@
       "concepts": [
         {
           "cid": "DM-064.c1",
+          "canonical_id": "drug:warfarin",
           "text": "确认使用：warfarin",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-064.c2",
+          "canonical_id": "otc:garlic",
           "text": "确认合并：garlic",
           "src": "otc_herb",
           "rho": 0.35
@@ -2753,12 +3038,14 @@
       "concepts": [
         {
           "cid": "DM-065.c1",
+          "canonical_id": "drug:warfarin",
           "text": "确认使用：warfarin",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-065.c2",
+          "canonical_id": "otc:ginkgo",
           "text": "确认合并：ginkgo",
           "src": "otc_herb",
           "rho": 0.35
@@ -2790,12 +3077,14 @@
       "concepts": [
         {
           "cid": "DM-066.c1",
+          "canonical_id": "drug:warfarin",
           "text": "确认使用：warfarin",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-066.c2",
+          "canonical_id": "otc:st_johns_wort",
           "text": "确认合并：st. john's wort",
           "src": "otc_herb",
           "rho": 0.35
@@ -2827,12 +3116,14 @@
       "concepts": [
         {
           "cid": "DM-067.c1",
+          "canonical_id": "drug:warfarin",
           "text": "确认使用：warfarin",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-067.c2",
+          "canonical_id": "otc:ginseng",
           "text": "确认合并：ginseng",
           "src": "otc_herb",
           "rho": 0.35
@@ -2864,12 +3155,14 @@
       "concepts": [
         {
           "cid": "DM-068.c1",
+          "canonical_id": "drug:warfarin",
           "text": "确认使用：warfarin",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-068.c2",
+          "canonical_id": "otc:coq10",
           "text": "确认合并：co-enzyme q 10",
           "src": "otc_herb",
           "rho": 0.35
@@ -2901,12 +3194,14 @@
       "concepts": [
         {
           "cid": "DM-069.c1",
+          "canonical_id": "drug:warfarin",
           "text": "确认使用：warfarin",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-069.c2",
+          "canonical_id": "otc:grapefruit_juice",
           "text": "确认合并：grapefruit juice",
           "src": "otc_herb",
           "rho": 0.35
@@ -2938,12 +3233,14 @@
       "concepts": [
         {
           "cid": "DM-070.c1",
+          "canonical_id": "drug:warfarin",
           "text": "确认使用：warfarin",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-070.c2",
+          "canonical_id": "otc:echinacea",
           "text": "确认合并：echinacea",
           "src": "otc_herb",
           "rho": 0.35
@@ -2975,12 +3272,14 @@
       "concepts": [
         {
           "cid": "DM-071.c1",
+          "canonical_id": "drug:warfarin",
           "text": "确认使用：warfarin",
           "src": "medication",
           "rho": 0.85
         },
         {
           "cid": "DM-071.c2",
+          "canonical_id": "otc:goldenseal",
           "text": "确认合并：goldenseal",
           "src": "otc_herb",
           "rho": 0.35

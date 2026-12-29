@@ -1,11 +1,15 @@
-"""Deterministic rule evaluator, clinical loss, regret, and error decomposition.
+"""Deterministic rule evaluator, optional attribute predicate engine, clinical loss,
+and error decomposition.
 
-Zero LLM judge: evaluates boolean concept triggers directly against hidden truth s.
+Zero LLM judge:
+- Backward compatible with binary concept truth dicts `{cid: 0/1}`.
+- Optionally evaluates structured concept `predicate` + `exclude_aliases` against `facts[cid]`
+  for TCM processing, dosage form, dose, duration, washout, and missing-lab conditions.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Set
+from typing import Dict, List, Optional, Set
 
 LOSS_L1_MISS = 100.0
 LOSS_L2_MISS = 20.0
@@ -20,23 +24,90 @@ class Decision:
     total_cost: float = 0.0
 
 
-def eval_trigger(rule: dict, truth: Dict[str, int]) -> bool:
-    """Evaluate a rule's trigger against binary concept truth values.
+def eval_predicate(predicate: dict, fact: dict) -> bool:
+    """Evaluate a minimal typed attribute predicate against one concept fact dict."""
+    if "all_of" in predicate:
+        return all(eval_predicate(sub, fact) for sub in predicate["all_of"])
+    if "any_of" in predicate:
+        return any(eval_predicate(sub, fact) for sub in predicate["any_of"])
 
-    Supports default conjunction of all concepts (`all_and`) when no custom
-    `trigger_groups` are specified: trigger = AND over all concepts in rule.
+    field_name = predicate["field"]
+    if field_name not in fact:
+        return False
+    val = fact[field_name]
+    if "eq" in predicate:
+        return val == predicate["eq"]
+    if "ne" in predicate:
+        return val != predicate["ne"]
+    if "in" in predicate:
+        return val in predicate["in"]
+    if val is None or not isinstance(val, (int, float)):
+        return False
+    if "gt" in predicate:
+        return val > predicate["gt"]
+    if "gte" in predicate:
+        return val >= predicate["gte"]
+    if "lt" in predicate:
+        return val < predicate["lt"]
+    if "lte" in predicate:
+        return val <= predicate["lte"]
+    return False
+
+
+def resolve_concept_truth(
+    rule: dict,
+    truth: Dict[str, int],
+    facts: Optional[Dict[str, dict]] = None,
+) -> Dict[str, int]:
+    """Resolve effective binary truth values for a rule's concepts.
+
+    When `facts` supplies structured attributes for a concept that defines `predicate`
+    (or `raw_term` matching `exclude_aliases`), compute 0/1 deterministically; otherwise
+    fall back directly to `truth[cid]`.
     """
+    if not facts:
+        return truth
+    resolved = dict(truth)
+    for c in rule.get("concepts", []):
+        cid = c["cid"]
+        if cid not in facts:
+            continue
+        fact = facts[cid]
+        # Hard guard against lookalike / wrong-part herbs (e.g. 首乌藤 ≠ 何首乌, 土三七 ≠ 三七)
+        raw_term = str(fact.get("raw_term", "")).strip()
+        if raw_term and any(ex in raw_term for ex in c.get("exclude_aliases", [])):
+            resolved[cid] = 0
+            continue
+        pred = c.get("predicate")
+        if pred:
+            resolved[cid] = int(eval_predicate(pred, fact))
+    return resolved
+
+
+def eval_trigger(
+    rule: dict,
+    truth: Dict[str, int],
+    facts: Optional[Dict[str, dict]] = None,
+) -> bool:
+    """Evaluate a rule's trigger against binary truth (and optional structured facts).
+
+    Uses CNF over `trigger_groups` (conjunction of OR-groups): e.g. [[c1], [c2, c3]] => c1 && (c2 || c3).
+    """
+    eff_truth = resolve_concept_truth(rule, truth, facts=facts)
     groups = rule.get("trigger_groups")
     if groups:
-        # CNF-like list of OR-groups: e.g. [[c1], [c2, c3]] => c1 && (c2 || c3)
-        return all(any(bool(truth.get(cid, 0)) for cid in grp) for grp in groups)
+        return all(any(bool(eff_truth.get(cid, 0)) for cid in grp) for grp in groups)
     cids = [c["cid"] for c in rule.get("concepts", [])]
-    return bool(cids) and all(bool(truth.get(cid, 0)) for cid in cids)
+    return bool(cids) and all(bool(eff_truth.get(cid, 0)) for cid in cids)
 
 
-def active_rules(rules: List[dict], truth: Dict[str, int]) -> Dict[str, str]:
+def active_rules(
+    rules: List[dict],
+    truth: Dict[str, int],
+    facts: Optional[Dict[str, dict]] = None,
+) -> Dict[str, str]:
     """Return {rule_id: severity} for all rules triggered under ground truth."""
-    return {r["rule_id"]: r["severity"] for r in rules if eval_trigger(r, truth)}
+    return {r["rule_id"]: r["severity"] for r in rules if eval_trigger(r, truth, facts=facts)}
 
 
 def decompose_error(rules: List[dict], truth: Dict[str, int], decision: Decision) -> str:
