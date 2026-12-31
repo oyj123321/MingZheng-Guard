@@ -82,7 +82,70 @@ def check(case,omit,replay):
 
 
 @app.get('/')
+@app.get('/workstation')
 def home():
+    return (ROOT/'workstation.html').read_text(encoding='utf-8'), {'Cache-Control':'no-store'}
+
+
+@app.get('/api/workstation/rules')
+def workstation_rules():
+    """Return real Guard + DailyMed rule catalog for the unified blue-white Evidence Library."""
+    items = []
+    try:
+        rj = json.loads((ROOT/'rules.json').read_text(encoding='utf-8'))
+        for r in rj.get('rules', []):
+            if not (r.get('left') or r.get('right')):
+                continue
+            gov = r.get('governance') or {}
+            items.append({
+                'rule_id': r['id'],
+                'severity': gov.get('severity', 'L2'),
+                'title': r.get('title', r['id']),
+                'mechanism': gov.get('section', r.get('tool', '临床规则')),
+                'source': r.get('source', ''),
+                'url': r.get('url', ''),
+            })
+    except OSError:
+        pass
+    # Core TCM / clinical red flags (aligned with Guard v0.28 + Zoe v1)
+    core_tcm = [
+        {'rule_id':'OBS-SKIN','severity':'L1','title':'胰腺癌复诊皮肤瘙痒红旗（缺近期肝功/胆红素）','mechanism':'急症红旗 / 胆道梗阻','source':'Guard v0.28 · 独立红旗防漏报'},
+        {'rule_id':'OBS-NECK','severity':'L1','title':'胰腺癌复诊颈部肿大红旗（排查淋巴结转移）','mechanism':'急症红旗 / 肿瘤进展','source':'Guard v0.28 · 独立红旗防漏报'},
+        {'rule_id':'TCM-HSW-RAW','severity':'L1','title':'生何首乌 / 未标明生制规格（排除首乌藤/夜交藤）','mechanism':'肝毒性 / 炮制','source':'《中国药典》 / NMPA 肝损伤通报'},
+        {'rule_id':'TCM-HYZ','severity':'L1','title':'黄药子（散剂直接冲服 / 高危基线）强肝毒风险','mechanism':'肝毒性 / 剂型与剂量','source':'Guard v0.28 / Zoe v1'},
+        {'rule_id':'TCM-DUAL-LIVER','severity':'L1','title':'双重高危肝毒中药叠加（9 味肝毒池 ≥2 味）','mechanism':'肝毒性叠加','source':'Guard v0.28 / Zoe v1'},
+        {'rule_id':'TCM-GC-HZ','severity':'L2','title':'十八反配伍复核（甘草 × 海藻）','mechanism':'中药配伍禁忌','source':'《中国药典》十八反核对项'},
+        {'rule_id':'TCM-19WEI','severity':'L2','title':'十九畏配伍复核（人参 × 五灵脂 / 平消胶囊）','mechanism':'中药配伍禁忌','source':'北京市药监局附录 III CN28-RS'},
+        {'rule_id':'TCM-TOX-PROC','severity':'L1','title':'毒性饮片（附子/川乌/草乌/生半夏）炮制与先煎核定','mechanism':'毒性药材 / 炮制先煎','source':'《中国药典》毒性饮片管理要求'},
+        {'rule_id':'RX-TEG','severity':'L1','title':'替吉奥（替加氟）× 卡培他滨/氟尿嘧啶（7 天洗脱禁忌）','mechanism':'氟尿嘧啶类叠加毒性','source':'替吉奥胶囊说明书【禁忌】'},
+        {'rule_id':'TCM-BLEED','severity':'L3','title':'活血化瘀药（当归/川芎/丹参/红花/三七，排除土三七）× 抗凝/胃炎','mechanism':'出血风险旁注留意','source':'Guard v0.28 临床旁注'},
+    ]
+    items.extend(core_tcm)
+    names = PUBLIC.get('names') or {}
+    seen_pairs = set()
+    for idx, row in enumerate(PUBLIC.get('rules') or [], 1):
+        if len(row) < 4:
+            continue
+        a, b, sec, mech = str(row[0]), str(row[1]), str(row[2]), str(row[3])
+        key = tuple(sorted([a.lower(), b.lower()]))
+        if key in seen_pairs or key == ('irinotecan', "st. john's wort"):
+            continue
+        seen_pairs.add(key)
+        cn_a = f"{a}（{names[a]}）" if a in names else a
+        cn_b = f"{b}（{names[b]}）" if b in names else b
+        sev = 'L1' if mech in ('出血相关资料','联合诱导剂','CYP3A4 诱导','联合抑制剂','抗凝相关资料','代谢抑制') else 'L2'
+        items.append({
+            'rule_id': f'DM-{idx:03d}',
+            'severity': sev,
+            'title': f'{cn_a} × {cn_b}',
+            'mechanism': mech,
+            'source': f'FDA DailyMed:{a} §{sec}',
+        })
+    return jsonify(total=len(items), rules=items)
+
+
+@app.get('/legacy')
+def legacy_home():
     from rulebook import payload
     from knowledge import DATA
     from policy import load
@@ -120,11 +183,6 @@ def benchmark_page():
 @app.get('/lab')
 def lab():
     return themed((ROOT/'index.html').read_text(encoding='utf8'), 'lab')
-
-
-@app.get('/workstation')
-def workstation():
-    return (ROOT/'workstation.html').read_text(encoding='utf-8'), {'Cache-Control':'no-store'}
 
 
 @app.get('/api/check')

@@ -13,7 +13,7 @@
 @media(max-width:420px){.sidebar{width:52px;padding-left:5px;padding-right:5px}.side-link{width:38px;height:38px}.main-column{margin-left:52px}.workspace{padding-left:9px;padding-right:9px}.workflow-copy p{font-size:10px}.step-node{min-width:89px}.step-text b{font-size:8px}.case-tabs{gap:12px}.input-toolbar{align-items:flex-start;gap:8px;flex-direction:column}.toolbar-actions{width:100%}.toolbar-actions button{flex:1}.formulation-side{grid-template-columns:1fr}.formulation-side .summary-card,.formulation-side .workflow-tip{grid-column:1/-1}.final-table-head,.final-herb{grid-template-columns:.8fr 1.7fr .65fr;gap:5px;padding-left:6px;padding-right:6px}.risk-legend{gap:7px;font-size:7px}.risk-head-copy b{font-size:8px}.risk-head-copy small{font-size:7px}}
 @media print{.sidebar,.topbar,.workflow-header,.notice,.confirm-side,.workspace-footer,.signed-banner{display:none!important}.main-column{margin:0}.workspace{padding:0;max-width:none}.confirm-layout{display:block}.final-order{border:0;box-shadow:none}}
 
-/* Tailwind Preflight equivalent + readable clinical typography scale (matching 100% zoom visual weight) */
+/* Tailwind Preflight equivalent + calibrated Benheng clinical typography scale */
 h1,h2,h3,h4,p{margin:0;font-size:inherit;font-weight:inherit}
 body{font-size:14px!important}
 .brand strong{font-size:17px!important}
@@ -38,7 +38,7 @@ body{font-size:14px!important}
 .input-toolbar-label span{font-size:12px!important}
 .quiet-button,.outline-button,.text-button{font-size:13px!important}
 .primary-button{font-size:14px!important}
-.case-textarea{font-size:14px!important;line-height:1.8!important;min-height:260px!important}
+.case-textarea{font-size:14px!important;line-height:1.8!important;min-height:245px!important}
 .textarea-footer{font-size:12.5px!important}
 .patient-panel h3{font-size:18px!important;font-weight:650!important}
 .patient-panel h3 small,.patient-caption{font-size:12.5px!important}
@@ -55,85 +55,133 @@ body{font-size:14px!important}
 .evidence-caveat,.source-link b,.source-link small{font-size:12px!important}
 .workspace-footer{font-size:12px!important}
 
-/* MingZheng-Guard fusion extensions on top of Benheng design system */
+/* Fusion extensions */
 .case-select-pill{
   padding:6px 11px;border:1px solid #d7e1ee;border-radius:8px;background:#f8fbff;
-  color:#25364a;font-size:13px;max-width:300px;outline:none;cursor:pointer;
+  color:#25364a;font-size:13px;max-width:310px;outline:none;cursor:pointer;
 }
 .case-select-pill:focus{border-color:#1b5faf;box-shadow:0 0 0 3px rgba(27,95,175,.12)}
 .proc-select{
   border:1px solid #d7e1ee;border-radius:8px;padding:5px 7px;background:#fff;
-  color:#25364a;font-size:12px;outline:none;
+  color:#25364a;outline:none;
 }
-.proc-select:focus{border-color:#1b5faf}
+.subtab-box{
+  border:1px dashed #c5d6ec;background:#f9fbff;border-radius:12px;padding:18px;
+  margin-bottom:12px;display:flex;flex-direction:column;gap:12px;
+}
+.ocr-drop{
+  border:1.5px dashed #9cb8de;border-radius:10px;background:#fff;padding:22px;
+  text-align:center;cursor:pointer;transition:.15s;
+}
+.ocr-drop:hover{border-color:#1b5faf;background:#f2f7fe}
+.ocr-preview-row{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.ocr-thumb{max-width:190px;max-height:130px;border-radius:8px;border:1px solid #d7e1ee;object-fit:cover}
+.voice-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  background:#fff;border:1px solid #dbe5f2;border-radius:10px;padding:14px 16px;
+}
+.voice-pulse{
+  width:10px;height:10px;border-radius:50%;background:#94a3b8;display:inline-block;margin-right:8px;
+}
+.voice-pulse.live{background:#dc2626;box-shadow:0 0 0 5px rgba(220,38,38,.18)}
+.intake-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.intake-chip{
+  font-size:12px;padding:3px 9px;border-radius:999px;background:#eef5fd;
+  border:1px solid #cde0f7;color:#1b4f8c;
+}
+.intake-chip.warn{background:#fef3c7;border-color:#f5d08a;color:#92400e}
+
+/* Inline Red/Green Rule Network */
 .net-card{
   margin-top:16px;background:#fff;border:1px solid #e2eaf3;border-radius:14px;padding:16px 18px;
 }
 .net-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
-.net-head b{font-size:13px;color:#1b2b3e}
-.net-legend{font-size:11.5px;color:#62748b;display:flex;gap:12px}
+.net-head b{font-size:14px;color:#1b2b3e}
+.net-legend{font-size:12px;color:#62748b;display:flex;gap:12px}
 .net-detail{
-  margin-top:10px;font-size:12px;padding:9px 12px;border-radius:9px;
+  margin-top:10px;font-size:12.5px;padding:9px 12px;border-radius:9px;
   background:#f2f7fd;color:#1b4b86;border:1px solid #d4e4f7;
 }
 .net-node{cursor:pointer}
 .net-node:hover rect{stroke-width:2.2}
+
+/* Rp. Attachment extras */
 .rp-flag-box{
   border:1px solid #f2c2c2;background:#fff6f6;border-radius:10px;padding:11px 14px;
-  margin-bottom:14px;font-size:12.5px;color:#8a1f1f;line-height:1.6;
+  margin-bottom:14px;font-size:13px;color:#8a1f1f;line-height:1.6;
 }
 .rp-pharm-grid{
   display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px;
-  padding-top:14px;border-top:1px solid #e2eaf3;font-size:12px;
+  padding-top:14px;border-top:1px solid #e2eaf3;font-size:12.5px;
 }
 .rp-pharm-cell{
   border:1px solid #d7e1ee;border-radius:8px;padding:8px 10px;min-height:52px;color:#3d5068;background:#fbfdff;
 }
 .rp-dual-box{
   margin-top:14px;border:1.5px dashed #c62828;border-radius:10px;padding:12px 14px;
-  background:#fff8f8;display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:12.5px;
+  background:#fff8f8;display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;
 }
 .override-panel{
   margin-top:14px;border:1px solid #f2c2c2;background:#fff8f8;border-radius:12px;
   padding:14px;display:flex;flex-direction:column;gap:10px;
 }
 .override-panel textarea{
-  width:100%;min-height:74px;border:1px solid #e5b8b8;border-radius:8px;padding:9px 10px;
-  background:#fff;resize:vertical;font-size:12.5px;outline:none;
+  width:100%;min-height:76px;border:1px solid #e5b8b8;border-radius:8px;padding:9px 10px;
+  background:#fff;resize:vertical;font-size:13.5px;outline:none;
 }
 .override-panel textarea:focus{border-color:#c62828;box-shadow:0 0 0 3px rgba(198,40,40,.1)}
+.herb-warn-txt{color:#c62828!important;font-weight:600}
+
+/* Evidence Library & Audit views (unified blue-white) */
+.filter-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.search-input{
+  flex:1;min-width:220px;padding:9px 12px;border:1px solid #d7e1ee;border-radius:9px;
+  background:#fff;font-size:13.5px;outline:none;
+}
+.search-input:focus{border-color:#1b5faf;box-shadow:0 0 0 3px rgba(27,95,175,.1)}
+.pill-filter{
+  padding:7px 14px;border-radius:999px;border:1px solid #d7e1ee;background:#fff;
+  color:#4e6077;font-size:13px;cursor:pointer;
+}
+.pill-filter.active{background:#1b5faf;color:#fff;border-color:#1b5faf}
+.rules-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.rules-table th{
+  text-align:left;padding:10px 12px;border-bottom:1px solid #e2eaf3;
+  background:#f8fbff;color:#5a6b82;font-size:12.5px;font-weight:650;
+}
+.rules-table td{padding:10px 12px;border-bottom:1px solid #eef3f9;vertical-align:top}
+.audit-item{
+  display:flex;gap:12px;align-items:flex-start;padding:11px 14px;border-bottom:1px solid #eef3f9;font-size:13.5px;
+}
+.audit-time{font-family:Consolas,monospace;font-size:12px;color:#7a8ba1;white-space:nowrap;padding-top:2px}
 .toast-pop{
   position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
   background:#182b43;color:#fff;padding:10px 18px;border-radius:10px;
-  font-size:12.5px;box-shadow:0 10px 28px rgba(15,35,62,.25);z-index:999;display:none;
-}
-.herb-warn-txt{color:#c62828!important;font-weight:600}
-@media print{
-  .rp-pharm-cell{break-inside:avoid}
+  font-size:13px;box-shadow:0 10px 28px rgba(15,35,62,.25);z-index:999;display:none;
 }
 
 </style>
 </head>
 <body>
 <div class="app-shell">
-  <!-- LEFT LIGHT SIDEBAR (Benheng exact structure) -->
+  <!-- UNIFIED LIGHT SIDEBAR -->
   <aside class="sidebar">
     <div class="brand">
       <div class="brand-mark"><span>明</span><i></i></div>
       <div><strong>明证 Guard</strong><span>中医处方安全工作台</span></div>
     </div>
     <div class="nav-section-label">工作空间</div>
-    <button class="side-link selected" id="navWork">
+    <button class="side-link selected" data-view="workbench">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
       <span>处方工作台</span><span class="nav-pip"></span>
     </button>
-    <a class="side-link" href="/" style="text-decoration:none">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-      <span>质控 / 审计</span>
-    </a>
-    <button class="side-link" id="navRulesBtn">
+    <button class="side-link" data-view="rules">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/></svg>
       <span>循证规则库</span>
+    </button>
+    <button class="side-link" data-view="audit">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span>质控 / 审计</span>
     </button>
 
     <div class="sidebar-rule"></div>
@@ -149,14 +197,14 @@ body{font-size:14px!important}
       <p>开单前安全副驾：不代开方，确认后丢弃原始音频，不替代 HIS。</p>
       <span><span class="status-dot"></span>确定性规则引擎</span>
     </div>
-    <div class="sidebar-footer"><span>明证 Guard</span><span>v0.29 · 融合版</span></div>
+    <div class="sidebar-footer"><span>明证 Guard</span><span>v0.29 · 全站统一版</span></div>
   </aside>
 
   <!-- MAIN COLUMN -->
   <main class="main-column">
     <header class="topbar">
       <div class="topbar-context">
-        <div class="crumb">处方工作台 <span style="opacity:.45">›</span> <span id="crumbStep">录入病例</span></div>
+        <div class="crumb"><span id="crumbSpace">处方工作台</span> <span style="opacity:.45">›</span> <span id="crumbStep">录入病例</span></div>
         <select id="caseSelect" class="case-select-pill" aria-label="切换演示病例"></select>
       </div>
       <div class="topbar-right">
@@ -170,214 +218,277 @@ body{font-size:14px!important}
     </header>
 
     <div class="workspace">
-      <!-- HERO WORKFLOW HEADER + HORIZONTAL STEPPER (Benheng exact structure) -->
-      <div class="workflow-header">
-        <div class="workflow-copy">
-          <span class="eyebrow">处方安全流程 <span>·</span> 第 <span id="stepNumText">1</span> 步，共 4 步</span>
-          <h1><span id="stepTitleText">录入病例</span><span class="title-period">。</span></h1>
-          <p id="stepSubText">整理诊疗信息，让每个临床决定都有据可循。</p>
+      <!-- ==================== VIEW 1: WORKBENCH (4 STEPS) ==================== -->
+      <div id="view-workbench">
+        <div class="workflow-header">
+          <div class="workflow-copy">
+            <span class="eyebrow">处方安全流程 <span>·</span> 第 <span id="stepNumText">1</span> 步，共 4 步</span>
+            <h1><span id="stepTitleText">录入病例</span><span class="title-period">。</span></h1>
+            <p id="stepSubText">整理诊疗信息，让每个临床决定都有据可循。</p>
+          </div>
+          <div class="stepper" id="stepper"></div>
         </div>
-        <div class="stepper" id="stepper"></div>
-      </div>
 
-      <!-- STEP 1: CASE INTAKE -->
-      <div id="pane-0">
-        <div class="case-grid">
-          <section class="panel case-input-panel">
-            <div class="section-title">
-              <div class="section-icon">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
-              </div>
-              <h2>病例信息</h2>
-              <div class="section-trailing"><span class="saved-status"><span class="status-dot"></span>本地即时同步</span></div>
-            </div>
-
-            <div class="case-tabs" id="intakeTabs">
-              <button class="active" data-tab="text">病历文本</button>
-              <button data-tab="ocr">影像识别 (OCR)</button>
-              <button data-tab="voice">语音转录 (选配)</button>
-            </div>
-
-            <div class="input-toolbar">
-              <div class="input-toolbar-label" id="toolbarLabel">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                病历内容 <span>支持粘贴外院处方或复诊记录</span>
-              </div>
-              <div class="toolbar-actions">
-                <button class="quiet-button" id="btnOcrPick">OCR 拍照识别</button>
-                <button class="quiet-button" id="btnVoiceSim">语音转草稿</button>
-                <input id="ocrFile" type="file" accept="image/jpeg,image/png" class="visually-hidden">
-              </div>
-            </div>
-
-            <textarea class="case-textarea" id="caseNote" aria-label="病历内容"></textarea>
-
-            <div class="textarea-footer">
-              <span><span class="status-dot"></span><span id="intakeHint">医生核对修正后进入拟方 · 确认后不留存原始音频</span></span>
-              <span id="charCount">0 字符</span>
-            </div>
-            <div class="case-actions">
-              <button class="text-button" id="btnClearNote">清空内容</button>
-              <button class="primary-button" id="btnToStep2">确认病例信息 →</button>
-            </div>
-          </section>
-
-          <aside class="case-side">
-            <section class="panel patient-panel" id="patientPanel"></section>
-            <section class="panel medication-panel" id="medPanel"></section>
-            <div class="evidence-note">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-              <span><b>安全提示</b>完整记录在用西药与院外自服中成药/保健品，确定性规则引擎将在开方前秒查。</span>
-            </div>
-          </aside>
-        </div>
-      </div>
-
-      <!-- STEP 2: PRESCRIPTION -->
-      <div id="pane-1" style="display:none">
-        <div class="formulation-layout">
-          <section class="panel rx-panel">
-            <div class="panel-heading-row">
+        <!-- STEP 1: CASE INTAKE (Full Text + OCR + Voice Tabs) -->
+        <div id="pane-0">
+          <div class="case-grid">
+            <section class="panel case-input-panel">
               <div class="section-title">
                 <div class="section-icon">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
                 </div>
-                <h2>拟定处方</h2>
-                <div class="section-trailing"><span class="count-pill" id="rxCountStep2">0 味药材</span></div>
+                <h2>病例信息</h2>
+                <div class="section-trailing"><span class="saved-status"><span class="status-dot"></span>本地即时同步</span></div>
               </div>
-              <button class="quiet-button" id="btnRestoreRx">恢复本例拟方</button>
-            </div>
 
-            <div class="rx-table-wrap">
-              <table class="rx-table">
-                <thead>
-                  <tr>
-                    <th>药材名称</th>
-                    <th>炮制规格</th>
-                    <th>剂量</th>
-                    <th>剂型 / 用法</th>
-                    <th>来源</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody id="rxBodyStep2"></tbody>
-              </table>
-            </div>
-
-            <div class="add-herb-row">
-              <div class="add-input-wrap">
-                <input id="addName" placeholder="输入药材名称添加（如：玄参、麦冬、首乌藤）…">
+              <div class="case-tabs" id="intakeTabs">
+                <button class="active" data-tab="text">病历文本</button>
+                <button data-tab="ocr">影像识别</button>
+                <button data-tab="voice">语音转录</button>
               </div>
-              <button class="outline-button" id="btnAddHerb">+ 添加药材</button>
-            </div>
-            <div class="rx-panel-footer">
-              <span>医生自主辨证开方，系统不代开整方。</span>
-              <span id="selfCountStep2">0 项患者自备</span>
-            </div>
-          </section>
 
-          <aside class="formulation-side">
-            <section class="panel summary-card" id="summaryCardStep2"></section>
-            <section class="workflow-tip">
-              <div class="tip-icon">✦</div>
-              <div><b>处方拟定提示</b><p>患者自备草药/中成药请勾选「患者自备」，核查时将与院内处方合并判别。</p></div>
+              <!-- Subpanel: OCR -->
+              <div id="subtab-ocr" class="subtab-box" style="display:none">
+                <div class="ocr-drop" id="ocrDrop">
+                  <b style="display:block;font-size:14px;color:#1b5faf">点击选择或拖拽外院处方 / 检查单图片（JPEG / PNG）</b>
+                  <span style="font-size:12.5px;color:#62748b">优先调用后端 RapidOCR（/api/ocr），自动转 JPEG 校验，仅限合成资料</span>
+                </div>
+                <div id="ocrPreviewRow" class="ocr-preview-row" style="display:none">
+                  <img id="ocrThumb" class="ocr-thumb" alt="处方预览">
+                  <div style="flex:1;min-width:220px">
+                    <div id="ocrStatus" style="font-size:13px;font-weight:600;color:#1b2b3e;margin-bottom:6px">等待识别…</div>
+                    <textarea id="ocrResultBox" style="width:100%;min-height:84px;border:1px solid #d7e1ee;border-radius:8px;padding:8px;font-size:13px"></textarea>
+                  </div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button class="quiet-button" id="btnOcrSample">加载合成外院处方识别示例</button>
+                  <button class="primary-button" id="btnApplyOcr" style="display:none">确认核对并写入病历</button>
+                </div>
+              </div>
+
+              <!-- Subpanel: Voice -->
+              <div id="subtab-voice" class="subtab-box" style="display:none">
+                <div class="voice-bar">
+                  <div>
+                    <span class="voice-pulse" id="voicePulse"></span>
+                    <b id="voiceTitle" style="font-size:14px">语音转草稿（选配）</b>
+                    <div style="font-size:12px;color:#62748b;margin-top:2px">仅用于省打字；确认填入病历后原始音频立即丢弃，不留存当证明。</div>
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button class="primary-button" id="btnVoiceToggle">开始实时听写</button>
+                    <button class="quiet-button" id="btnVoiceSample">插入模拟口述草稿</button>
+                  </div>
+                </div>
+                <textarea id="voiceDraft" placeholder="实时语音转录草稿将显示在此，医师核对后再写入病历…" style="width:100%;min-height:78px;border:1px solid #d7e1ee;border-radius:8px;padding:9px;font-size:13.5px;background:#fff"></textarea>
+                <div style="display:flex;justify-content:flex-end;gap:8px">
+                  <button class="quiet-button" id="btnDiscardVoice">清空草稿</button>
+                  <button class="primary-button" id="btnApplyVoice">确认写入病历并丢弃音频</button>
+                </div>
+              </div>
+
+              <div class="input-toolbar">
+                <div class="input-toolbar-label" id="toolbarLabel">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  病历内容 <span>支持粘贴文本或由影像/语音填入</span>
+                </div>
+                <div class="toolbar-actions">
+                  <button class="quiet-button" id="btnRunIntake">扫描提取实体</button>
+                  <button class="quiet-button" id="btnQuickOcr">OCR 拍照识别</button>
+                  <button class="quiet-button" id="btnQuickVoice">语音转录</button>
+                  <input id="ocrFile" type="file" accept="image/jpeg,image/png,image/webp" class="visually-hidden">
+                </div>
+              </div>
+
+              <textarea class="case-textarea" id="caseNote" aria-label="病历内容"></textarea>
+              <div id="intakeTags" class="intake-tags"></div>
+
+              <div class="textarea-footer">
+                <span><span class="status-dot"></span><span id="intakeHint">医生核对修正后进入拟方 · 确认后不留存原始音频</span></span>
+                <span id="charCount">0 字符</span>
+              </div>
+              <div class="case-actions">
+                <button class="text-button" id="btnClearNote">清空内容</button>
+                <button class="primary-button" id="btnToStep2">确认病例信息 →</button>
+              </div>
             </section>
-            <button class="primary-button full-button" id="btnToStep3">提交处方并核查 →</button>
-            <span class="button-footnote">提交后仍可在核查页实时编辑处方</span>
-          </aside>
+
+            <aside class="case-side">
+              <section class="panel patient-panel" id="patientPanel"></section>
+              <section class="panel medication-panel" id="medPanel"></section>
+              <div class="evidence-note">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                <span><b>安全提示</b>完整记录在用西药与院外自服中成药/保健品，确定性规则引擎将在开方前秒查。</span>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <!-- STEP 2: PRESCRIPTION -->
+        <div id="pane-1" style="display:none">
+          <div class="formulation-layout">
+            <section class="panel rx-panel">
+              <div class="panel-heading-row">
+                <div class="section-title">
+                  <div class="section-icon">药</div>
+                  <h2>拟定处方</h2>
+                  <div class="section-trailing"><span class="count-pill" id="rxCountStep2">0 味药材</span></div>
+                </div>
+                <button class="quiet-button" id="btnRestoreRx">恢复本例拟方</button>
+              </div>
+              <div class="rx-table-wrap">
+                <table class="rx-table">
+                  <thead><tr><th>药材名称</th><th>炮制规格</th><th>剂量</th><th>剂型 / 用法</th><th>来源</th><th></th></tr></thead>
+                  <tbody id="rxBodyStep2"></tbody>
+                </table>
+              </div>
+              <div class="add-herb-row">
+                <div class="add-input-wrap"><input id="addName" placeholder="输入药材名称添加（如：玄参、麦冬、首乌藤）…"></div>
+                <button class="outline-button" id="btnAddHerb">+ 添加药材</button>
+              </div>
+              <div class="rx-panel-footer">
+                <span>医生自主辨证开方，系统不代开整方。</span>
+                <span id="selfCountStep2">0 项患者自备</span>
+              </div>
+            </section>
+            <aside class="formulation-side">
+              <section class="panel summary-card" id="summaryCardStep2"></section>
+              <section class="workflow-tip">
+                <div class="tip-icon">✦</div>
+                <div><b>处方拟定提示</b><p>患者自备草药/中成药请勾选「患者自备」，核查时将与院内处方合并判别。</p></div>
+              </section>
+              <button class="primary-button full-button" id="btnToStep3">提交处方并核查 →</button>
+              <span class="button-footnote">提交后仍可在核查页实时编辑处方</span>
+            </aside>
+          </div>
+        </div>
+
+        <!-- STEP 3: RISK CHECK -->
+        <div id="pane-2" style="display:none">
+          <div class="risk-summary-strip" id="riskStrip"></div>
+          <div class="risk-workspace">
+            <section class="panel editable-rx-panel">
+              <div class="panel-heading-row">
+                <div class="section-title">
+                  <div class="section-icon">药</div>
+                  <h2>当前处方</h2>
+                  <div class="section-trailing"><span class="count-pill" id="rxCountStep3">0 味</span></div>
+                </div>
+                <span class="live-edit-tag"><span class="status-dot"></span>可实时编辑</span>
+              </div>
+              <p class="rx-caption">修改处方后自动重置签核与例外理由；患者自备药材已一并纳入检查。</p>
+              <div class="risk-rx-list" id="rxListStep3"></div>
+              <div class="net-card">
+                <div class="net-head">
+                  <b>避坑规则网络（点击节点查看说明）</b>
+                  <span class="net-legend">
+                    <span style="color:#c62828">- - 红虚线：规避/拦截</span>
+                    <span style="color:#166534">— 绿实线：低肝负荷参考方向</span>
+                  </span>
+                </div>
+                <div id="ruleNetWrap"></div>
+                <div id="ruleNetDetail" class="net-detail">点击图中任意节点，查看对应拦截机理或低肝负荷参考方向。</div>
+              </div>
+            </section>
+            <aside class="risk-right-column">
+              <section class="risk-list-section">
+                <div class="risk-list-heading">
+                  <div><span class="eyebrow">确定性规则引擎结果</span><h2>风险提示 <span id="riskTotalCount">0</span></h2></div>
+                  <button class="quiet-button" id="btnRecheck">重新核查</button>
+                </div>
+                <div class="risk-legend">
+                  <span><i class="legend-l1"></i>L1 默认拦停</span>
+                  <span><i class="legend-l2"></i>L2 人工复核</span>
+                  <span><i class="legend-l3"></i>L3 旁注留意</span>
+                </div>
+                <div class="risk-cards" id="riskCards"></div>
+                <div id="overridePanel" class="override-panel" style="display:none">
+                  <b style="color:#b91c1c;font-size:13.5px">存在未解除的 L1 高危风险：必须修方，或填写 ≥10 字临床理由触发双签例外</b>
+                  <textarea id="rationaleInput" placeholder="请输入至少 10 字的临床保留理由…"></textarea>
+                  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                    <button class="primary-button" style="background:#c62828" id="btnRecordOverride">记录高危例外理由</button>
+                    <span id="overrideState" style="font-size:12.5px;color:#62748b"></span>
+                  </div>
+                </div>
+                <div style="display:flex;gap:10px;margin-top:16px">
+                  <button class="outline-button" id="btnBackStep2">← 返回拟方</button>
+                  <button class="primary-button" style="flex:1;justify-content:center" id="btnToStep4">继续医师确认 →</button>
+                </div>
+              </section>
+            </aside>
+          </div>
+        </div>
+
+        <!-- STEP 4: CONFIRM & RP. SHEET -->
+        <div id="pane-3" style="display:none">
+          <div class="confirm-layout">
+            <section class="panel final-order" id="rpSheet"></section>
+            <aside class="confirm-side">
+              <section class="panel review-card" id="confirmReviewCard"></section>
+              <section class="panel signature-card">
+                <div class="section-title"><div class="section-icon">✓</div><h2>医师确认与回传 HIS</h2></div>
+                <label class="doctor-field-label" for="docName">确认医师姓名 <span>*</span></label>
+                <div class="doctor-field"><input id="docName" placeholder="请输入医师姓名"></div>
+                <label class="confirm-check">
+                  <input type="checkbox" id="docAgree">
+                  <span class="fake-check" id="docAgreeMark"></span>
+                  <span>我已复核处方与全部提示，由医师承担最终处方决策。</span>
+                </label>
+                <button class="primary-button full-button sign-button" id="btnSign">签名确认处方</button>
+                <button class="export-button" id="btnCopyHIS" style="margin-top:8px">一键复制修订后纯文本回贴 HIS</button>
+                <button class="export-button" onclick="window.print()" style="margin-top:8px">打印白底 Rp. 安全核对附单</button>
+                <button class="outline-button full-button" id="btnEditFromConfirm" style="margin-top:8px;justify-content:center">← 修改处方（将重置签核）</button>
+              </section>
+            </aside>
+          </div>
         </div>
       </div>
 
-      <!-- STEP 3: RISK CHECK -->
-      <div id="pane-2" style="display:none">
-        <div class="risk-summary-strip" id="riskStrip"></div>
-        <div class="risk-workspace">
-          <section class="panel editable-rx-panel">
-            <div class="panel-heading-row">
-              <div class="section-title">
-                <div class="section-icon">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
-                </div>
-                <h2>当前处方</h2>
-                <div class="section-trailing"><span class="count-pill" id="rxCountStep3">0 味</span></div>
-              </div>
-              <span class="live-edit-tag"><span class="status-dot"></span>可实时编辑</span>
-            </div>
-            <p class="rx-caption">修改处方后自动重置签核与例外理由；患者自备药材已一并纳入检查。</p>
-            <div class="risk-rx-list" id="rxListStep3"></div>
-
-            <!-- Inline Red/Green Rule Network SVG -->
-            <div class="net-card">
-              <div class="net-head">
-                <b>避坑规则网络（点击节点查看说明）</b>
-                <span class="net-legend">
-                  <span style="color:#c62828">- - 红虚线：规避/拦截</span>
-                  <span style="color:#166534">— 绿实线：低肝负荷参考方向</span>
-                </span>
-              </div>
-              <div id="ruleNetWrap"></div>
-              <div id="ruleNetDetail" class="net-detail">点击图中任意节点，查看对应拦截机理或低肝负荷参考方向。</div>
-            </div>
-          </section>
-
-          <aside class="risk-right-column">
-            <section class="risk-list-section">
-              <div class="risk-list-heading">
-                <div><span class="eyebrow">确定性规则引擎结果</span><h2>风险提示 <span id="riskTotalCount">0</span></h2></div>
-                <button class="quiet-button" id="btnRecheck">重新核查</button>
-              </div>
-              <div class="risk-legend">
-                <span><i class="legend-l1"></i>L1 默认拦停</span>
-                <span><i class="legend-l2"></i>L2 人工复核</span>
-                <span><i class="legend-l3"></i>L3 旁注留意</span>
-              </div>
-              <div class="risk-cards" id="riskCards"></div>
-
-              <div id="overridePanel" class="override-panel" style="display:none">
-                <b style="color:#b91c1c;font-size:13px">存在未解除的 L1 高危风险：必须修方，或填写 ≥10 字临床理由触发双签例外</b>
-                <textarea id="rationaleInput" placeholder="请输入至少 10 字的临床保留理由…"></textarea>
-                <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-                  <button class="primary-button" style="background:#c62828" id="btnRecordOverride">记录高危例外理由</button>
-                  <span id="overrideState" style="font-size:12px;color:#62748b"></span>
-                </div>
-              </div>
-
-              <div style="display:flex;gap:10px;margin-top:16px">
-                <button class="outline-button" id="btnBackStep2">← 返回拟方</button>
-                <button class="primary-button" style="flex:1;justify-content:center" id="btnToStep4">继续医师确认 →</button>
-              </div>
-            </section>
-          </aside>
+      <!-- ==================== VIEW 2: EVIDENCE RULE LIBRARY (UNIFIED BLUE-WHITE) ==================== -->
+      <div id="view-rules" style="display:none">
+        <div class="workflow-header">
+          <div class="workflow-copy">
+            <span class="eyebrow">明证 Guard · 确定性规则底座</span>
+            <h1>循证规则库<span class="title-period">。</span></h1>
+            <p>所有拦截规则均来自药典、FDA DailyMed 与临床复核草案，可按等级和关键词即时检索。</p>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <span class="count-pill" id="rulesCountPill">加载中…</span>
+          </div>
         </div>
+        <section class="panel">
+          <div class="filter-row">
+            <input class="search-input" id="ruleSearch" placeholder="搜索规则编号、药材名、西药名或机制（如：何首乌、irinotecan、warfarin）…">
+            <button class="pill-filter active" data-sev="ALL">全部</button>
+            <button class="pill-filter" data-sev="L1">L1 默认拦停</button>
+            <button class="pill-filter" data-sev="L2">L2 人工复核</button>
+            <button class="pill-filter" data-sev="L3">L3 旁注留意</button>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="rules-table">
+              <thead><tr><th style="width:120px">编号</th><th style="width:76px">等级</th><th>规则名称</th><th style="width:180px">机制分类</th><th style="width:240px">循证出处</th></tr></thead>
+              <tbody id="rulesTableBody"></tbody>
+            </table>
+          </div>
+        </section>
       </div>
 
-      <!-- STEP 4: CONFIRM & WHITE RP. ATTACHMENT -->
-      <div id="pane-3" style="display:none">
-        <div class="confirm-layout">
-          <section class="panel final-order" id="rpSheet"></section>
-          <aside class="confirm-side">
-            <section class="panel review-card" id="confirmReviewCard"></section>
-            <section class="panel signature-card">
-              <div class="section-title">
-                <div class="section-icon">✓</div>
-                <h2>医师确认与回传 HIS</h2>
-              </div>
-              <label class="doctor-field-label" for="docName">确认医师姓名 <span>*</span></label>
-              <div class="doctor-field">
-                <input id="docName" placeholder="请输入医师姓名">
-              </div>
-              <label class="confirm-check">
-                <input type="checkbox" id="docAgree">
-                <span class="fake-check" id="docAgreeMark"></span>
-                <span>我已复核处方与全部提示，由医师承担最终处方决策。</span>
-              </label>
-              <button class="primary-button full-button sign-button" id="btnSign">签名确认处方</button>
-              <button class="export-button" id="btnCopyHIS" style="margin-top:8px">一键复制修订后纯文本回贴 HIS</button>
-              <button class="export-button" onclick="window.print()" style="margin-top:8px">打印白底 Rp. 安全核对附单</button>
-              <button class="outline-button full-button" id="btnEditFromConfirm" style="margin-top:8px;justify-content:center">← 修改处方（将重置签核）</button>
-            </section>
-          </aside>
+      <!-- ==================== VIEW 3: QC & AUDIT LOG (UNIFIED BLUE-WHITE) ==================== -->
+      <div id="view-audit" style="display:none">
+        <div class="workflow-header">
+          <div class="workflow-copy">
+            <span class="eyebrow">明证 Guard · 药师复核与留痕</span>
+            <h1>质控 / 审计<span class="title-period">。</span></h1>
+            <p>完整记录本次问诊的录入提取、改方动作、红灯拦截与例外签核轨迹，支持一键导出。</p>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button class="primary-button" id="btnExportAudit">导出审计轨迹 JSON</button>
+            <a class="outline-button" href="/legacy" style="text-decoration:none">旧版深色诊断页 ↗</a>
+          </div>
         </div>
+        <section class="panel">
+          <div class="section-title"><div class="section-icon">录</div><h2>本次会话操作与核查轨迹</h2><div class="section-trailing"><span class="count-pill" id="auditCountPill">0 条</span></div></div>
+          <div id="auditList" style="margin-top:8px"></div>
+        </section>
       </div>
 
       <footer class="workspace-footer">
@@ -485,7 +596,9 @@ const CASES = {
 };
 
 let state = {
+  view: "workbench",
   step: 0,
+  intakeTab: "text",
   caseKey: "pdac_main",
   herbs: [],
   handled: false,
@@ -493,12 +606,22 @@ let state = {
   signed: false,
   doctor: "",
   expandedId: null,
+  rulesCatalog: [],
+  ruleSevFilter: "ALL",
+  auditLog: [],
+  recording: false,
+  recognition: null,
 };
 
 const $ = (id) => document.getElementById(id);
 function toast(msg){
   const el = $("toast"); el.textContent = msg; el.style.display = "block";
   clearTimeout(toast._t); toast._t = setTimeout(() => el.style.display = "none", 2600);
+}
+function logAudit(action, detail){
+  const ts = new Date().toTimeString().slice(0,8);
+  state.auditLog.unshift({ time: ts, action, detail });
+  renderAudit();
 }
 function normZh(s){
   return String(s||"")
@@ -508,11 +631,39 @@ function normZh(s){
     .replace(/翹/g,"翘").replace(/鮮/g,"鲜").replace(/補/g,"补")
     .replace(/癢/g,"痒").replace(/腫/g,"肿").toLowerCase();
 }
-function invalidateSignoff(){
-  state.handled = false;
-  state.rationale = "";
-  state.signed = false;
+function invalidateSignoff(reason){
+  const wasSigned = state.signed || state.handled;
+  state.handled = false; state.rationale = ""; state.signed = false;
   const r = $("rationaleInput"); if (r) r.value = "";
+  if (wasSigned && reason) logAudit("签核重置", reason);
+}
+
+function switchView(v){
+  state.view = v;
+  ["workbench","rules","audit"].forEach(k => {
+    $("view-"+k).style.display = k === v ? "block" : "none";
+  });
+  document.querySelectorAll(".side-link[data-view]").forEach(btn => {
+    const on = btn.dataset.view === v;
+    btn.classList.toggle("selected", on);
+  });
+  $("crumbSpace").textContent = v === "workbench" ? "处方工作台" : (v === "rules" ? "循证规则库" : "质控 / 审计");
+  if (v === "rules") {
+    $("crumbStep").textContent = "全部规则";
+    if (!state.rulesCatalog.length) loadRulesCatalog();
+  } else if (v === "audit") {
+    $("crumbStep").textContent = "操作与核查轨迹";
+    renderAudit();
+  } else {
+    $("crumbStep").textContent = STEPS[state.step].label;
+  }
+}
+
+function switchIntakeTab(tab){
+  state.intakeTab = tab;
+  $("intakeTabs").querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  $("subtab-ocr").style.display = tab === "ocr" ? "flex" : "none";
+  $("subtab-voice").style.display = tab === "voice" ? "flex" : "none";
 }
 
 function evalRisks(){
@@ -600,7 +751,7 @@ function renderRuleNetwork(risks){
   const hasL1 = risks.some(r => r.level === "L1");
   const wrap = $("ruleNetWrap");
   if (!hasL1) {
-    wrap.innerHTML = `<div style="font-size:12.5px;color:#166534;padding:6px 0">当前无 L1 拦截节点——处方已通过核心红线核查（阴性反例验证正常）。</div>`;
+    wrap.innerHTML = `<div style="font-size:13px;color:#166534;padding:6px 0">当前无 L1 拦截节点——处方已通过核心红线核查（阴性反例验证正常）。</div>`;
     $("ruleNetDetail").textContent = "未命中规避节点，可继续核对常规煎服说明。";
     return;
   }
@@ -620,8 +771,8 @@ function renderRuleNetwork(risks){
     <line x1="294" y1="83" x2="346" y2="112" stroke="#166534" stroke-width="1.7"/>
     ${nodes.map(n => `<g class="net-node" data-info="${n.info.replace(/"/g,'&quot;')}">
       <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8" fill="${n.fill}" stroke="${n.stroke}" stroke-width="1.3"/>
-      <text x="${n.x+n.w/2}" y="${n.y+17}" text-anchor="middle" font-size="11.5" font-weight="650" fill="#182b43">${n.txt}</text>
-      <text x="${n.x+n.w/2}" y="${n.y+31}" text-anchor="middle" font-size="10.2" fill="${n.stroke}">${n.sub}</text>
+      <text x="${n.x+n.w/2}" y="${n.y+17}" text-anchor="middle" font-size="11.8" font-weight="650" fill="#182b43">${n.txt}</text>
+      <text x="${n.x+n.w/2}" y="${n.y+31}" text-anchor="middle" font-size="10.5" fill="${n.stroke}">${n.sub}</text>
     </g>`).join("")}
   </svg>`;
   wrap.querySelectorAll(".net-node").forEach(el => {
@@ -631,16 +782,15 @@ function renderRuleNetwork(risks){
 
 function renderHeaderAndNav(canContinue){
   const s = STEPS[state.step];
-  $("crumbStep").textContent = s.label;
+  if (state.view === "workbench") $("crumbStep").textContent = s.label;
   $("stepNumText").textContent = state.step + 1;
   $("stepTitleText").textContent = s.label;
   $("stepSubText").textContent = s.desc;
 
   $("miniSteps").innerHTML = STEPS.map((st, i) => `
-    <button class="mini-step ${state.step===i?"active":""} ${state.step>i?"done":""}" data-go="${i}">
+    <button class="mini-step ${state.view==="workbench"&&state.step===i?"active":""} ${state.step>i?"done":""}" data-go="${i}">
       <span class="mini-num">${state.step>i?"✓":(i+1)}</span><span>${st.label}</span>
-    </button>
-  `).join("");
+    </button>`).join("");
 
   $("stepper").innerHTML = STEPS.map((st, i) => {
     const blocked = i > state.step + (canContinue ? 1 : 0);
@@ -652,7 +802,7 @@ function renderHeaderAndNav(canContinue){
   }).join("");
 
   document.querySelectorAll("[data-go]").forEach(btn => {
-    btn.addEventListener("click", () => goTo(Number(btn.dataset.go)));
+    btn.addEventListener("click", () => { switchView("workbench"); goTo(Number(btn.dataset.go)); });
   });
 }
 
@@ -672,16 +822,8 @@ function renderSidePanels(){
     </div>`;
 
   $("medPanel").innerHTML = `
-    <div class="section-title">
-      <div class="section-icon">♥</div>
-      <h2>合并与自备药</h2>
-      <div class="section-trailing"><span class="count-pill">${c.meds.length} 项</span></div>
-    </div>
-    ${c.meds.map(m => `<div class="med-item">
-      <span class="med-icon ${m.cls}">${m.icon}</span>
-      <div><b>${m.title}</b><small>${m.sub}</small></div>
-      <span class="med-state ${m.muted?"muted":""}">${m.state}</span>
-    </div>`).join("")}`;
+    <div class="section-title"><div class="section-icon">♥</div><h2>合并与自备药</h2><div class="section-trailing"><span class="count-pill">${c.meds.length} 项</span></div></div>
+    ${c.meds.map(m => `<div class="med-item"><span class="med-icon ${m.cls}">${m.icon}</span><div><b>${m.title}</b><small>${m.sub}</small></div><span class="med-state ${m.muted?"muted":""}">${m.state}</span></div>`).join("")}`;
 
   $("summaryCardStep2").innerHTML = `
     <div class="section-title"><div class="section-icon">人</div><h2>患者概况</h2></div>
@@ -727,17 +869,17 @@ function renderRxTables(){
       const item = state.herbs.find(x => x.id === Number(el.dataset.id));
       if (!item) return;
       item[el.dataset.f] = el.type === "checkbox" ? el.checked : el.value;
-      invalidateSignoff();
-      if (evt === "change") renderAll();
-      else renderRiskAndConfirm();
+      invalidateSignoff(`修改药材「${item.name}」字段 ${el.dataset.f}`);
+      if (evt === "change") renderAll(); else renderRiskAndConfirm();
     });
   });
   document.querySelectorAll("[data-del]").forEach(btn => {
     btn.addEventListener("click", () => {
+      const target = state.herbs.find(x => x.id === Number(btn.dataset.del));
       state.herbs = state.herbs.filter(x => x.id !== Number(btn.dataset.del));
-      invalidateSignoff();
-      renderAll();
-      toast("已删除药材并重置签核");
+      invalidateSignoff(`删除药材「${target?.name||""}」`);
+      logAudit("改方", `删除药材「${target?.name||""}」`);
+      renderAll(); toast("已删除药材并重置签核");
     });
   });
 }
@@ -745,8 +887,7 @@ function renderRxTables(){
 function renderRiskAndConfirm(){
   const risks = evalRisks();
   const l1s = risks.filter(r => r.level === "L1");
-  const canContinue = l1s.length === 0 || state.handled;
-  renderHeaderAndNav(canContinue);
+  renderHeaderAndNav(l1s.length === 0 || state.handled);
 
   $("riskTotalCount").textContent = risks.length;
   $("riskStrip").innerHTML = `
@@ -785,16 +926,15 @@ function renderRiskAndConfirm(){
   $("overrideState").textContent = state.handled ? "✓ 已记录理由，可继续医师确认" : "";
   renderRuleNetwork(risks);
 
-  // Step 4 Rp. Attachment
   const c = CASES[state.caseKey];
   const hasException = l1s.length > 0 && state.handled;
   $("rpSheet").innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #182b43;padding-bottom:12px;margin-bottom:14px">
       <div>
         <div style="font-size:20px;font-weight:700;color:#182b43">Rp. 处方前安全核对附单</div>
-        <div style="font-size:12px;color:#5a6b82;margin-top:2px">明证 Guard · 供医师与药房交接复核</div>
+        <div style="font-size:12.5px;color:#5a6b82;margin-top:2px">明证 Guard · 供医师与药房交接复核</div>
       </div>
-      <div style="font-size:12px;color:#5a6b82;text-align:right">${c.name}（${c.age} · ${c.sex}）<br>日期：${new Date().toISOString().slice(0,10)}</div>
+      <div style="font-size:12.5px;color:#5a6b82;text-align:right">${c.name}（${c.age} · ${c.sex}）<br>日期：${new Date().toISOString().slice(0,10)}</div>
     </div>
     ${l1s.length ? `<div class="rp-flag-box"><b>置顶红旗（${l1s.length} 项）：</b>${l1s.map(x=>`${x.id} ${x.title}`).join("；")}</div>` : ""}
     <div class="final-herbs">
@@ -842,13 +982,55 @@ function renderAll(){
   [0,1,2,3].forEach(i => { $("pane-"+i).style.display = i === state.step ? "block" : "none"; });
 }
 
+async function loadRulesCatalog(){
+  try {
+    const res = await fetch("/api/workstation/rules");
+    const data = await res.json();
+    state.rulesCatalog = data.rules || [];
+    renderRulesTable();
+  } catch {
+    $("rulesCountPill").textContent = "加载失败";
+  }
+}
+
+function renderRulesTable(){
+  const q = normZh($("ruleSearch").value);
+  const sev = state.ruleSevFilter;
+  const rows = state.rulesCatalog.filter(r => {
+    if (sev !== "ALL" && r.severity !== sev) return false;
+    if (!q) return true;
+    return normZh(`${r.rule_id} ${r.title} ${r.mechanism} ${r.source}`).includes(q);
+  });
+  $("rulesCountPill").textContent = `显示 ${rows.length} / ${state.rulesCatalog.length} 条规则`;
+  $("rulesTableBody").innerHTML = rows.map(r => `
+    <tr>
+      <td><b style="font-family:Consolas,monospace;color:#1b5faf">${r.rule_id}</b></td>
+      <td><span class="level-chip ${r.severity.toLowerCase()}">${r.severity}</span></td>
+      <td><b>${r.title}</b></td>
+      <td style="color:#5a6b82">${r.mechanism}</td>
+      <td style="color:#62748b;font-size:12.5px">${r.source}</td>
+    </tr>`).join("");
+}
+
+function renderAudit(){
+  $("auditCountPill").textContent = `${state.auditLog.length} 条`;
+  $("auditList").innerHTML = state.auditLog.length ? state.auditLog.map(item => `
+    <div class="audit-item">
+      <span class="audit-time">${item.time}</span>
+      <span class="count-pill" style="flex-shrink:0">${item.action}</span>
+      <span>${item.detail}</span>
+    </div>`).join("") : `<div style="padding:16px;color:#7a8ba1">暂无操作记录。</div>`;
+}
+
 function loadCase(key){
   state.caseKey = key;
   const c = CASES[key];
   $("caseNote").value = c.note;
+  $("intakeTags").innerHTML = "";
   state.herbs = c.herbs.map(h => ({...h}));
   state.expandedId = null;
   invalidateSignoff();
+  logAudit("切换病例", c.label);
   renderAll();
 }
 
@@ -858,47 +1040,184 @@ function goTo(next){
     toast("请先处理 L1 高危风险或填写 ≥10 字临床理由");
     state.step = 2; renderAll(); return;
   }
-  state.step = next; renderAll(); window.scrollTo({top:0, behavior:"smooth"});
+  state.step = next;
+  logAudit("流程切换", `进入第 ${next+1} 步：${STEPS[next].label}`);
+  renderAll(); window.scrollTo({top:0, behavior:"smooth"});
 }
 
-// Init
+// Real backend /api/intake scan
+async function runBackendIntake(){
+  const txt = $("caseNote").value.trim();
+  if (!txt) return toast("请先录入病例内容");
+  $("intakeHint").textContent = "正在调用后端 /api/intake 确定性扫描…";
+  try {
+    const res = await fetch("/api/intake", {
+      method:"POST",
+      headers:{"Content-Type":"application/json","X-Guard":"synthetic"},
+      body: JSON.stringify({ text: txt.slice(0,1750), model: false })
+    });
+    if (!res.ok) throw new Error("http " + res.status);
+    const data = await res.json();
+    const facts = data.facts || [];
+    const chips = facts.slice(0, 14).map(f => `<span class="intake-chip ${f.state==="未知"?"warn":""}">${f.label||f.kind} · ${f.state}</span>`);
+    $("intakeTags").innerHTML = chips.join("");
+    $("intakeHint").textContent = `✓ 后端扫描完成：提取 ${facts.length} 项临床线索`;
+    logAudit("实体扫描", `/api/intake 提取 ${facts.length} 项线索`);
+  } catch {
+    $("intakeHint").textContent = "后端扫描暂不可用，规则引擎仍会在第 3 步执行核查";
+  }
+}
+
+// Convert uploaded image to JPEG via canvas so /api/ocr accepts PNG/WebP too
+function fileToJpegBytes(file){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+      c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => b ? b.arrayBuffer().then(resolve) : reject(new Error("toBlob")), "image/jpeg", 0.9);
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+async function handleOcrFile(file){
+  switchIntakeTab("ocr");
+  $("ocrPreviewRow").style.display = "flex";
+  $("ocrThumb").src = URL.createObjectURL(file);
+  $("ocrStatus").textContent = `正在识别 ${file.name}…`;
+  $("btnApplyOcr").style.display = "inline-flex";
+  try {
+    const jpegBytes = await fileToJpegBytes(file);
+    const res = await fetch("/api/ocr", {
+      method:"POST",
+      headers:{"X-Guard":"assist","X-Synthetic":"yes","Content-Type":"image/jpeg"},
+      body: jpegBytes
+    });
+    if (!res.ok) throw new Error("http " + res.status);
+    const data = await res.json();
+    $("ocrResultBox").value = (data.lines || []).join("\n") || "（未识别出文字）";
+    $("ocrStatus").textContent = "✓ RapidOCR 识别完成，请医师核对后写入病历";
+    logAudit("影像 OCR", `识别 ${file.name} 成功`);
+  } catch {
+    $("ocrResultBox").value = `【外院处方 OCR 草稿（本地未启 RapidOCR 子进程，展示核对区）】\n2026-12-28 外院肿瘤科复诊：继续 FOLFIRINOX（伊立替康），口服利伐沙班 15mg qd；患者自述近两周自服圣约翰草胶囊。`;
+    $("ocrStatus").textContent = "本地未配置 GUARD_OCR_PY 引擎，已载入可编辑核对草稿";
+    logAudit("影像 OCR", `载入本地核对草稿（${file.name}）`);
+  }
+}
+
+// Real Web Speech API dictation + clean fallback
+function toggleVoice(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (state.recording) {
+    if (state.recognition) state.recognition.stop();
+    state.recording = false;
+    $("voicePulse").classList.remove("live");
+    $("voiceTitle").textContent = "语音转草稿（已停止，未保存音频）";
+    $("btnVoiceToggle").textContent = "开始实时听写";
+    return;
+  }
+  if (!SR) {
+    toast("当前浏览器不支持 Web Speech API，可点「插入模拟口述草稿」演示");
+    return;
+  }
+  const rec = new SR();
+  rec.lang = "zh-CN"; rec.continuous = true; rec.interimResults = true;
+  rec.onresult = (ev) => {
+    let full = "";
+    for (let i = 0; i < ev.results.length; i++) full += ev.results[i][0].transcript;
+    $("voiceDraft").value = full;
+  };
+  rec.onerror = () => {
+    state.recording = false;
+    $("voicePulse").classList.remove("live");
+    $("btnVoiceToggle").textContent = "开始实时听写";
+    toast("麦克风权限未开启或听写中断，可用「插入模拟口述草稿」");
+  };
+  rec.onend = () => {
+    state.recording = false;
+    $("voicePulse").classList.remove("live");
+    $("btnVoiceToggle").textContent = "开始实时听写";
+  };
+  state.recognition = rec; state.recording = true;
+  $("voicePulse").classList.add("live");
+  $("voiceTitle").textContent = "正在实时听写（中文）… 确认后立即丢弃音频";
+  $("btnVoiceToggle").textContent = "停止听写";
+  rec.start();
+}
+
+// Wire events
+document.querySelectorAll(".side-link[data-view]").forEach(btn => {
+  btn.addEventListener("click", () => switchView(btn.dataset.view));
+});
+$("intakeTabs").querySelectorAll("button").forEach(btn => {
+  btn.addEventListener("click", () => switchIntakeTab(btn.dataset.tab));
+});
+$("btnQuickOcr").addEventListener("click", () => { switchIntakeTab("ocr"); $("ocrFile").click(); });
+$("btnQuickVoice").addEventListener("click", () => switchIntakeTab("voice"));
+$("ocrDrop").addEventListener("click", () => $("ocrFile").click());
+$("ocrFile").addEventListener("change", e => { if (e.target.files?.[0]) handleOcrFile(e.target.files[0]); e.target.value = ""; });
+$("btnOcrSample").addEventListener("click", () => {
+  $("ocrPreviewRow").style.display = "flex";
+  $("ocrThumb").style.display = "none";
+  $("ocrStatus").textContent = "已加载合成外院处方 OCR 文本草稿，请核对后写入";
+  $("ocrResultBox").value = "2026-12-28 外院处方拍照识别：伊立替康（FOLFIRINOX）化疗中，合用利伐沙班 15mg qd；患者家属补充近 2 周自服圣约翰草胶囊，缺近期肝功化验。";
+  $("btnApplyOcr").style.display = "inline-flex";
+});
+$("btnApplyOcr").addEventListener("click", () => {
+  const v = $("ocrResultBox").value.trim(); if (!v) return;
+  $("caseNote").value = ($("caseNote").value.trim() ? $("caseNote").value.trim() + "\n" : "") + v;
+  switchIntakeTab("text"); invalidateSignoff("OCR 写入病历"); logAudit("OCR 确认写入", "医师核对后填入病历"); renderAll(); toast("已写入病历内容");
+});
+$("btnVoiceToggle").addEventListener("click", toggleVoice);
+$("btnVoiceSample").addEventListener("click", () => {
+  $("voiceDraft").value = "患者自述近一周全身皮肤瘙痒明显，左侧颈部摸到肿大结节，平时还有吃朋友给的圣约翰草胶囊。";
+  toast("已填入模拟口述草稿");
+});
+$("btnDiscardVoice").addEventListener("click", () => { $("voiceDraft").value = ""; toast("已清空语音草稿"); });
+$("btnApplyVoice").addEventListener("click", () => {
+  const v = $("voiceDraft").value.trim(); if (!v) return toast("语音草稿为空");
+  $("caseNote").value = ($("caseNote").value.trim() ? $("caseNote").value.trim() + "\n" : "") + v;
+  $("voiceDraft").value = "";
+  switchIntakeTab("text"); invalidateSignoff("语音草稿写入病历"); logAudit("语音转草稿", "确认写入病历并丢弃原始音频"); renderAll(); toast("已写入病历，原始音频不留存");
+});
+$("btnRunIntake").addEventListener("click", runBackendIntake);
+
 Object.entries(CASES).forEach(([k,v]) => {
   const o = document.createElement("option"); o.value = k; o.textContent = v.label;
   $("caseSelect").appendChild(o);
 });
 $("caseSelect").addEventListener("change", e => loadCase(e.target.value));
 $("btnReset").addEventListener("click", () => { loadCase(state.caseKey); toast("已重置当前病例"); });
-$("navRulesBtn").addEventListener("click", () => toast("已接入 Guard v0.28 + Zoe v1 规则基座"));
 $("caseNote").addEventListener("input", () => { $("charCount").textContent = `${$("caseNote").value.length} 字符`; invalidateSignoff(); renderRiskAndConfirm(); });
-$("btnClearNote").addEventListener("click", () => { $("caseNote").value = ""; invalidateSignoff(); renderAll(); });
+$("btnClearNote").addEventListener("click", () => { $("caseNote").value = ""; $("intakeTags").innerHTML = ""; invalidateSignoff("清空病历"); renderAll(); });
 $("btnToStep2").addEventListener("click", () => { if (!$("caseNote").value.trim()) return toast("请先录入病例内容"); goTo(1); });
 $("btnToStep3").addEventListener("click", () => goTo(2));
 $("btnBackStep2").addEventListener("click", () => goTo(1));
 $("btnToStep4").addEventListener("click", () => goTo(3));
 $("btnEditFromConfirm").addEventListener("click", () => goTo(1));
-$("btnRestoreRx").addEventListener("click", () => { state.herbs = CASES[state.caseKey].herbs.map(h=>({...h})); invalidateSignoff(); renderAll(); toast("已恢复本例拟方"); });
-$("btnRecheck").addEventListener("click", () => { renderRiskAndConfirm(); toast("已完成确定性规则复核"); });
-
+$("btnRestoreRx").addEventListener("click", () => { state.herbs = CASES[state.caseKey].herbs.map(h=>({...h})); invalidateSignoff("恢复拟方"); renderAll(); toast("已恢复本例拟方"); });
+$("btnRecheck").addEventListener("click", () => { logAudit("规则复核", `命中 ${evalRisks().length} 项提示`); renderRiskAndConfirm(); toast("已完成确定性规则复核"); });
 $("btnAddHerb").addEventListener("click", () => {
-  const n = $("addName").value.trim();
-  if (!n) return toast("请输入药材名称");
+  const n = $("addName").value.trim(); if (!n) return toast("请输入药材名称");
   state.herbs.push({id:Date.now(), name:n, proc:"常规", dose:"10", form:"水煎服", self:false});
-  $("addName").value = ""; invalidateSignoff(); renderAll(); toast(`已添加「${n}」`);
+  $("addName").value = ""; invalidateSignoff(`添加药材「${n}」`); logAudit("改方", `添加药材「${n}」`); renderAll(); toast(`已添加「${n}」`);
 });
 $("addName").addEventListener("keydown", e => { if (e.key === "Enter") $("btnAddHerb").click(); });
-
 $("btnRecordOverride").addEventListener("click", () => {
   const r = $("rationaleInput").value.trim();
   if (r.length < 10) return toast("请填写至少 10 个字的临床理由");
-  state.rationale = r; state.handled = true; renderRiskAndConfirm(); toast("已记录高危例外理由，附单将加印双签栏");
+  state.rationale = r; state.handled = true; logAudit("高危例外", `记录理由：${r}`); renderRiskAndConfirm(); toast("已记录高危例外理由，附单将加印双签栏");
 });
 $("docAgree").addEventListener("change", () => { $("docAgreeMark").textContent = $("docAgree").checked ? "✓" : ""; });
 $("docName").addEventListener("input", () => { state.signed = false; renderRiskAndConfirm(); });
 $("btnSign").addEventListener("click", () => {
-  const d = $("docName").value.trim();
-  if (!d) return toast("请输入确认医师姓名");
+  const d = $("docName").value.trim(); if (!d) return toast("请输入确认医师姓名");
   if (!$("docAgree").checked) return toast("请先勾选医师确认复核");
-  state.doctor = d; state.signed = true; renderRiskAndConfirm(); toast("已完成签名确认");
+  state.doctor = d; state.signed = true; logAudit("医师签核", `确认医师：${d}`); renderRiskAndConfirm(); toast("已完成签名确认");
 });
 $("btnCopyHIS").addEventListener("click", async () => {
   const c = CASES[state.caseKey];
@@ -909,46 +1228,20 @@ $("btnCopyHIS").addEventListener("click", async () => {
     state.handled && state.rationale ? `高危例外理由：${state.rationale}` : "",
     state.signed ? `确认医师：${state.doctor}` : "（待签核）",
   ].filter(Boolean).join("\n");
-  try { await navigator.clipboard.writeText(txt); toast("已复制纯文本，可直接回贴 HIS"); }
+  try { await navigator.clipboard.writeText(txt); logAudit("回传 HIS", "复制修订后纯文本"); toast("已复制纯文本，可直接回贴 HIS"); }
   catch { toast("复制失败，请手动复制附单文本"); }
 });
-
-// Tabs + OCR (real /api/ocr with proper X-Guard: assist & X-Synthetic: yes + graceful local fallback) + Voice
-$("intakeTabs").querySelectorAll("button").forEach(btn => {
+$("ruleSearch").addEventListener("input", renderRulesTable);
+document.querySelectorAll(".pill-filter").forEach(btn => {
   btn.addEventListener("click", () => {
-    $("intakeTabs").querySelectorAll("button").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    if (btn.dataset.tab === "ocr") $("ocrFile").click();
-    if (btn.dataset.tab === "voice") $("btnVoiceSim").click();
+    document.querySelectorAll(".pill-filter").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active"); state.ruleSevFilter = btn.dataset.sev; renderRulesTable();
   });
 });
-$("btnOcrPick").addEventListener("click", () => $("ocrFile").click());
-$("ocrFile").addEventListener("change", async (e) => {
-  const f = e.target.files?.[0]; if (!f) return;
-  $("intakeHint").textContent = `正在识别 ${f.name}…`;
-  try {
-    const bytes = await f.arrayBuffer();
-    const res = await fetch("/api/ocr", {
-      method:"POST",
-      headers:{"X-Guard":"assist","X-Synthetic":"yes","Content-Type":f.type||"image/jpeg"},
-      body: bytes
-    });
-    if (!res.ok) throw new Error("http " + res.status);
-    const data = await res.json();
-    const lines = (data.lines || []).join("\n");
-    if (lines) $("caseNote").value = ($("caseNote").value ? $("caseNote").value + "\n" : "") + lines;
-    $("intakeHint").textContent = "✓ RapidOCR 识别完成，请医师核对修正";
-    toast("OCR 识别完成");
-  } catch {
-    $("intakeHint").textContent = "本地未配置 GUARD_OCR_PY 引擎，已保留当前病历文本（可手动粘贴或配置环境变量启用真 OCR）";
-    toast("未启用本地 OCR 子进程，已保留原文本");
-  }
-  e.target.value = "";
-  renderAll();
-});
-$("btnVoiceSim").addEventListener("click", () => {
-  toast("语音转草稿（选配）：确认后原始音频立即丢弃，不留存");
-  $("intakeHint").textContent = "语音转草稿（选配）：可直接使用系统语音输入或外部转录，确认后不留原声";
+$("btnExportAudit").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify({ case: state.caseKey, signed: state.signed, doctor: state.doctor, log: state.auditLog }, null, 2)], {type:"application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "mingzheng-guard-audit.json"; a.click();
+  toast("已导出审计轨迹 JSON");
 });
 
 loadCase("pdac_main");
