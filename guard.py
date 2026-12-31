@@ -122,6 +122,11 @@ def lab():
     return themed((ROOT/'index.html').read_text(encoding='utf8'), 'lab')
 
 
+@app.get('/workstation')
+def workstation():
+    return (ROOT/'workstation.html').read_text(encoding='utf-8'), {'Cache-Control':'no-store'}
+
+
 @app.get('/api/check')
 def api():
     if set(request.args)-{'case','omit'}:
