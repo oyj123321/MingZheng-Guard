@@ -8,3 +8,12 @@ orbit-preview.png
 sample.pdf
 comparison-local.json
 models/
+
+# Research datasets & clinician review packs (keep local only, do not sync to GitHub)
+research/2027-mlhc/rules/zoe_v1/*.json
+research/2027-mlhc/rules/zoe_v1/*.md
+research/2027-mlhc/data/
+research/**/*.jsonl
+research/**/*.csv
+research/**/*.zip
+research/**/*.rar
