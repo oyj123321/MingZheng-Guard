@@ -356,6 +356,7 @@ body{font-size:14px!important}
                 <div><b>处方拟定提示</b><p>患者自备草药/中成药请勾选「患者自备」，核查时将与院内处方合并判别。</p></div>
               </section>
               <button class="primary-button full-button" id="btnToStep3">提交处方并核查 →</button>
+              <button class="outline-button full-button" id="btnBackStep1From2" style="margin-top:8px;justify-content:center">← 返回修改病例</button>
               <span class="button-footnote">提交后仍可在核查页实时编辑处方</span>
             </aside>
           </div>
@@ -408,7 +409,8 @@ body{font-size:14px!important}
                     <span id="overrideState" style="font-size:12.5px;color:#62748b"></span>
                   </div>
                 </div>
-                <div style="display:flex;gap:10px;margin-top:16px">
+                <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+                  <button class="outline-button" id="btnBackStep1From3">← 改病例</button>
                   <button class="outline-button" id="btnBackStep2">← 返回拟方</button>
                   <button class="primary-button" style="flex:1;justify-content:center" id="btnToStep4">继续医师确认 →</button>
                 </div>
@@ -435,6 +437,7 @@ body{font-size:14px!important}
                 <button class="primary-button full-button sign-button" id="btnSign">签名确认处方</button>
                 <button class="export-button" id="btnCopyHIS" style="margin-top:8px">一键复制修订后纯文本回贴 HIS</button>
                 <button class="export-button" onclick="window.print()" style="margin-top:8px">打印白底 Rp. 安全核对附单</button>
+                <button class="outline-button full-button" id="btnBackStep3From4" style="margin-top:8px;justify-content:center">← 返回风险核查</button>
                 <button class="outline-button full-button" id="btnEditFromConfirm" style="margin-top:8px;justify-content:center">← 修改处方（将重置签核）</button>
               </section>
             </aside>
@@ -747,31 +750,42 @@ function evalRisks(){
 }
 
 function renderRuleNetwork(risks){
-  const hasL1 = risks.some(r => r.level === "L1");
+  const activeIds = new Set(risks.filter(r => r.level === "L1").map(r => r.id));
   const wrap = $("ruleNetWrap");
-  if (!hasL1) {
-    wrap.innerHTML = `<div style="font-size:13px;color:#166534;padding:6px 0">当前无 L1 拦截节点——处方已通过核心红线核查（阴性反例验证正常）。</div>`;
+  if (activeIds.size === 0) {
+    wrap.innerHTML = `<div style="font-size:13px;color:#166534;padding:8px 0">✓ 当前无 L1 拦截节点——处方已通过核心红线核查。</div>`;
     $("ruleNetDetail").textContent = "未命中规避节点，可继续核对常规煎服说明。";
     return;
   }
-  const nodes = [
-    {x:14, y:60, w:112, h:44, fill:"#eaf2fc", stroke:"#1b5faf", txt:"症状/基线", sub:"瘙痒 · 缺肝功", info:"患者基线触发排查红旗：先核对胆红素/肝功与影像，勿直接止痒掩盖病情。"},
-    {x:174, y:14, w:120, h:38, fill:"#fdf1f1", stroke:"#c62828", txt:"何首乌(未标)", sub:"肝毒 · 拦截", info:"红虚线拦截：未标生制/生品或偏重连服。已排除首乌藤/夜交藤（异部位）。"},
-    {x:174, y:64, w:120, h:38, fill:"#fdf1f1", stroke:"#c62828", txt:"黄药子散剂", sub:"直服 · 拦截", info:"红虚线拦截：散剂直服强肝毒，叠加肝毒池 ≥2 味风险倍增。"},
-    {x:174, y:114, w:120, h:38, fill:"#fdf1f1", stroke:"#c62828", txt:"白鲜皮 / 红花", sub:"避坑 · 排雷", info:"红虚线负向排雷：勿改用同样易伤肝的白鲜皮，勿叠加红花/丹参加重出血风险。"},
-    {x:346, y:32, w:130, h:40, fill:"#f0fdf4", stroke:"#166534", txt:"玄参 / 麦冬", sub:"低肝负荷参考", info:"绿实线参考方向（非代开方）：排查非梗阻后，医师辨证可参考的低肝毒方向。"},
-    {x:346, y:92, w:130, h:40, fill:"#f0fdf4", stroke:"#166534", txt:"生地 / 牛膝", sub:"虚热腰痛方向", info:"绿实线参考方向（非代开方）：若伴虚热/腰痛需替换何首乌时的低肝负荷参考。"},
+  // Dynamically build active red nodes based on live risks
+  const redNodes = [];
+  if (activeIds.has("TCM-HSW-RAW")) redNodes.push({txt:"何首乌(未标/生)", sub:"肝毒 · 拦截", info:"红虚线拦截：未标生制或生品何首乌。把炮制改为「制」或删除后，本节点将实时消除。"});
+  if (activeIds.has("TCM-HYZ") || activeIds.has("TCM-DUAL-LIVER")) redNodes.push({txt:"黄药子 / 双肝毒", sub:"直服 · 叠加拦截", info:"红虚线拦截：散剂直服强肝毒或双肝毒叠加。改为水煎服或移除后将实时消除。"});
+  if (activeIds.has("HDI-001")) redNodes.push({txt:"圣约翰草 × 化疗", sub:"CYP3A4 · 拦截", info:"红虚线拦截：贯叶连翘强诱导 CYP3A4 降低伊立替康疗效，需返回病例核实停用。"});
+  if (activeIds.has("OBS-SKIN") || activeIds.has("OBS-NECK")) redNodes.push({txt:"急症红旗待排查", sub:"梗阻/转移 · 拦截", info:"红虚线拦截：新发瘙痒缺胆红素或颈部肿大，需先排查梗阻/转移，勿掩盖病情。"});
+  if (redNodes.length === 0) redNodes.push({txt:"当前高危项", sub:"L1 拦截", info:"请查看右侧风险卡片详情。"});
+
+  const hSvg = Math.max(132, redNodes.length * 46 + 24);
+  const midY = Math.round(hSvg / 2);
+  const redPositioned = redNodes.map((n, i) => ({
+    ...n, x:170, y: 14 + i * 46, w:134, h:36, fill:"#fdf1f1", stroke:"#c62828"
+  }));
+  const refNodes = [
+    {x:348, y: Math.max(18, midY - 46), w:130, h:38, fill:"#f0fdf4", stroke:"#166534", txt:"玄参 / 麦冬", sub:"低肝负荷参考", info:"绿实线参考方向（非代开方）：排查非梗阻后，医师辨证可参考的低肝毒方向。"},
+    {x:348, y: Math.min(hSvg - 52, midY + 8), w:130, h:38, fill:"#f0fdf4", stroke:"#166534", txt:"生地 / 牛膝", sub:"虚热腰痛方向", info:"绿实线参考方向（非代开方）：若伴虚热/腰痛需替换何首乌时的低肝负荷参考。"},
   ];
-  wrap.innerHTML = `<svg viewBox="0 0 492 164" width="100%" style="display:block">
-    <line x1="126" y1="82" x2="174" y2="33" stroke="#c62828" stroke-width="1.7" stroke-dasharray="5 4"/>
-    <line x1="126" y1="82" x2="174" y2="83" stroke="#c62828" stroke-width="1.7" stroke-dasharray="5 4"/>
-    <line x1="126" y1="82" x2="174" y2="133" stroke="#c62828" stroke-width="1.7" stroke-dasharray="5 4"/>
-    <line x1="294" y1="33" x2="346" y2="52" stroke="#166534" stroke-width="1.7"/>
-    <line x1="294" y1="83" x2="346" y2="112" stroke="#166534" stroke-width="1.7"/>
-    ${nodes.map(n => `<g class="net-node" data-info="${n.info.replace(/"/g,'&quot;')}">
+  const srcNode = {x:14, y:midY - 22, w:110, h:44, fill:"#eaf2fc", stroke:"#1b5faf", txt:"当前方案", sub:`命中 ${activeIds.size} 项 L1`, info:"实时随左侧处方编辑联动更新：修改或删除风险药味即可看到红线实时消失。"};
+
+  wrap.innerHTML = `<svg viewBox="0 0 492 ${hSvg}" width="100%" style="display:block">
+    ${redPositioned.map(n => `<line x1="124" y1="${midY}" x2="${n.x}" y2="${n.y+18}" stroke="#c62828" stroke-width="1.7" stroke-dasharray="5 4"/>`).join("")}
+    ${refNodes.map((rf, idx) => {
+      const from = redPositioned[Math.min(idx, redPositioned.length - 1)];
+      return `<line x1="${from.x+from.w}" y1="${from.y+18}" x2="${rf.x}" y2="${rf.y+19}" stroke="#166534" stroke-width="1.7"/>`;
+    }).join("")}
+    ${[srcNode, ...redPositioned, ...refNodes].map(n => `<g class="net-node" data-info="${n.info.replace(/"/g,'&quot;')}">
       <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8" fill="${n.fill}" stroke="${n.stroke}" stroke-width="1.3"/>
-      <text x="${n.x+n.w/2}" y="${n.y+17}" text-anchor="middle" font-size="11.8" font-weight="650" fill="#182b43">${n.txt}</text>
-      <text x="${n.x+n.w/2}" y="${n.y+31}" text-anchor="middle" font-size="10.5" fill="${n.stroke}">${n.sub}</text>
+      <text x="${n.x+n.w/2}" y="${n.y+16}" text-anchor="middle" font-size="11.5" font-weight="650" fill="#182b43">${n.txt}</text>
+      <text x="${n.x+n.w/2}" y="${n.y+30}" text-anchor="middle" font-size="10.2" fill="${n.stroke}">${n.sub}</text>
     </g>`).join("")}
   </svg>`;
   wrap.querySelectorAll(".net-node").forEach(el => {
@@ -855,7 +869,7 @@ function renderRxTables(){
         <div class="risk-rx-meta">
           <select class="proc-select" data-id="${h.id}" data-f="proc">${["常规","制","生品","未标生制","炒","成药","外用"].map(p=>`<option ${h.proc===p?"selected":""}>${p}</option>`).join("")}</select>
           <label>剂量 <input value="${h.dose}" data-id="${h.id}" data-f="dose" style="width:42px"><span>${/制剂|成药|洗剂/.test(h.form)?"份":"g"}</span></label>
-          <span class="rx-dot-sep"></span><span>${h.form}</span>
+          <select class="proc-select" data-id="${h.id}" data-f="form">${["水煎服","散剂冲服","口服制剂","外用洗剂","水煎服 · 连服14剂"].map(p=>`<option ${h.form===p?"selected":""}>${p}</option>`).join("")}</select>
         </div>
       </div>
       <label class="self-check compact-check ${h.self?"checked":""}"><input type="checkbox" ${h.self?"checked":""} data-id="${h.id}" data-f="self"><span class="fake-check">${h.self?"✓":""}</span>自备</label>
@@ -1202,8 +1216,11 @@ $("caseNote").addEventListener("input", () => { $("charCount").textContent = `${
 $("btnClearNote").addEventListener("click", () => { $("caseNote").value = ""; $("intakeTags").innerHTML = ""; invalidateSignoff("清空病历"); renderAll(); });
 $("btnToStep2").addEventListener("click", () => { if (!$("caseNote").value.trim()) return toast("请先录入病例内容"); goTo(1); });
 $("btnToStep3").addEventListener("click", () => goTo(2));
+$("btnBackStep1From2").addEventListener("click", () => goTo(0));
+$("btnBackStep1From3").addEventListener("click", () => goTo(0));
 $("btnBackStep2").addEventListener("click", () => goTo(1));
 $("btnToStep4").addEventListener("click", () => goTo(3));
+$("btnBackStep3From4").addEventListener("click", () => goTo(2));
 $("btnEditFromConfirm").addEventListener("click", () => goTo(1));
 $("btnRestoreRx").addEventListener("click", () => { state.herbs = CASES[state.caseKey].herbs.map(h=>({...h})); invalidateSignoff("恢复拟方"); renderAll(); toast("已恢复本例拟方"); });
 $("btnRecheck").addEventListener("click", () => { logAudit("规则复核", `命中 ${evalRisks().length} 项提示`); renderRiskAndConfirm(); toast("已完成确定性规则复核"); });
