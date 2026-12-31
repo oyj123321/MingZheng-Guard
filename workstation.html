@@ -13,10 +13,52 @@
 @media(max-width:420px){.sidebar{width:52px;padding-left:5px;padding-right:5px}.side-link{width:38px;height:38px}.main-column{margin-left:52px}.workspace{padding-left:9px;padding-right:9px}.workflow-copy p{font-size:10px}.step-node{min-width:89px}.step-text b{font-size:8px}.case-tabs{gap:12px}.input-toolbar{align-items:flex-start;gap:8px;flex-direction:column}.toolbar-actions{width:100%}.toolbar-actions button{flex:1}.formulation-side{grid-template-columns:1fr}.formulation-side .summary-card,.formulation-side .workflow-tip{grid-column:1/-1}.final-table-head,.final-herb{grid-template-columns:.8fr 1.7fr .65fr;gap:5px;padding-left:6px;padding-right:6px}.risk-legend{gap:7px;font-size:7px}.risk-head-copy b{font-size:8px}.risk-head-copy small{font-size:7px}}
 @media print{.sidebar,.topbar,.workflow-header,.notice,.confirm-side,.workspace-footer,.signed-banner{display:none!important}.main-column{margin:0}.workspace{padding:0;max-width:none}.confirm-layout{display:block}.final-order{border:0;box-shadow:none}}
 
+/* Tailwind Preflight equivalent + readable clinical typography scale (matching 100% zoom visual weight) */
+h1,h2,h3,h4,p{margin:0;font-size:inherit;font-weight:inherit}
+body{font-size:14px!important}
+.brand strong{font-size:17px!important}
+.brand span{font-size:12px!important}
+.nav-section-label{font-size:12px!important}
+.side-link{font-size:14px!important;padding:11px 13px!important}
+.mini-step{font-size:13.5px!important}
+.privacy-card strong{font-size:13px!important}
+.privacy-card p,.privacy-card>span{font-size:12px!important}
+.sidebar-footer{font-size:12px!important}
+.crumb{font-size:13.5px!important}
+.doctor-chip b{font-size:13.5px!important}
+.doctor-chip small{font-size:12px!important}
+.workflow-copy .eyebrow{font-size:12.5px!important}
+.workflow-copy h1{font-size:32px!important;line-height:1.2!important;font-weight:700!important}
+.workflow-copy p{font-size:14px!important;margin-top:6px!important}
+.step-text b{font-size:13.5px!important}
+.step-text small{font-size:12px!important}
+.section-title h2{font-size:16px!important;font-weight:650!important}
+.case-tabs button{font-size:13.5px!important}
+.input-toolbar-label{font-size:13.5px!important}
+.input-toolbar-label span{font-size:12px!important}
+.quiet-button,.outline-button,.text-button{font-size:13px!important}
+.primary-button{font-size:14px!important}
+.case-textarea{font-size:14px!important;line-height:1.8!important;min-height:260px!important}
+.textarea-footer{font-size:12.5px!important}
+.patient-panel h3{font-size:18px!important;font-weight:650!important}
+.patient-panel h3 small,.patient-caption{font-size:12.5px!important}
+.patient-tags span{font-size:12px!important}
+.patient-data{font-size:13.5px!important;row-gap:12px!important}
+.med-item b{font-size:14px!important}
+.med-item small,.med-state,.evidence-note{font-size:12.5px!important}
+.rx-table th{font-size:12.5px!important}
+.rx-table td,.rx-table input,.usage-input,.dose-control input,.proc-select{font-size:13.5px!important}
+.risk-rx-content>input{font-size:14px!important}
+.risk-rx-meta,.risk-rx-meta label,.risk-rx-meta input{font-size:12.5px!important}
+.risk-head-copy b{font-size:14px!important}
+.risk-head-copy small,.risk-card-body,.risk-card-body p{font-size:13px!important}
+.evidence-caveat,.source-link b,.source-link small{font-size:12px!important}
+.workspace-footer{font-size:12px!important}
+
 /* MingZheng-Guard fusion extensions on top of Benheng design system */
 .case-select-pill{
-  padding:5px 10px;border:1px solid #d7e1ee;border-radius:8px;background:#f8fbff;
-  color:#25364a;font-size:12px;max-width:270px;outline:none;cursor:pointer;
+  padding:6px 11px;border:1px solid #d7e1ee;border-radius:8px;background:#f8fbff;
+  color:#25364a;font-size:13px;max-width:300px;outline:none;cursor:pointer;
 }
 .case-select-pill:focus{border-color:#1b5faf;box-shadow:0 0 0 3px rgba(27,95,175,.12)}
 .proc-select{
