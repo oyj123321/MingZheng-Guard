@@ -1,0 +1,98 @@
+{
+  "meta": {
+    "source_version": "zoe-v1-mlhc-draft",
+    "total_rules": 118,
+    "seen_rules": 70,
+    "unseen_rules": 48,
+    "l1_seen": 44,
+    "l1_unseen": 24,
+    "cal_n": 250,
+    "test_n": 150,
+    "budget": 2.0,
+    "lam": 1.0,
+    "tau_alpha_0.05": 1.0,
+    "eval_cases_21": {
+      "total": 21,
+      "positive": 19,
+      "negative_control": 2,
+      "expected_trigger_severities": {
+        "L1": 26,
+        "L2": 5
+      },
+      "case_seen_coverage": {
+        "seen_rules_only": 11,
+        "touches_unseen_rule": 8,
+        "negative_control": 2
+      }
+    },
+    "caveat": "Provisional draft run: 33 expansion rules use auto-draft 6:4 `seen` flags pending Zoe sign-off, and 50 rules still contain TODO_VERIFY notes."
+  },
+  "policies": {
+    "no_ask": {
+      "n": 150,
+      "l1_miss_rate": 0.0,
+      "l2_miss_rate": 0.3933,
+      "fp_per_case": 1.56,
+      "defer_rate": 0.0,
+      "false_defer_rate": 0.0,
+      "avg_cost": 0.0,
+      "avg_loss": 20.3467,
+      "l1_error_breakdown": {}
+    },
+    "pi_rule": {
+      "n": 150,
+      "l1_miss_rate": 0.0,
+      "l2_miss_rate": 0.3933,
+      "fp_per_case": 1.42,
+      "defer_rate": 0.0,
+      "false_defer_rate": 0.0,
+      "avg_cost": 2.0,
+      "avg_loss": 21.2267,
+      "l1_error_breakdown": {}
+    },
+    "max_entropy": {
+      "n": 150,
+      "l1_miss_rate": 0.0,
+      "l2_miss_rate": 0.3733,
+      "fp_per_case": 1.5,
+      "defer_rate": 0.0,
+      "false_defer_rate": 0.0,
+      "avg_cost": 2.0,
+      "avg_loss": 21.4667,
+      "l1_error_breakdown": {}
+    },
+    "static_severity": {
+      "n": 150,
+      "l1_miss_rate": 0.0,
+      "l2_miss_rate": 0.3933,
+      "fp_per_case": 1.6,
+      "defer_rate": 0.0,
+      "false_defer_rate": 0.0,
+      "avg_cost": 2.0,
+      "avg_loss": 22.6667,
+      "l1_error_breakdown": {}
+    },
+    "pi_voi": {
+      "n": 150,
+      "l1_miss_rate": 0.0,
+      "l2_miss_rate": 0.3933,
+      "fp_per_case": 1.3867,
+      "defer_rate": 0.0,
+      "false_defer_rate": 0.0,
+      "avg_cost": 1.6,
+      "avg_loss": 20.56,
+      "l1_error_breakdown": {}
+    },
+    "pi_voi_conformal": {
+      "n": 150,
+      "l1_miss_rate": 0.0,
+      "l2_miss_rate": 0.3933,
+      "fp_per_case": 1.3867,
+      "defer_rate": 0.0,
+      "false_defer_rate": 0.0,
+      "avg_cost": 1.6,
+      "avg_loss": 20.56,
+      "l1_error_breakdown": {}
+    }
+  }
+}
