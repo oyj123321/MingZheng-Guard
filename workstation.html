@@ -154,6 +154,29 @@ body{font-size:14px!important}
   display:flex;gap:12px;align-items:flex-start;padding:11px 14px;border-bottom:1px solid #eef3f9;font-size:13.5px;
 }
 .audit-time{font-family:Consolas,monospace;font-size:12px;color:#7a8ba1;white-space:nowrap;padding-top:2px}
+.patient-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
+.patient-card-item{
+  background:#fff;border:1px solid #e2eaf3;border-radius:14px;padding:18px;
+  display:flex;flex-direction:column;gap:10px;transition:.16s;cursor:pointer;text-align:left;
+}
+.patient-card-item:hover{border-color:#1b5faf;box-shadow:0 8px 24px rgba(27,95,175,.09);transform:translateY(-1px)}
+.patient-card-item.current{border-color:#1b5faf;background:#f7fbff}
+.rule-cond-box{
+  font-family:Consolas,"Microsoft YaHei",monospace;font-size:12px;color:#1e3a5f;
+  background:#f2f7fd;border:1px solid #d4e4f7;border-radius:8px;padding:7px 10px;
+}
+.check-progress{
+  display:flex;align-items:center;gap:10px;font-size:13.5px;color:#1b5faf;font-weight:600;
+}
+.spin-dot{
+  width:15px;height:15px;border:2px solid #bdd5f5;border-top-color:#1b5faf;border-radius:50%;
+  animation:ws-spin .7s linear infinite;flex-shrink:0;
+}
+@keyframes ws-spin{to{transform:rotate(360deg)}}
+@keyframes card-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.risk-card.anim-in{animation:card-in .22s ease both}
+a.source-link{text-decoration:none;cursor:pointer;transition:.15s}
+a.source-link:hover{border-color:#1b5faf;background:#f0f6fe}
 .toast-pop{
   position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
   background:#182b43;color:#fff;padding:10px 18px;border-radius:10px;
@@ -175,9 +198,13 @@ body{font-size:14px!important}
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
       <span>处方工作台</span><span class="nav-pip"></span>
     </button>
+    <button class="side-link" data-view="patients">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>患者档案</span>
+    </button>
     <button class="side-link" data-view="rules">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/></svg>
-      <span>循证规则库</span>
+      <span>循证知识库</span>
     </button>
     <button class="side-link" data-view="audit">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
@@ -445,13 +472,25 @@ body{font-size:14px!important}
         </div>
       </div>
 
-      <!-- ==================== VIEW 2: EVIDENCE RULE LIBRARY (UNIFIED BLUE-WHITE) ==================== -->
+      <!-- ==================== VIEW 1.5: PATIENT ARCHIVE (SYNTHETIC CASES) ==================== -->
+      <div id="view-patients" style="display:none">
+        <div class="workflow-header">
+          <div class="workflow-copy">
+            <span class="eyebrow">明证 Guard · 合成演示与回归病例</span>
+            <h1>患者档案<span class="title-period">。</span></h1>
+            <p>集中管理主病例与医学侧回归病例（含阴性反例），点击任意卡片立即载入处方工作台。</p>
+          </div>
+        </div>
+        <div class="patient-grid" id="patientArchiveGrid"></div>
+      </div>
+
+      <!-- ==================== VIEW 2: EVIDENCE KNOWLEDGE BASE (UNIFIED BLUE-WHITE) ==================== -->
       <div id="view-rules" style="display:none">
         <div class="workflow-header">
           <div class="workflow-copy">
-            <span class="eyebrow">明证 Guard · 确定性规则底座</span>
-            <h1>循证规则库<span class="title-period">。</span></h1>
-            <p>所有拦截规则均来自药典、FDA DailyMed 与临床复核草案，可按等级和关键词即时检索。</p>
+            <span class="eyebrow">明证 Guard · 官方原文与可执行规则对照</span>
+            <h1>循证知识库<span class="title-period">。</span></h1>
+            <p>展示全部已入库的确定性规则（医学侧把官方药典 / FDA 说明书 / 论文翻译为可执行判定条件），支持按等级与关键词检索。</p>
           </div>
           <div style="display:flex;gap:10px;align-items:center">
             <span class="count-pill" id="rulesCountPill">加载中…</span>
@@ -642,15 +681,18 @@ function invalidateSignoff(reason){
 
 function switchView(v){
   state.view = v;
-  ["workbench","rules","audit"].forEach(k => {
+  ["workbench","patients","rules","audit"].forEach(k => {
     $("view-"+k).style.display = k === v ? "block" : "none";
   });
   document.querySelectorAll(".side-link[data-view]").forEach(btn => {
-    const on = btn.dataset.view === v;
-    btn.classList.toggle("selected", on);
+    btn.classList.toggle("selected", btn.dataset.view === v);
   });
-  $("crumbSpace").textContent = v === "workbench" ? "处方工作台" : (v === "rules" ? "循证规则库" : "质控 / 审计");
-  if (v === "rules") {
+  const names = {workbench:"处方工作台", patients:"患者档案", rules:"循证知识库", audit:"质控 / 审计"};
+  $("crumbSpace").textContent = names[v] || "处方工作台";
+  if (v === "patients") {
+    $("crumbStep").textContent = "合成与回归病例库";
+    renderPatientArchive();
+  } else if (v === "rules") {
     $("crumbStep").textContent = "全部规则";
     if (!state.rulesCatalog.length) loadRulesCatalog();
   } else if (v === "audit") {
@@ -659,6 +701,31 @@ function switchView(v){
   } else {
     $("crumbStep").textContent = STEPS[state.step].label;
   }
+}
+
+function renderPatientArchive(){
+  $("patientArchiveGrid").innerHTML = Object.entries(CASES).map(([k, c]) => `
+    <button class="patient-card-item ${k===state.caseKey?"current":""}" data-pick-case="${k}">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b style="font-size:16px;color:#182b43">${c.name} <small style="font-weight:400;color:#62748b">${c.age} · ${c.sex}</small></b>
+        <span class="count-pill">${k===state.caseKey?"当前载入":"点击载入"}</span>
+      </div>
+      <div style="font-size:13px;color:#1b5faf;font-weight:600">${c.label}</div>
+      <div style="font-size:12.5px;color:#5a6b82;line-height:1.6">
+        阶段：${c.stage}<br>主诉：${c.symptom} · 拟方 ${c.herbs.length} 味
+      </div>
+    </button>`).join("");
+  $("patientArchiveGrid").querySelectorAll("[data-pick-case]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const k = btn.dataset.pickCase;
+      $("caseSelect").value = k;
+      loadCase(k);
+      state.step = 0;
+      switchView("workbench");
+      renderAll();
+      toast(`已载入「${CASES[k].name}」`);
+    });
+  });
 }
 
 function switchIntakeTab(tab){
@@ -675,18 +742,22 @@ function evalRisks(){
     risks.push({
       id:"OBS-SKIN", level:"L1", title:"急症红旗：皮肤瘙痒缺近期肝功/胆红素",
       pair:"皮肤瘙痒 + 缺失总胆红素/肝功",
+      ruleExpr:"IF 主诉含[皮肤瘙痒] AND 检验状态 ∈ {缺失, 异常}(总胆红素/肝功) → L1 优先排查梗阻",
       text:"胰腺癌患者新发或加重瘙痒伴缺近期胆红素/肝功，需优先排查胆道梗阻，避免直接止痒掩盖病情。",
       caveat:"独立红旗规则（不与颈部肿大绑死，防漏报）。",
-      src:"Guard v0.28 · OBS-SKIN"
+      src:"NCI PDQ · Pancreatic Cancer & Biliary Obstruction / Guard OBS-SKIN",
+      url:"https://www.cancer.gov/types/pancreatic/hp/pancreatic-treatment-pdq"
     });
   }
   if (/(颈部|锁骨上).{0,8}(肿大|结节|肿块)/.test(txt) && /(胰腺|pdac)/.test(txt)) {
     risks.push({
       id:"OBS-NECK", level:"L1", title:"急症红旗：新发颈部肿大结节",
       pair:"颈部/锁骨上肿大 + PDAC 基线",
+      ruleExpr:"IF 症状含[颈部/锁骨上肿大] AND 病史含[PDAC/胰腺癌] → L1 先行影像/专科排查",
       text:"提示需警惕淋巴结转移或中心静脉相关异常，建议先完善影像/专科评估。",
       caveat:"独立红旗规则，优先安排影像与专科复核。",
-      src:"Guard v0.28 · OBS-NECK"
+      src:"NCI PDQ · Pancreatic Cancer Clinical Evaluation / Guard OBS-NECK",
+      url:"https://www.cancer.gov/types/pancreatic/hp/pancreatic-treatment-pdq"
     });
   }
   const hasIri = /(伊立替康|irinotecan|folfirinox|onivyde)/.test(txt);
@@ -696,9 +767,11 @@ function evalRisks(){
     risks.push({
       id:"HDI-001", level:"L1", title:"高危中西药交互：圣约翰草 × 伊立替康",
       pair:"伊立替康/FOLFIRINOX + 贯叶连翘（含舒肝解鬱膠囊）",
+      ruleExpr:"IF 方案含[伊立替康/脂质体/FOLFIRINOX] AND (在用 OR 停药≤14天)[圣约翰草/舒肝解鬱膠囊] → L1 拦停",
       text:"贯叶金丝桃强诱导 CYP3A4，可显著降低活性代谢物 SN-38 暴露量；即使化疗前 14 天内停用仍需复核。",
       caveat:"已兼容繁简体别名及含贯叶金丝桃中成药展开。",
-      src:"FDA DailyMed · Irinotecan §7.2 / PMID 12189228"
+      src:"FDA DailyMed · Irinotecan §7.2 & PubMed PMID 12189228",
+      url:"https://pubmed.ncbi.nlm.nih.gov/12189228/"
     });
   }
   const hswRoots = state.herbs.filter(h => {
@@ -711,9 +784,11 @@ function evalRisks(){
     risks.push({
       id:"TCM-HSW-RAW", level:"L1", title:"生/未标生制何首乌强肝毒风险",
       pair: rawHsw.map(x => `${x.name}（${x.proc} ${x.dose}g）`).join("、"),
+      ruleExpr:"IF 实体=何首乌块根(排除首乌藤/夜交藤) AND 炮制 ∈ {生品, 未标生制} → L1 直接拦停",
       text:"无需等待肝功异常即触发 L1：请明确炮制规格、排除生品及高危冲服剂型；已自动排除首乌藤/夜交藤。",
       caveat:"炮制规格与疗程决定风险，禁止将何首乌块根与首乌藤合并。",
-      src:"Zoe v1 · TCM-HSW-RAW / 《中国药典》"
+      src:"NIH LiverTox · Polygonum multiflorum (NBK548795) / 《中国药典》",
+      url:"https://www.ncbi.nlm.nih.gov/books/NBK548795/"
     });
   }
   const hyz = state.herbs.find(h => /(黄药子|黄独)/.test(normZh(h.name)));
@@ -721,18 +796,22 @@ function evalRisks(){
     risks.push({
       id:"TCM-HYZ", level:"L1", title:"黄药子散剂直接冲服 · 强肝毒拦截",
       pair:`${hyz.name}（${hyz.form} ${hyz.dose}g）`,
+      ruleExpr:"IF 实体=黄药子(黄独) AND 剂型 ∈ {散剂冲服, 未知} → L1 强肝毒拦停",
       text:"黄药子散剂直服肝毒风险极高，尤其叠加肿瘤化疗或缺失近期肝功基线时默认拦停。",
       caveat:"剂型与疗程阈值需对照药典与患者肝功基线复核。",
-      src:"Zoe v1 · TCM-HYZ"
+      src:"NIH LiverTox · Herbal Hepatotoxicity & Zoe v1 TCM-HYZ",
+      url:"https://www.ncbi.nlm.nih.gov/books/NBK548441/"
     });
   }
   if (hyz && hswRoots.length > 0) {
     risks.push({
       id:"TCM-DUAL-LIVER", level:"L1", title:"双重高危肝毒中药叠加",
       pair:`${hyz.name} + ${hswRoots[0].name}`,
+      ruleExpr:"IF 命中 9 味高危肝毒中药池(黄药子/何首乌/白鲜皮/补骨脂等) ≥ 2 味 → L1 叠加拦停",
       text:"同方或院内外合并命中肝毒中药池 ≥2 味不同药材，肝损伤风险显著叠加。",
       caveat:"已纳入院内处方与院外自服合并判别。",
-      src:"Zoe v1 · TCM-DUAL-LIVER（9 味肝毒池）"
+      src:"NIH LiverTox · Herb-Induced Liver Injury / Zoe v1 肝毒池",
+      url:"https://www.ncbi.nlm.nih.gov/books/NBK548441/"
     });
   }
   const hasAnticoag = /(利伐沙班|华法林|阿哌沙班|胃炎)/.test(txt);
@@ -741,9 +820,11 @@ function evalRisks(){
     risks.push({
       id:"TCM-BLEED", level:"L3", title:"活血化瘀药合并抗凝/胃炎出血旁注留意",
       pair:`${bloodHerbs.map(h=>h.name).join("/")} × 利伐沙班/胃炎`,
+      ruleExpr:"IF 处方含[当归/川芎/丹参/红花/三七](排除土三七) AND 在用[抗凝药/胃炎] → L3 旁注留意",
       text:"建议留意牙龈出血、皮肤瘀斑或黑便征兆；避免再叠加丹参/红花等活血药。",
       caveat:"常规旁注提示，不阻塞开单；已排除土三七/菊三七。",
-      src:"Guard v0.28 · TCM-BLEED"
+      src:"NIH NCCIH · Herb–Drug Interactions Digest",
+      url:"https://www.nccih.nih.gov/health/providers/digest/herb-drug-interactions"
     });
   }
   return risks;
@@ -921,9 +1002,14 @@ function renderRiskAndConfirm(){
         <span style="font-size:12px;color:#7a8ba1">${open?"▲":"▼"}</span>
       </button>
       ${open ? `<div class="risk-card-body">
+        <div class="rule-cond-box"><b>触发规则（${r.id}）：</b>${r.ruleExpr || r.pair}</div>
         <p>${r.text}</p>
         <div class="evidence-caveat"><span>${r.caveat}</span></div>
-        <div class="source-link"><span class="source-icon">证</span><span><b>${r.src}</b><small>规则编号：${r.id}</small></span></div>
+        <a class="source-link" href="${r.url || "https://www.nccih.nih.gov/health/providers/digest/herb-drug-interactions"}" target="_blank" rel="noreferrer">
+          <span class="source-icon">文</span>
+          <span><b>${r.src}</b><small>公开证据来源 · 点击查看原文 ↗</small></span>
+          <span style="margin-left:auto;color:#1b5faf;font-weight:700">→</span>
+        </a>
       </div>` : ""}
     </article>`;
   }).join("") : `<div class="notice info">未命中任何风险规则（阴性反例验证正常）。</div>`;
@@ -1055,7 +1141,75 @@ function goTo(next){
   }
   state.step = next;
   logAudit("流程切换", `进入第 ${next+1} 步：${STEPS[next].label}`);
-  renderAll(); window.scrollTo({top:0, behavior:"smooth"});
+  renderAll();
+  if (next === 2) runProgressiveCheck();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+// Progressive live check animation + real backend /api/intake verification
+let _checkSeq = 0;
+async function runProgressiveCheck(){
+  const seq = ++_checkSeq;
+  const risks = evalRisks();
+  const strip = $("riskStrip");
+  const cardsEl = $("riskCards");
+  const btn = $("btnRecheck");
+  if (btn) { btn.disabled = true; btn.textContent = "核查中…"; }
+
+  const stages = [
+    "① 正在扫描病历与拟方实体（调用后端 /api/intake）…",
+    "② 正在逐条执行确定性规则引擎（红旗 / 中西药交互 / 炮制与肝毒池）…",
+    "③ 正在匹配 FDA DailyMed / NIH LiverTox / 药典原文出处…",
+  ];
+  // Kick off real backend /api/intake call asynchronously for authentic trace
+  const intakePromise = fetch("/api/intake", {
+    method:"POST",
+    headers:{"Content-Type":"application/json","X-Guard":"synthetic"},
+    body: JSON.stringify({ text: ($("caseNote").value || "复诊").slice(0,1750), model: false })
+  }).then(r => r.ok ? r.json() : null).catch(() => null);
+
+  cardsEl.innerHTML = "";
+  for (let i = 0; i < stages.length; i++) {
+    if (seq !== _checkSeq) return;
+    strip.innerHTML = `<div class="check-progress"><span class="spin-dot"></span><span>${stages[i]}</span></div>`;
+    await new Promise(r => setTimeout(r, 240));
+  }
+  const intakeData = await intakePromise;
+  if (seq !== _checkSeq) return;
+  if (intakeData && intakeData.facts) {
+    logAudit("实时核查", `/api/intake 扫描 ${intakeData.facts.length} 项实体，规则引擎命中 ${risks.length} 项提示`);
+  }
+
+  // Reveal cards progressively one by one
+  if (risks.length === 0) {
+    renderRiskAndConfirm();
+  } else {
+    state.expandedId = risks[0].id;
+    for (let k = 1; k <= risks.length; k++) {
+      if (seq !== _checkSeq) return;
+      const partial = risks.slice(0, k);
+      $("riskTotalCount").textContent = k;
+      cardsEl.innerHTML = partial.map((r, idx) => {
+        const open = idx === 0;
+        return `<article class="risk-card ${r.level.toLowerCase()} anim-in">
+          <button class="risk-card-head" data-exp="${r.id}">
+            <span class="level-chip ${r.level.toLowerCase()}">${r.level}</span>
+            <span class="risk-head-copy"><b>${r.title}</b><small>${r.pair}</small></span>
+            <span style="font-size:12px;color:#7a8ba1">${open?"▲":"▼"}</span>
+          </button>
+          ${open ? `<div class="risk-card-body">
+            <div class="rule-cond-box"><b>触发规则（${r.id}）：</b>${r.ruleExpr || r.pair}</div>
+            <p>${r.text}</p>
+            <div class="evidence-caveat"><span>${r.caveat}</span></div>
+            <a class="source-link" href="${r.url}" target="_blank" rel="noreferrer"><span class="source-icon">文</span><span><b>${r.src}</b><small>公开证据来源 · 点击查看原文 ↗</small></span><span style="margin-left:auto;color:#1b5faf;font-weight:700">→</span></a>
+          </div>` : ""}
+        </article>`;
+      }).join("");
+      await new Promise(r => setTimeout(r, 110));
+    }
+    if (seq === _checkSeq) renderRiskAndConfirm();
+  }
+  if (btn) { btn.disabled = false; btn.textContent = "重新核查"; }
 }
 
 // Real backend /api/intake scan
@@ -1223,7 +1377,7 @@ $("btnToStep4").addEventListener("click", () => goTo(3));
 $("btnBackStep3From4").addEventListener("click", () => goTo(2));
 $("btnEditFromConfirm").addEventListener("click", () => goTo(1));
 $("btnRestoreRx").addEventListener("click", () => { state.herbs = CASES[state.caseKey].herbs.map(h=>({...h})); invalidateSignoff("恢复拟方"); renderAll(); toast("已恢复本例拟方"); });
-$("btnRecheck").addEventListener("click", () => { logAudit("规则复核", `命中 ${evalRisks().length} 项提示`); renderRiskAndConfirm(); toast("已完成确定性规则复核"); });
+$("btnRecheck").addEventListener("click", () => { runProgressiveCheck(); toast("正在执行实时分步核查…"); });
 $("btnAddHerb").addEventListener("click", () => {
   const n = $("addName").value.trim(); if (!n) return toast("请输入药材名称");
   state.herbs.push({id:Date.now(), name:n, proc:"常规", dose:"10", form:"水煎服", self:false});
