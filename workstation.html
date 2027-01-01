@@ -1208,23 +1208,25 @@ async function runProgressiveCheck(){
   }).then(r => r.ok ? r.json() : null).catch(() => null);
 
   cardsEl.innerHTML = "";
+  const stageDelays = [650, 750, 650];
   for (let i = 0; i < stages.length; i++) {
     if (seq !== _checkSeq) return;
     strip.innerHTML = `<div class="check-progress"><span class="spin-dot"></span><span>${stages[i]}</span></div>`;
-    await new Promise(r => setTimeout(r, 230));
+    await new Promise(r => setTimeout(r, stageDelays[i]));
   }
   const [checkData, intakeData] = await Promise.all([checkPromise, intakePromise]);
   if (seq !== _checkSeq) return;
   const risks = getActiveRisks();
   logAudit("全库实时核查", `展开中成药 ${(state.expandedPatents||[]).length} 项，/api/intake 扫描 ${(intakeData?.facts||[]).length} 项，全库命中 ${risks.length} 项提示`);
 
-  // Reveal cards progressively one by one
+  // Reveal cards progressively one by one at a judge-readable pace
   if (risks.length === 0) {
     renderRiskAndConfirm();
   } else {
     state.expandedId = risks[0].id;
     for (let k = 1; k <= risks.length; k++) {
       if (seq !== _checkSeq) return;
+      strip.innerHTML = `<div class="check-progress"><span class="spin-dot"></span><span>④ 正在逐条输出风险卡片与原文出处（${k} / ${risks.length}）…</span></div>`;
       const partial = risks.slice(0, k);
       $("riskTotalCount").textContent = k;
       cardsEl.innerHTML = partial.map((r, idx) => {
@@ -1243,7 +1245,7 @@ async function runProgressiveCheck(){
           </div>` : ""}
         </article>`;
       }).join("");
-      await new Promise(r => setTimeout(r, 110));
+      await new Promise(r => setTimeout(r, 240));
     }
     if (seq === _checkSeq) renderRiskAndConfirm();
   }
