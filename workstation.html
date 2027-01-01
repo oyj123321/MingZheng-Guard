@@ -428,6 +428,7 @@ a.source-link:hover{border-color:#1b5faf;background:#f0f6fe}
                   <span><i class="legend-l2"></i>L2 人工复核</span>
                   <span><i class="legend-l3"></i>L3 旁注留意</span>
                 </div>
+                <div id="llmTraceBox" style="display:none;margin-bottom:12px;padding:10px 12px;border-radius:10px;background:#f4f8fe;border:1px solid #d4e4f7;font-size:12.5px;color:#1e3a5f;line-height:1.6"></div>
                 <div class="risk-cards" id="riskCards"></div>
                 <div id="overridePanel" class="override-panel" style="display:none">
                   <b style="color:#b91c1c;font-size:13.5px">存在未解除的 L1 高危风险：必须修方，或填写 ≥10 字临床理由触发双签例外</b>
@@ -1196,11 +1197,16 @@ async function runProgressiveCheck(){
   if (btn) { btn.disabled = true; btn.textContent = "核查中…"; }
 
   const stages = [
-    "① 正在扫描病历与 493 个注册中成药成分展开（/api/intake + products26）…",
-    "② 正在逐条执行完整规则库（71 对 FDA DailyMed + 十八反/十九畏 + 替吉奥 + 肝毒池）…",
+    "① 正在调用在线 LLM 理解非结构化病历（gpt-6.2-sol + 冲突时启动 gpt-6.3-astra 复核）…",
+    "② 正在执行确定性规则引擎（493 中成药展开 + 71 对 FDA DailyMed + 十八反/十九畏 + 肝毒池）…",
     "③ 正在匹配 FDA DailyMed / NIH LiverTox / 药典公开原文出处…",
   ];
   const checkPromise = fetchBackendCheck();
+  const llmPromise = fetch("/api/workstation/llm_extract", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({ note: ($("caseNote").value || "").slice(0,1500) })
+  }).then(r => r.ok ? r.json() : null).catch(() => null);
   const intakePromise = fetch("/api/intake", {
     method:"POST",
     headers:{"Content-Type":"application/json","X-Guard":"synthetic"},
@@ -1208,11 +1214,38 @@ async function runProgressiveCheck(){
   }).then(r => r.ok ? r.json() : null).catch(() => null);
 
   cardsEl.innerHTML = "";
-  const stageDelays = [650, 750, 650];
-  for (let i = 0; i < stages.length; i++) {
+  const llmBox = $("llmTraceBox");
+  if (llmBox) { llmBox.style.display = "block"; llmBox.innerHTML = `<span class="spin-dot" style="display:inline-block;vertical-align:middle;margin-right:6px"></span>正在实时请求在线 LLM 解析非结构化病历…`; }
+
+  // Stage 1 waits for the REAL LLM API response!
+  strip.innerHTML = `<div class="check-progress"><span class="spin-dot"></span><span>${stages[0]}</span></div>`;
+  const llmData = await llmPromise;
+  if (seq !== _checkSeq) return;
+  if (llmBox) {
+    if (llmData && llmData.available && llmData.primary) {
+      const p1 = llmData.primary;
+      const meds = (p1.parsed && Array.isArray(p1.parsed.meds)) ? p1.parsed.meds : [];
+      const syms = (p1.parsed && Array.isArray(p1.parsed.symptoms)) ? p1.parsed.symptoms : [];
+      const miss = (p1.parsed && Array.isArray(p1.parsed.missing_labs)) ? p1.parsed.missing_labs : [];
+      const medStr = meds.map(m => `${m.name||""}(${m.status||""})`).filter(Boolean).join("、") || "无";
+      let revHtml = "";
+      if (llmData.second_opinion && llmData.second_opinion.parsed) {
+        const p2 = llmData.second_opinion;
+        revHtml = `<div style="margin-top:4px;color:#92400e"><b>第二路复核（${p2.model} · ${p2.elapsed_ms}ms）：</b>${p2.parsed.agreement||"已复核"} — ${p2.parsed.note||""}</div>`;
+      }
+      llmBox.innerHTML = `<div><b>在线 LLM 病历解析（${p1.model} · ${p1.elapsed_ms}ms）：</b>用药：${medStr}${syms.length?` ｜ 症状：${syms.join("、")}`:""}${miss.length?` ｜ 缺失检验：${miss.join("、")}`:""}</div>${revHtml}<div style="font-size:11.5px;color:#5a6b82;margin-top:3px">※ LLM 仅负责理解非结构化病历，最终 L1/L2/L3 拦截完全由确定性规则引擎执行。</div>`;
+      logAudit("在线 LLM 解析", `${p1.model} (${p1.elapsed_ms}ms) 提取 ${meds.length} 项用药 / ${syms.length} 项症状`);
+    } else {
+      llmBox.innerHTML = `<span>在线 LLM 未启用或暂不可用（${llmData?.reason||"离线"}），已纯确定性规则引擎执行。</span>`;
+    }
+  }
+
+  // Stages 2 & 3
+  const stageDelays = [550, 500];
+  for (let i = 1; i < stages.length; i++) {
     if (seq !== _checkSeq) return;
     strip.innerHTML = `<div class="check-progress"><span class="spin-dot"></span><span>${stages[i]}</span></div>`;
-    await new Promise(r => setTimeout(r, stageDelays[i]));
+    await new Promise(r => setTimeout(r, stageDelays[i - 1]));
   }
   const [checkData, intakeData] = await Promise.all([checkPromise, intakePromise]);
   if (seq !== _checkSeq) return;

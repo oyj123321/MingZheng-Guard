@@ -153,6 +153,23 @@ def workstation_check():
     return jsonify(evaluate_workstation(note, herbs))
 
 
+@app.post('/api/workstation/llm_extract')
+def workstation_llm_extract():
+    from live import api_configured, extract_clinical_cues
+    if not api_configured():
+        return jsonify(available=False, reason='未配置在线 LLM API'), 200
+    obj = request.get_json(silent=True) or {}
+    note = str(obj.get('note') or '').strip()
+    if not note:
+        return jsonify(available=False, reason='病历内容为空'), 200
+    try:
+        res = extract_clinical_cues(note)
+        return jsonify(available=True, **res)
+    except Exception as exc:
+        app.logger.warning('llm_extract failed: %s', exc)
+        return jsonify(available=False, reason='模型接口暂不可用，已回退纯确定性规则引擎'), 200
+
+
 @app.get('/legacy')
 def legacy_home():
     from rulebook import payload
