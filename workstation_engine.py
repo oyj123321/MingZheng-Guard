@@ -63,7 +63,7 @@ def _has_term(text: str, en: str, zh: str) -> bool:
     return False
 
 
-def evaluate_workstation(note: str, herbs: List[dict]) -> dict:
+def evaluate_workstation(note: str, herbs: List[dict], llm_extracted: dict | None = None) -> dict:
     """Run full deterministic rule evaluation and patent-medicine expansion."""
     note_norm = _norm(note)
     herb_names_norm = [_norm(h.get("name", "")) for h in herbs if h.get("name")]
@@ -311,6 +311,32 @@ def evaluate_workstation(note: str, herbs: List[dict]) -> dict:
             "src": "NIH NCCIH · Herb–Drug Interactions Digest",
             "url": "https://www.nccih.nih.gov/health/providers/digest/herb-drug-interactions",
         })
+
+    # 10. Carry forward Step 1 dual-LLM conflict / ambiguous stop-state flags as L2 manual review card
+    if isinstance(llm_extracted, dict):
+        p1 = ((llm_extracted.get("primary") or {}).get("parsed") or {})
+        conflicts = [str(x).strip() for x in (p1.get("conflicts") or []) if str(x).strip()]
+        p2 = ((llm_extracted.get("second_opinion") or {}).get("parsed") or {})
+        rev_note = str(p2.get("note") or "").strip()
+        rev_agree = str(p2.get("agreement") or "").strip()
+        if conflicts or rev_note:
+            m1 = (llm_extracted.get("primary") or {}).get("model", "primary")
+            m2 = (llm_extracted.get("second_opinion") or {}).get("model", "")
+            detail_parts = []
+            if conflicts:
+                detail_parts.append("矛盾/模糊线索：" + "；".join(conflicts))
+            if rev_note:
+                detail_parts.append(f"第二路复核（{m2} · {rev_agree or '已核'}）：{rev_note}")
+            add_risk({
+                "id": "CONFLICT-01", "level": "L2",
+                "title": "病历用药矛盾 / 模糊停药 · 人工核对",
+                "pair": "第 1 步双模型复核发现冲突或停药不明",
+                "ruleExpr": "IF 第1步双模型提取存在[矛盾/模糊停药] → L2 提示医师当面核实，不按已停药静默放行",
+                "text": " ".join(detail_parts),
+                "caveat": "双模型仅用于识别口语矛盾，不替代确定性规则引擎拦截。",
+                "src": f"第 1 步双模型交叉复核（{m1}{(' + ' + m2) if m2 else ''}）",
+                "url": "https://www.nccih.nih.gov/health/providers/digest/herb-drug-interactions",
+            })
 
     # Sort by severity L1 -> L2 -> L3
     order = {"L1": 0, "L2": 1, "L3": 2}

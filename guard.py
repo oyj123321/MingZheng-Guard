@@ -150,7 +150,8 @@ def workstation_check():
     obj = request.get_json(silent=True) or {}
     note = str(obj.get('note') or '')
     herbs = obj.get('herbs') if isinstance(obj.get('herbs'), list) else []
-    return jsonify(evaluate_workstation(note, herbs))
+    llm_ext = obj.get('llm_extracted') if isinstance(obj.get('llm_extracted'), dict) else None
+    return jsonify(evaluate_workstation(note, herbs, llm_extracted=llm_ext))
 
 
 @app.get('/api/workstation/vocab')

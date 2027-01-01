@@ -1051,7 +1051,7 @@ async function fetchBackendCheck(){
     const res = await fetch("/api/workstation/check", {
       method:"POST",
       headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({ note: $("caseNote").value, herbs: state.herbs })
+      body: JSON.stringify({ note: $("caseNote").value, herbs: state.herbs, llm_extracted: state.llmExtracted })
     });
     if (!res.ok) throw new Error("http " + res.status);
     const data = await res.json();
