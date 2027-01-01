@@ -153,6 +153,32 @@ def workstation_check():
     return jsonify(evaluate_workstation(note, herbs))
 
 
+@app.get('/api/workstation/vocab')
+def workstation_vocab():
+    """Return real TCM herbs + 493 patent medicines vocabulary for Step 2 autocomplete."""
+    from workstation_engine import PRODUCTS_BY_NAME
+    herbs_set = {
+        "当归","白芍","白术","白蒺藜","白鲜皮","白芷","白及","白蔹","白花蛇舌草","白扁豆","白首乌",
+        "川芎","生地黄","熟地黄","何首乌","制何首乌","生何首乌","首乌藤（夜交藤）","黄药子","黄芪","黄芩","黄连","黄柏",
+        "防风","荆芥","甘草","炙甘草","海藻","人参","党参","西洋参","五灵脂","附子","制附子","川乌","草乌",
+        "生半夏","法半夏","姜半夏","清半夏","玄参","麦冬","天冬","牛膝","丹参","红花","三七","土三七",
+        "补骨脂","苍耳子","川楝子","雷公藤","茯苓","柴胡","酸枣仁","陈皮","郁金","丁香","肉桂","桂枝",
+        "赤石脂","芒硝","三棱","莪术","瓜蒌","川贝母","浙贝母","细辛","沙参","大黄","枸杞子","山药","牡丹皮","泽泻","山茱萸",
+    }
+    patents_set = set()
+    for row in PRODUCTS_BY_NAME.values():
+        nm = str(row.get("name") or "").strip()
+        if nm:
+            patents_set.add(nm)
+        for it in (row.get("items") or []):
+            t = str(it).strip()
+            if 1 <= len(t) <= 8:
+                herbs_set.add(t)
+    items = [{"name": n, "kind": "饮片"} for n in sorted(herbs_set)]
+    items += [{"name": n, "kind": "中成药"} for n in sorted(patents_set) if n not in herbs_set]
+    return jsonify(total=len(items), items=items)
+
+
 @app.post('/api/workstation/llm_extract')
 def workstation_llm_extract():
     from live import api_configured, extract_clinical_cues

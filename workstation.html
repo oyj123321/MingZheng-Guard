@@ -182,6 +182,22 @@ a.source-link:hover{border-color:#1b5faf;background:#f0f6fe}
   background:#182b43;color:#fff;padding:10px 18px;border-radius:10px;
   font-size:13px;box-shadow:0 10px 28px rgba(15,35,62,.25);z-index:999;display:none;
 }
+.add-input-wrap{position:relative}
+.ac-menu{
+  position:absolute;left:0;right:0;top:calc(100% + 5px);z-index:60;
+  background:#fff;border:1px solid #cdd9ea;border-radius:10px;
+  box-shadow:0 12px 30px rgba(19,34,56,.13);max-height:260px;overflow-y:auto;display:none;
+}
+.ac-item{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:9px 12px;background:#fff;border:0;border-bottom:1px solid #f1f5fa;
+  text-align:left;cursor:pointer;font-size:13.5px;color:#182b43;
+}
+.ac-item:last-child{border-bottom:0}
+.ac-item:hover,.ac-item.active{background:#eef5fd;color:#1b5faf}
+.ac-item mark{background:#dbeafe;color:#1b5faf;border-radius:3px;padding:0 2px;font-weight:650}
+.ac-kind{font-size:11.5px;padding:2px 7px;border-radius:999px;background:#f1f5f9;color:#64748b}
+.ac-kind.pat{background:#fef3c7;color:#92400e}
 
 </style>
 </head>
@@ -368,7 +384,10 @@ a.source-link:hover{border-color:#1b5faf;background:#f0f6fe}
                 </table>
               </div>
               <div class="add-herb-row">
-                <div class="add-input-wrap"><input id="addName" placeholder="输入药材名称添加（如：玄参、麦冬、首乌藤）…"></div>
+                <div class="add-input-wrap">
+                  <input id="addName" autocomplete="off" placeholder="输入药材或中成药首字（如：白、何、黄、平消）自动联想…">
+                  <div id="acMenu" class="ac-menu"></div>
+                </div>
                 <button class="outline-button" id="btnAddHerb">+ 添加药材</button>
               </div>
               <div class="rx-panel-footer">
@@ -659,6 +678,8 @@ let state = {
   serverRisks: null,
   expandedPatents: [],
   rulesCatalog: [],
+  vocabItems: [],
+  acIndex: -1,
   ruleSevFilter: "ALL",
   auditLog: [],
   recording: false,
@@ -1474,14 +1495,95 @@ $("btnRestoreRx").addEventListener("click", () => {
   fetchBackendCheck().then(() => renderRiskAndConfirm());
 });
 $("btnRecheck").addEventListener("click", () => { runProgressiveCheck(); toast("正在执行实时分步核查…"); });
-$("btnAddHerb").addEventListener("click", () => {
-  const n = $("addName").value.trim(); if (!n) return toast("请输入药材名称");
-  state.herbs.push({id:Date.now(), name:n, proc:"常规", dose:"10", form:"水煎服", self:false});
-  $("addName").value = ""; invalidateSignoff(`添加药材「${n}」`); logAudit("改方", `添加药材「${n}」`);
-  renderAll(); toast(`已添加「${n}」`);
+function addHerbByItem(name, kind){
+  const n = String(name || "").trim(); if (!n) return toast("请输入药材名称");
+  const isPat = kind === "中成药" || /(丸|胶囊|片|滴丸|颗粒|注射液|口服液)$/.test(n);
+  const proc = isPat ? "成药" : (n.startsWith("生") ? "生品" : (n.startsWith("制") ? "制" : "常规"));
+  const form = isPat ? "口服制剂" : "水煎服";
+  const dose = isPat ? "1" : "10";
+  state.herbs.push({id:Date.now() + Math.floor(Math.random()*99), name:n, proc, dose, form, self:false});
+  $("addName").value = "";
+  hideAc();
+  invalidateSignoff(`添加药材「${n}」`);
+  logAudit("改方", `添加${isPat?"中成药":"药材"}「${n}」`);
+  renderAll();
+  toast(`已添加「${n}」`);
   fetchBackendCheck().then(() => renderRiskAndConfirm());
+}
+
+function hideAc(){
+  const m = $("acMenu"); if (m) { m.style.display = "none"; m.innerHTML = ""; }
+  state.acIndex = -1;
+}
+
+function renderAc(query){
+  const q = normZh(query);
+  const menu = $("acMenu");
+  if (!q || !menu) return hideAc();
+  const starts = [], contains = [];
+  for (const it of state.vocabItems) {
+    const nm = normZh(it.name);
+    if (nm.startsWith(q)) starts.push(it);
+    else if (nm.includes(q)) contains.push(it);
+  }
+  const matches = starts.concat(contains).slice(0, 12);
+  if (!matches.length) return hideAc();
+  state.acIndex = 0;
+  const escQ = query.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const re = new RegExp(escQ, "i");
+  menu.innerHTML = matches.map((it, idx) => `
+    <button type="button" class="ac-item ${idx===0?"active":""}" data-ac-name="${it.name}" data-ac-kind="${it.kind}">
+      <span>${it.name.replace(re, m => `<mark>${m}</mark>`)}</span>
+      <span class="ac-kind ${it.kind==="中成药"?"pat":""}">${it.kind}</span>
+    </button>`).join("");
+  menu.style.display = "block";
+  menu.querySelectorAll(".ac-item").forEach(btn => {
+    btn.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      addHerbByItem(btn.dataset.acName, btn.dataset.acKind);
+    });
+  });
+}
+
+async function loadVocab(){
+  try {
+    const res = await fetch("/api/workstation/vocab");
+    const data = await res.json();
+    state.vocabItems = data.items || [];
+  } catch {
+    state.vocabItems = ["白芍","白术","白蒺藜","白鲜皮","当归","川芎","何首乌","首乌藤（夜交藤）","黄药子","玄参","麦冬","甘草","海藻","人参","平消胶囊"].map(name => ({name, kind:"饮片"}));
+  }
+}
+
+$("btnAddHerb").addEventListener("click", () => addHerbByItem($("addName").value));
+$("addName").addEventListener("input", (e) => renderAc(e.target.value));
+$("addName").addEventListener("blur", () => setTimeout(hideAc, 140));
+$("addName").addEventListener("keydown", (e) => {
+  const menu = $("acMenu");
+  const items = menu ? Array.from(menu.querySelectorAll(".ac-item")) : [];
+  if (e.key === "ArrowDown" && items.length) {
+    e.preventDefault();
+    state.acIndex = (state.acIndex + 1) % items.length;
+    items.forEach((el, i) => el.classList.toggle("active", i === state.acIndex));
+    return;
+  }
+  if (e.key === "ArrowUp" && items.length) {
+    e.preventDefault();
+    state.acIndex = (state.acIndex - 1 + items.length) % items.length;
+    items.forEach((el, i) => el.classList.toggle("active", i === state.acIndex));
+    return;
+  }
+  if (e.key === "Escape") { hideAc(); return; }
+  if (e.key === "Enter") {
+    e.preventDefault();
+    if (items.length && state.acIndex >= 0 && items[state.acIndex]) {
+      const sel = items[state.acIndex];
+      addHerbByItem(sel.dataset.acName, sel.dataset.acKind);
+    } else {
+      addHerbByItem($("addName").value);
+    }
+  }
 });
-$("addName").addEventListener("keydown", e => { if (e.key === "Enter") $("btnAddHerb").click(); });
 $("btnRecordOverride").addEventListener("click", () => {
   const r = $("rationaleInput").value.trim();
   if (r.length < 10) return toast("请填写至少 10 个字的临床理由");
@@ -1519,6 +1621,7 @@ $("btnExportAudit").addEventListener("click", () => {
   toast("已导出审计轨迹 JSON");
 });
 
+loadVocab();
 loadCase("blank");
 </script>
 </body>
