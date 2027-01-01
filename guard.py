@@ -144,6 +144,15 @@ def workstation_rules():
     return jsonify(total=len(items), rules=items)
 
 
+@app.post('/api/workstation/check')
+def workstation_check():
+    from workstation_engine import evaluate_workstation
+    obj = request.get_json(silent=True) or {}
+    note = str(obj.get('note') or '')
+    herbs = obj.get('herbs') if isinstance(obj.get('herbs'), list) else []
+    return jsonify(evaluate_workstation(note, herbs))
+
+
 @app.get('/legacy')
 def legacy_home():
     from rulebook import payload

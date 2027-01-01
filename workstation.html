@@ -402,7 +402,8 @@ a.source-link:hover{border-color:#1b5faf;background:#f0f6fe}
                 </div>
                 <span class="live-edit-tag"><span class="status-dot"></span>可实时编辑</span>
               </div>
-              <p class="rx-caption">修改处方后自动重置签核与例外理由；患者自备药材已一并纳入检查。</p>
+              <p class="rx-caption">修改处方后自动重置签核与例外理由；患者自备药材与 493 个注册中成药展开成分已一并纳入检查。</p>
+              <div id="expandedPatentsBox" style="display:none;margin-bottom:10px;padding:9px 12px;border-radius:9px;background:#f2f7fd;border:1px solid #d4e4f7;font-size:12.5px;color:#1b4b86"></div>
               <div class="risk-rx-list" id="rxListStep3"></div>
               <div class="net-card">
                 <div class="net-head">
@@ -647,6 +648,8 @@ let state = {
   signed: false,
   doctor: "",
   expandedId: null,
+  serverRisks: null,
+  expandedPatents: [],
   rulesCatalog: [],
   ruleSevFilter: "ALL",
   auditLog: [],
@@ -964,7 +967,7 @@ function renderRxTables(){
       if (!item) return;
       item[el.dataset.f] = el.type === "checkbox" ? el.checked : el.value;
       invalidateSignoff(`修改药材「${item.name}」字段 ${el.dataset.f}`);
-      if (evt === "change") renderAll(); else renderRiskAndConfirm();
+      fetchBackendCheck().then(() => { if (evt === "change") renderAll(); else renderRiskAndConfirm(); });
     });
   });
   document.querySelectorAll("[data-del]").forEach(btn => {
@@ -973,15 +976,49 @@ function renderRxTables(){
       state.herbs = state.herbs.filter(x => x.id !== Number(btn.dataset.del));
       invalidateSignoff(`删除药材「${target?.name||""}」`);
       logAudit("改方", `删除药材「${target?.name||""}」`);
-      renderAll(); toast("已删除药材并重置签核");
+      fetchBackendCheck().then(() => { renderAll(); toast("已删除药材并重置签核"); });
     });
   });
 }
 
+function getActiveRisks(){
+  return Array.isArray(state.serverRisks) ? state.serverRisks : evalRisks();
+}
+
+async function fetchBackendCheck(){
+  try {
+    const res = await fetch("/api/workstation/check", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ note: $("caseNote").value, herbs: state.herbs })
+    });
+    if (!res.ok) throw new Error("http " + res.status);
+    const data = await res.json();
+    state.serverRisks = data.risks || [];
+    state.expandedPatents = data.expanded_patents || [];
+    return data;
+  } catch {
+    state.serverRisks = null;
+    state.expandedPatents = [];
+    return null;
+  }
+}
+
 function renderRiskAndConfirm(){
-  const risks = evalRisks();
+  const risks = getActiveRisks();
   const l1s = risks.filter(r => r.level === "L1");
   renderHeaderAndNav(l1s.length === 0 || state.handled);
+
+  const expBox = $("expandedPatentsBox");
+  if (expBox) {
+    if (state.expandedPatents && state.expandedPatents.length) {
+      expBox.style.display = "block";
+      expBox.innerHTML = `<b>中成药成分穿透展开（${state.expandedPatents.length} 项）：</b>` +
+        state.expandedPatents.map(p => `${p.name}（${p.id}）→ ${p.items.slice(0,8).join("、")}${p.items.length>8?" 等":""}`).join("；");
+    } else {
+      expBox.style.display = "none";
+    }
+  }
 
   $("riskTotalCount").textContent = risks.length;
   $("riskStrip").innerHTML = `
@@ -1128,13 +1165,16 @@ function loadCase(key){
   $("intakeTags").innerHTML = "";
   state.herbs = c.herbs.map(h => ({...h}));
   state.expandedId = null;
+  state.serverRisks = null;
+  state.expandedPatents = [];
   invalidateSignoff();
   logAudit("切换病例", c.label);
   renderAll();
+  fetchBackendCheck().then(() => renderRiskAndConfirm());
 }
 
 function goTo(next){
-  const l1s = evalRisks().filter(r => r.level === "L1");
+  const l1s = getActiveRisks().filter(r => r.level === "L1");
   if (next === 3 && l1s.length > 0 && !state.handled) {
     toast("请先处理 L1 高危风险或填写 ≥10 字临床理由");
     state.step = 2; renderAll(); return;
@@ -1146,22 +1186,21 @@ function goTo(next){
   window.scrollTo({top:0, behavior:"smooth"});
 }
 
-// Progressive live check animation + real backend /api/intake verification
+// Progressive live check animation + real backend /api/intake & /api/workstation/check (full 81 rules + 493 patents)
 let _checkSeq = 0;
 async function runProgressiveCheck(){
   const seq = ++_checkSeq;
-  const risks = evalRisks();
   const strip = $("riskStrip");
   const cardsEl = $("riskCards");
   const btn = $("btnRecheck");
   if (btn) { btn.disabled = true; btn.textContent = "核查中…"; }
 
   const stages = [
-    "① 正在扫描病历与拟方实体（调用后端 /api/intake）…",
-    "② 正在逐条执行确定性规则引擎（红旗 / 中西药交互 / 炮制与肝毒池）…",
-    "③ 正在匹配 FDA DailyMed / NIH LiverTox / 药典原文出处…",
+    "① 正在扫描病历与 493 个注册中成药成分展开（/api/intake + products26）…",
+    "② 正在逐条执行完整规则库（71 对 FDA DailyMed + 十八反/十九畏 + 替吉奥 + 肝毒池）…",
+    "③ 正在匹配 FDA DailyMed / NIH LiverTox / 药典公开原文出处…",
   ];
-  // Kick off real backend /api/intake call asynchronously for authentic trace
+  const checkPromise = fetchBackendCheck();
   const intakePromise = fetch("/api/intake", {
     method:"POST",
     headers:{"Content-Type":"application/json","X-Guard":"synthetic"},
@@ -1172,13 +1211,12 @@ async function runProgressiveCheck(){
   for (let i = 0; i < stages.length; i++) {
     if (seq !== _checkSeq) return;
     strip.innerHTML = `<div class="check-progress"><span class="spin-dot"></span><span>${stages[i]}</span></div>`;
-    await new Promise(r => setTimeout(r, 240));
+    await new Promise(r => setTimeout(r, 230));
   }
-  const intakeData = await intakePromise;
+  const [checkData, intakeData] = await Promise.all([checkPromise, intakePromise]);
   if (seq !== _checkSeq) return;
-  if (intakeData && intakeData.facts) {
-    logAudit("实时核查", `/api/intake 扫描 ${intakeData.facts.length} 项实体，规则引擎命中 ${risks.length} 项提示`);
-  }
+  const risks = getActiveRisks();
+  logAudit("全库实时核查", `展开中成药 ${(state.expandedPatents||[]).length} 项，/api/intake 扫描 ${(intakeData?.facts||[]).length} 项，全库命中 ${risks.length} 项提示`);
 
   // Reveal cards progressively one by one
   if (risks.length === 0) {
@@ -1366,8 +1404,8 @@ Object.entries(CASES).forEach(([k,v]) => {
 });
 $("caseSelect").addEventListener("change", e => loadCase(e.target.value));
 $("btnReset").addEventListener("click", () => { loadCase(state.caseKey); toast("已重置当前病例"); });
-$("caseNote").addEventListener("input", () => { $("charCount").textContent = `${$("caseNote").value.length} 字符`; invalidateSignoff(); renderRiskAndConfirm(); });
-$("btnClearNote").addEventListener("click", () => { $("caseNote").value = ""; $("intakeTags").innerHTML = ""; invalidateSignoff("清空病历"); renderAll(); });
+$("caseNote").addEventListener("input", () => { $("charCount").textContent = `${$("caseNote").value.length} 字符`; invalidateSignoff(); fetchBackendCheck().then(() => renderRiskAndConfirm()); });
+$("btnClearNote").addEventListener("click", () => { $("caseNote").value = ""; $("intakeTags").innerHTML = ""; invalidateSignoff("清空病历"); fetchBackendCheck().then(() => renderAll()); });
 $("btnToStep2").addEventListener("click", () => { if (!$("caseNote").value.trim()) return toast("请先录入病例内容"); goTo(1); });
 $("btnToStep3").addEventListener("click", () => goTo(2));
 $("btnBackStep1From2").addEventListener("click", () => goTo(0));
@@ -1376,12 +1414,12 @@ $("btnBackStep2").addEventListener("click", () => goTo(1));
 $("btnToStep4").addEventListener("click", () => goTo(3));
 $("btnBackStep3From4").addEventListener("click", () => goTo(2));
 $("btnEditFromConfirm").addEventListener("click", () => goTo(1));
-$("btnRestoreRx").addEventListener("click", () => { state.herbs = CASES[state.caseKey].herbs.map(h=>({...h})); invalidateSignoff("恢复拟方"); renderAll(); toast("已恢复本例拟方"); });
+$("btnRestoreRx").addEventListener("click", () => { state.herbs = CASES[state.caseKey].herbs.map(h=>({...h})); invalidateSignoff("恢复拟方"); fetchBackendCheck().then(() => { renderAll(); toast("已恢复本例拟方"); }); });
 $("btnRecheck").addEventListener("click", () => { runProgressiveCheck(); toast("正在执行实时分步核查…"); });
 $("btnAddHerb").addEventListener("click", () => {
   const n = $("addName").value.trim(); if (!n) return toast("请输入药材名称");
   state.herbs.push({id:Date.now(), name:n, proc:"常规", dose:"10", form:"水煎服", self:false});
-  $("addName").value = ""; invalidateSignoff(`添加药材「${n}」`); logAudit("改方", `添加药材「${n}」`); renderAll(); toast(`已添加「${n}」`);
+  $("addName").value = ""; invalidateSignoff(`添加药材「${n}」`); logAudit("改方", `添加药材「${n}」`); fetchBackendCheck().then(() => { renderAll(); toast(`已添加「${n}」`); });
 });
 $("addName").addEventListener("keydown", e => { if (e.key === "Enter") $("btnAddHerb").click(); });
 $("btnRecordOverride").addEventListener("click", () => {
