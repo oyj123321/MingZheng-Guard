@@ -1470,13 +1470,16 @@ $("btnRestoreRx").addEventListener("click", () => {
   if (!sample || !sample.length) return toast("当前为空白接诊，请先在下方自主添加药材，或先从顶部选择演示病例");
   state.herbs = sample.map(h=>({...h}));
   invalidateSignoff("填入演示拟方");
-  fetchBackendCheck().then(() => { renderAll(); toast("已填入本例演示拟方（仅供快捷演示）"); });
+  renderAll(); toast("已填入本例演示拟方（仅供快捷演示）");
+  fetchBackendCheck().then(() => renderRiskAndConfirm());
 });
 $("btnRecheck").addEventListener("click", () => { runProgressiveCheck(); toast("正在执行实时分步核查…"); });
 $("btnAddHerb").addEventListener("click", () => {
   const n = $("addName").value.trim(); if (!n) return toast("请输入药材名称");
   state.herbs.push({id:Date.now(), name:n, proc:"常规", dose:"10", form:"水煎服", self:false});
-  $("addName").value = ""; invalidateSignoff(`添加药材「${n}」`); logAudit("改方", `添加药材「${n}」`); fetchBackendCheck().then(() => { renderAll(); toast(`已添加「${n}」`); });
+  $("addName").value = ""; invalidateSignoff(`添加药材「${n}」`); logAudit("改方", `添加药材「${n}」`);
+  renderAll(); toast(`已添加「${n}」`);
+  fetchBackendCheck().then(() => renderRiskAndConfirm());
 });
 $("addName").addEventListener("keydown", e => { if (e.key === "Enter") $("btnAddHerb").click(); });
 $("btnRecordOverride").addEventListener("click", () => {
