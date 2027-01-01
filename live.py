@@ -8,6 +8,7 @@ API credentials are read strictly from environment variables (or local untracked
 """
 from __future__ import annotations
 
+import base64
 import json
 import multiprocessing as mp
 import os
@@ -95,6 +96,65 @@ def chat_completion(
         "content": content,
         "elapsed_ms": elapsed_ms,
         "usage": usage,
+    }
+
+
+def ocr_image_vlm(jpeg_bytes: bytes, timeout: int = 40) -> dict:
+    """Faithful line-by-line transcription fallback via OpenAI-compatible vision API.
+
+    Strictly transcribes visible text only; never guesses blurred drug names or gives advice.
+    """
+    _load_local_dotenv()
+    api_key = os.getenv("OPENAI_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError("OPENAI_API_KEY not configured")
+    base_url = os.getenv("OPENAI_BASE_URL", "https://api.openai-next.com/v1").rstrip("/")
+    chosen_model = os.getenv("MZ_VLM_MODEL") or os.getenv("MZ_LLM_MODEL", "gpt-6.2-sol")
+    b64 = base64.b64encode(jpeg_bytes).decode("ascii")
+
+    body = json.dumps({
+        "model": chosen_model,
+        "temperature": 0.0,
+        "max_tokens": 700,
+        "messages": [
+            {
+                "role": "system",
+                "content": (
+                    "你是忠实逐行抄录助手。只按图片中肉眼可见的文字逐行原样输出，保留日期、药名与剂量；"
+                    "看不清的字统一写 [模糊]，严禁补全、猜测药名、诊断或给出任何建议。不要输出 markdown 代码块或解释。"
+                ),
+            },
+            {
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": "请逐行忠实抄录这张合成处方/病历图上的全部文字："},
+                    {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},
+                ],
+            },
+        ],
+    }, ensure_ascii=False).encode("utf-8")
+
+    req = urllib.request.Request(
+        f"{base_url}/chat/completions",
+        data=body,
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+            "User-Agent": "mingzheng-guard/0.29",
+        },
+        method="POST",
+    )
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    t0 = time.perf_counter()
+    with opener.open(req, timeout=timeout) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    elapsed_ms = round((time.perf_counter() - t0) * 1000)
+    raw = (((data.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
+    lines = [ln.strip() for ln in raw.splitlines() if ln.strip() and not ln.strip().startswith("```")][:20]
+    return {
+        "lines": lines,
+        "engine": f"vlm:{chosen_model}",
+        "elapsed_ms": elapsed_ms,
     }
 
 

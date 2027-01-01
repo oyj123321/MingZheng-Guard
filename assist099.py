@@ -97,23 +97,34 @@ def ocr():
     cl = request.content_length
     if cl is not None and (cl <= 0 or cl > 3_000_000):
         abort(400)
-    if not os.getenv('GUARD_OCR_PY'):
-        abort(503)
     blob = request.get_data(cache=False)
     if not blob or len(blob) > 3_000_000 or not blob.startswith(JPEG_SOI):
         abort(400)
     if not ocr_lock.acquire(False):
         abort(429)
     try:
-        proc = subprocess.run([os.environ['GUARD_OCR_PY'], str(Path(__file__).with_name('ocr099.py'))],
-                              input=blob, capture_output=True, timeout=60,
-                              env=dict(os.environ, CUDA_VISIBLE_DEVICES=''))
-        if proc.returncode:
-            err = proc.stderr.decode('utf-8', 'replace').strip()[:240]
-            current_app.logger.warning('ocr subprocess failed rc=%s err=%s', proc.returncode, err)
+        # 1. Prefer local offline RapidOCR subprocess when configured
+        if os.getenv('GUARD_OCR_PY'):
+            proc = subprocess.run([os.environ['GUARD_OCR_PY'], str(Path(__file__).with_name('ocr099.py'))],
+                                  input=blob, capture_output=True, timeout=60,
+                                  env=dict(os.environ, CUDA_VISIBLE_DEVICES=''))
+            if proc.returncode:
+                err = proc.stderr.decode('utf-8', 'replace').strip()[:240]
+                current_app.logger.warning('ocr subprocess failed rc=%s err=%s', proc.returncode, err)
+                abort(503)
+            out = json.loads(proc.stdout.decode('utf-8'))
+            if isinstance(out, dict):
+                out.setdefault('engine', 'rapidocr-local')
+            return jsonify(out)
+        # 2. Clean automatic fallback to online faithful VLM transcription when API key is configured
+        from live import api_configured, ocr_image_vlm
+        if not api_configured():
             abort(503)
-        return jsonify(json.loads(proc.stdout.decode('utf-8')))
+        return jsonify(ocr_image_vlm(blob))
     except (subprocess.TimeoutExpired, ValueError, UnicodeDecodeError):
+        abort(503)
+    except Exception as exc:
+        current_app.logger.warning('vlm ocr fallback failed: %s', exc)
         abort(503)
     finally:
         ocr_lock.release()

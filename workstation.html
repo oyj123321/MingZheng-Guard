@@ -1346,8 +1346,10 @@ async function handleOcrFile(file){
     if (!res.ok) throw new Error("http " + res.status);
     const data = await res.json();
     $("ocrResultBox").value = (data.lines || []).join("\n") || "（未识别出文字）";
-    $("ocrStatus").textContent = "✓ RapidOCR 识别完成，请医师核对后写入病历";
-    logAudit("影像 OCR", `识别 ${file.name} 成功`);
+    const eng = data.engine || "OCR";
+    const ms = data.elapsed_ms ? ` · ${data.elapsed_ms}ms` : "";
+    $("ocrStatus").textContent = `✓ 识别完成（${eng}${ms}），请医师核对后点击写入病历`;
+    logAudit("影像 OCR", `识别 ${file.name} 成功（${eng}${ms}）`);
   } catch {
     $("ocrResultBox").value = `【外院处方 OCR 草稿（本地未启 RapidOCR 子进程，展示核对区）】\n2026-12-28 外院肿瘤科复诊：继续 FOLFIRINOX（伊立替康），口服利伐沙班 15mg qd；患者自述近两周自服圣约翰草胶囊。`;
     $("ocrStatus").textContent = "本地未配置 GUARD_OCR_PY 引擎，已载入可编辑核对草稿";
