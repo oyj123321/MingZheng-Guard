@@ -325,7 +325,7 @@ a.source-link:hover{border-color:#1b5faf;background:#f0f6fe}
                 </div>
               </div>
 
-              <textarea class="case-textarea" id="caseNote" aria-label="病历内容"></textarea>
+              <textarea class="case-textarea" id="caseNote" aria-label="病历内容" placeholder="在此输入或粘贴复诊病历，也可使用上方「影像识别 (OCR)」或「语音转录」录入；如需快速演示，可从顶部下拉框或左侧「患者档案」载入合成病例…"></textarea>
               <div id="intakeTags" class="intake-tags"></div>
 
               <div class="textarea-footer">
@@ -359,7 +359,7 @@ a.source-link:hover{border-color:#1b5faf;background:#f0f6fe}
                   <h2>拟定处方</h2>
                   <div class="section-trailing"><span class="count-pill" id="rxCountStep2">0 味药材</span></div>
                 </div>
-                <button class="quiet-button" id="btnRestoreRx">恢复本例拟方</button>
+                <button class="quiet-button" id="btnRestoreRx">填入本例演示拟方（快捷演示）</button>
               </div>
               <div class="rx-table-wrap">
                 <table class="rx-table">
@@ -553,6 +553,13 @@ const STEPS = [
 ];
 
 const CASES = {
+  blank: {
+    label: "新建空白接诊（从零录入）",
+    name: "新建接诊", age: "待录入", sex: "", stage: "待录入病历", symptom: "待录入", allergy: "待录入",
+    meds: [],
+    note: "",
+    herbs: []
+  },
   pdac_main: {
     label: "主病例：胰腺癌复诊（伊立替康 + 圣约翰草 + 何首乌/黄药子）",
     name: "林某", age: "65 岁", sex: "男", stage: "胰腺癌化疗复诊", symptom: "皮肤瘙痒 · 颈部肿大", allergy: "慢性胃炎",
@@ -921,7 +928,7 @@ function renderSidePanels(){
 
   $("medPanel").innerHTML = `
     <div class="section-title"><div class="section-icon">♥</div><h2>合并与自备药</h2><div class="section-trailing"><span class="count-pill">${c.meds.length} 项</span></div></div>
-    ${c.meds.map(m => `<div class="med-item"><span class="med-icon ${m.cls}">${m.icon}</span><div><b>${m.title}</b><small>${m.sub}</small></div><span class="med-state ${m.muted?"muted":""}">${m.state}</span></div>`).join("")}`;
+    ${c.meds.length ? c.meds.map(m => `<div class="med-item"><span class="med-icon ${m.cls}">${m.icon}</span><div><b>${m.title}</b><small>${m.sub}</small></div><span class="med-state ${m.muted?"muted":""}">${m.state}</span></div>`).join("") : `<div style="font-size:13px;color:#7a8ba1;padding:10px 0">暂未录入合并用药。请先在左侧录入文本、拍照 OCR 或语音转录（或右上角选择演示病例）。</div>`}`;
 
   $("summaryCardStep2").innerHTML = `
     <div class="section-title"><div class="section-icon">人</div><h2>患者概况</h2></div>
@@ -936,7 +943,7 @@ function renderRxTables(){
   $("rxCountStep3").textContent = `${state.herbs.length} 味`;
   $("selfCountStep2").textContent = `${state.herbs.filter(h=>h.self).length} 项患者自备`;
 
-  $("rxBodyStep2").innerHTML = state.herbs.map(h => `
+  $("rxBodyStep2").innerHTML = state.herbs.length ? state.herbs.map(h => `
     <tr>
       <td><div class="herb-name"><span class="herb-symbol">药</span><input value="${h.name}" data-id="${h.id}" data-f="name"></div></td>
       <td><select class="proc-select" data-id="${h.id}" data-f="proc">${["常规","制","生品","未标生制","炒","成药","外用"].map(p=>`<option ${h.proc===p?"selected":""}>${p}</option>`).join("")}</select></td>
@@ -944,7 +951,7 @@ function renderRxTables(){
       <td><input class="usage-input" value="${h.form}" data-id="${h.id}" data-f="form"></td>
       <td><label class="self-check ${h.self?"checked":""}"><input type="checkbox" ${h.self?"checked":""} data-id="${h.id}" data-f="self"><span class="fake-check">${h.self?"✓":""}</span>患者自备</label></td>
       <td><button class="row-delete" data-del="${h.id}" title="删除">✕</button></td>
-    </tr>`).join("");
+    </tr>`).join("") : `<tr><td colspan="6" style="text-align:center;padding:24px;color:#7a8ba1">当前拟方为空：请医师在下方逐味自主开方（AI 不代开处方）。若需快速演示，可点右上角「填入本例演示拟方」。</td></tr>`;
 
   $("rxListStep3").innerHTML = state.herbs.map((h, idx) => `
     <div class="risk-rx-row">
@@ -1164,14 +1171,15 @@ function loadCase(key){
   const c = CASES[key];
   $("caseNote").value = c.note;
   $("intakeTags").innerHTML = "";
-  state.herbs = c.herbs.map(h => ({...h}));
+  // Do NOT pre-fill prescription herbs automatically (doctor authors Rx in Step 2; demo shortcut button available)
+  state.herbs = [];
   state.expandedId = null;
   state.serverRisks = null;
   state.expandedPatents = [];
   invalidateSignoff();
   logAudit("切换病例", c.label);
   renderAll();
-  fetchBackendCheck().then(() => renderRiskAndConfirm());
+  if (c.note.trim()) fetchBackendCheck().then(() => renderRiskAndConfirm());
 }
 
 function goTo(next){
@@ -1457,7 +1465,13 @@ $("btnBackStep2").addEventListener("click", () => goTo(1));
 $("btnToStep4").addEventListener("click", () => goTo(3));
 $("btnBackStep3From4").addEventListener("click", () => goTo(2));
 $("btnEditFromConfirm").addEventListener("click", () => goTo(1));
-$("btnRestoreRx").addEventListener("click", () => { state.herbs = CASES[state.caseKey].herbs.map(h=>({...h})); invalidateSignoff("恢复拟方"); fetchBackendCheck().then(() => { renderAll(); toast("已恢复本例拟方"); }); });
+$("btnRestoreRx").addEventListener("click", () => {
+  const sample = CASES[state.caseKey].herbs;
+  if (!sample || !sample.length) return toast("当前为空白接诊，请先在下方自主添加药材，或先从顶部选择演示病例");
+  state.herbs = sample.map(h=>({...h}));
+  invalidateSignoff("填入演示拟方");
+  fetchBackendCheck().then(() => { renderAll(); toast("已填入本例演示拟方（仅供快捷演示）"); });
+});
 $("btnRecheck").addEventListener("click", () => { runProgressiveCheck(); toast("正在执行实时分步核查…"); });
 $("btnAddHerb").addEventListener("click", () => {
   const n = $("addName").value.trim(); if (!n) return toast("请输入药材名称");
@@ -1502,7 +1516,7 @@ $("btnExportAudit").addEventListener("click", () => {
   toast("已导出审计轨迹 JSON");
 });
 
-loadCase("pdac_main");
+loadCase("blank");
 </script>
 </body>
 </html>
