@@ -1227,17 +1227,18 @@ async function runProgressiveCheck(){
     for (let k = 1; k <= risks.length; k++) {
       if (seq !== _checkSeq) return;
       strip.innerHTML = `<div class="check-progress"><span class="spin-dot"></span><span>④ 正在逐条输出风险卡片与原文出处（${k} / ${risks.length}）…</span></div>`;
-      const partial = risks.slice(0, k);
+      // Prepend newest card at top so the latest finding is immediately visible without scrolling
+      const partial = risks.slice(0, k).reverse();
       $("riskTotalCount").textContent = k;
       cardsEl.innerHTML = partial.map((r, idx) => {
-        const open = idx === 0;
-        return `<article class="risk-card ${r.level.toLowerCase()} anim-in">
+        const isNewest = idx === 0;
+        return `<article class="risk-card ${r.level.toLowerCase()} ${isNewest?"anim-in":""}">
           <button class="risk-card-head" data-exp="${r.id}">
             <span class="level-chip ${r.level.toLowerCase()}">${r.level}</span>
             <span class="risk-head-copy"><b>${r.title}</b><small>${r.pair}</small></span>
-            <span style="font-size:12px;color:#7a8ba1">${open?"▲":"▼"}</span>
+            <span style="font-size:12px;color:#7a8ba1">${isNewest?"▲":"▼"}</span>
           </button>
-          ${open ? `<div class="risk-card-body">
+          ${isNewest ? `<div class="risk-card-body">
             <div class="rule-cond-box"><b>触发规则（${r.id}）：</b>${r.ruleExpr || r.pair}</div>
             <p>${r.text}</p>
             <div class="evidence-caveat"><span>${r.caveat}</span></div>
@@ -1245,10 +1246,15 @@ async function runProgressiveCheck(){
           </div>` : ""}
         </article>`;
       }).join("");
-      await new Promise(r => setTimeout(r, 240));
+      await new Promise(r => setTimeout(r, 260));
     }
-    if (seq === _checkSeq) renderRiskAndConfirm();
+    if (seq === _checkSeq) {
+      renderRiskAndConfirm();
+      const l1Cnt = risks.filter(r => r.level === "L1").length;
+      toast(`✓ 核查完毕：共命中 ${risks.length} 项提示（含 ${l1Cnt} 项 L1 高危）`);
+    }
   }
+  if (risks.length === 0 && seq === _checkSeq) toast("✓ 核查完毕：未命中高危风险");
   if (btn) { btn.disabled = false; btn.textContent = "重新核查"; }
 }
 
