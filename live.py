@@ -168,7 +168,9 @@ def extract_clinical_cues(note: str) -> dict:
     review_model = os.getenv("MZ_LLM_REVIEW_MODEL", "gpt-6.3-astra")
     prompt = (
         "请从以下合成门诊病历中提取结构化线索，严格只返回 JSON 对象（不要 markdown 代码块）：\n"
-        '{"meds":[{"name":"药名","status":"在用|停药|漏服|未知"}],"symptoms":["症状"],"missing_labs":["缺失检验"],"conflicts":["矛盾或模糊表述"]}\n'
+        '{"patient":{"name":"姓名或称呼","age":"年龄","sex":"男|女|未知","stage":"诊断或诊疗阶段","history":"既往史或缺失检验"},'
+        '"meds":[{"name":"药名","status":"在用|停药|漏服|未知","note":"简短说明如化疗/抗凝/院外自服"}],'
+        '"symptoms":["症状"],"missing_labs":["缺失检验"],"conflicts":["矛盾或模糊表述"]}\n'
         "病历原文：\n" + note[:1500]
     )
     res1 = chat_completion(prompt, model=primary_model, max_tokens=360)

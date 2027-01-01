@@ -343,6 +343,7 @@ a.source-link:hover{border-color:#1b5faf;background:#f0f6fe}
 
               <textarea class="case-textarea" id="caseNote" aria-label="病历内容" placeholder="在此输入或粘贴复诊病历，也可使用上方「影像识别 (OCR)」或「语音转录」录入；如需快速演示，可从顶部下拉框或左侧「患者档案」载入合成病例…"></textarea>
               <div id="intakeTags" class="intake-tags"></div>
+              <div id="llmTraceStep1" style="display:none;margin-top:10px;padding:10px 13px;border-radius:10px;background:#f4f8fe;border:1px solid #d4e4f7;font-size:12.5px;color:#1e3a5f;line-height:1.6"></div>
 
               <div class="textarea-footer">
                 <span><span class="status-dot"></span><span id="intakeHint">医生核对修正后进入拟方 · 确认后不留存原始音频</span></span>
@@ -350,7 +351,10 @@ a.source-link:hover{border-color:#1b5faf;background:#f0f6fe}
               </div>
               <div class="case-actions">
                 <button class="text-button" id="btnClearNote">清空内容</button>
-                <button class="primary-button" id="btnToStep2">确认病例信息 →</button>
+                <div style="display:flex;gap:10px;flex-wrap:wrap">
+                  <button class="outline-button" id="btnAiParseStep1">AI 整理病历与用药</button>
+                  <button class="primary-button" id="btnToStep2">确认病例信息 →</button>
+                </div>
               </div>
             </section>
 
@@ -677,6 +681,7 @@ let state = {
   expandedId: null,
   serverRisks: null,
   expandedPatents: [],
+  llmExtracted: null,
   rulesCatalog: [],
   vocabItems: [],
   acIndex: -1,
@@ -934,28 +939,55 @@ function renderHeaderAndNav(canContinue){
 
 function renderSidePanels(){
   const c = CASES[state.caseKey];
+  const lp = state.llmExtracted && state.llmExtracted.primary && state.llmExtracted.primary.parsed ? state.llmExtracted.primary.parsed : null;
+  const pInfo = (lp && lp.patient && typeof lp.patient === "object") ? lp.patient : {};
+  const dispName = (pInfo.name && pInfo.name !== "未知") ? pInfo.name : c.name;
+  const dispAge = (pInfo.age && pInfo.age !== "未知") ? pInfo.age : c.age;
+  const dispSex = (pInfo.sex && pInfo.sex !== "未知") ? pInfo.sex : c.sex;
+  const dispStage = (pInfo.stage && pInfo.stage !== "未知") ? pInfo.stage : c.stage;
+  const dispSym = (lp && Array.isArray(lp.symptoms) && lp.symptoms.length) ? lp.symptoms.join(" · ") : c.symptom;
+  const missLabs = (lp && Array.isArray(lp.missing_labs) && lp.missing_labs.length) ? `缺：${lp.missing_labs.join("、")}` : "";
+  const dispBase = [pInfo.history && pInfo.history !== "未知" ? pInfo.history : "", missLabs].filter(Boolean).join(" ｜ ") || c.allergy;
+
+  let medsList = c.meds;
+  if (lp && Array.isArray(lp.meds) && lp.meds.length) {
+    medsList = lp.meds.map(m => {
+      const nm = m.name || "未命名";
+      const st = m.status || "未知";
+      const isAlert = st === "未知" || st === "漏服" || /圣约翰|贯叶|自服|草/.test(nm + (m.note||""));
+      return {
+        icon: nm.slice(0,1).toUpperCase(),
+        cls: isAlert ? "warfarin" : "chemo",
+        title: nm,
+        sub: m.note || "由第 1 步 AI 从病历提取",
+        state: st,
+        muted: st === "停药"
+      };
+    });
+  }
+
   $("patientPanel").innerHTML = `
     <div class="patient-panel-top">
-      <div class="patient-avatar">${c.name.slice(0,1)}</div>
-      <div><span class="patient-caption">合成患者</span><h3>${c.name} <small>${c.age} · ${c.sex}</small></h3></div>
+      <div class="patient-avatar">${dispName.slice(0,1)}</div>
+      <div><span class="patient-caption">${lp ? "AI 实时整理患者" : "合成患者"}</span><h3>${dispName} <small>${dispAge}${dispSex?" · "+dispSex:""}</small></h3></div>
     </div>
-    <div class="patient-tags"><span class="tag-blue">肿瘤专科</span><span class="tag-muted">合成病例</span></div>
+    <div class="patient-tags"><span class="tag-blue">肿瘤专科</span><span class="tag-muted">${lp ? "已由 LLM 结构化" : "合成病例"}</span></div>
     <div class="patient-divider"></div>
     <div class="patient-data">
-      <span>诊疗阶段</span><b>${c.stage}</b>
-      <span>主要症状</span><b>${c.symptom}</b>
-      <span>基线 / 既往</span><b>${c.allergy}</b>
+      <span>诊疗阶段</span><b>${dispStage}</b>
+      <span>主要症状</span><b>${dispSym}</b>
+      <span>基线 / 检验</span><b>${dispBase}</b>
     </div>`;
 
   $("medPanel").innerHTML = `
-    <div class="section-title"><div class="section-icon">♥</div><h2>合并与自备药</h2><div class="section-trailing"><span class="count-pill">${c.meds.length} 项</span></div></div>
-    ${c.meds.length ? c.meds.map(m => `<div class="med-item"><span class="med-icon ${m.cls}">${m.icon}</span><div><b>${m.title}</b><small>${m.sub}</small></div><span class="med-state ${m.muted?"muted":""}">${m.state}</span></div>`).join("") : `<div style="font-size:13px;color:#7a8ba1;padding:10px 0">暂未录入合并用药。请先在左侧录入文本、拍照 OCR 或语音转录（或右上角选择演示病例）。</div>`}`;
+    <div class="section-title"><div class="section-icon">♥</div><h2>合并与自备药</h2><div class="section-trailing"><span class="count-pill">${medsList.length} 项</span></div></div>
+    ${medsList.length ? medsList.map(m => `<div class="med-item"><span class="med-icon ${m.cls}">${m.icon}</span><div><b>${m.title}</b><small>${m.sub}</small></div><span class="med-state ${m.muted?"muted":""}">${m.state}</span></div>`).join("") : `<div style="font-size:13px;color:#7a8ba1;padding:10px 0">暂未录入合并用药。粘贴病历后点「AI 整理病历与用药」即可自动提取并填充此处。</div>`}`;
 
   $("summaryCardStep2").innerHTML = `
     <div class="section-title"><div class="section-icon">人</div><h2>患者概况</h2></div>
-    <div class="summary-person"><div class="summary-avatar">${c.name.slice(0,1)}</div><div><b>${c.name}</b><small>${c.age} · ${c.stage}</small></div></div>
-    <div class="summary-line"><span>主要症状</span><b>${c.symptom}</b></div>
-    <div class="summary-line"><span>合并用药</span><b>${c.meds.length} 项</b></div>
+    <div class="summary-person"><div class="summary-avatar">${dispName.slice(0,1)}</div><div><b>${dispName}</b><small>${dispAge} · ${dispStage}</small></div></div>
+    <div class="summary-line"><span>主要症状</span><b>${dispSym}</b></div>
+    <div class="summary-line"><span>合并用药</span><b>${medsList.length} 项</b></div>
     <div class="summary-line"><span>自备药材</span><b class="summary-alert">${state.herbs.filter(h=>h.self).length} 项</b></div>`;
 }
 
@@ -1197,6 +1229,8 @@ function loadCase(key){
   state.expandedId = null;
   state.serverRisks = null;
   state.expandedPatents = [];
+  state.llmExtracted = null;
+  const lb1 = $("llmTraceStep1"); if (lb1) { lb1.style.display = "none"; lb1.innerHTML = ""; }
   invalidateSignoff();
   logAudit("切换病例", c.label);
   renderAll();
@@ -1216,7 +1250,49 @@ function goTo(next){
   window.scrollTo({top:0, behavior:"smooth"});
 }
 
-// Progressive live check animation + real backend /api/intake & /api/workstation/check (full 81 rules + 493 patents)
+// Step 1: Dual-LLM clinical note understanding -> populates right-side Patient & Meds cards live
+async function runStep1LlmParse(){
+  const note = ($("caseNote").value || "").trim();
+  if (!note) return toast("请先录入或粘贴病历内容");
+  const btn = $("btnAiParseStep1");
+  const box = $("llmTraceStep1");
+  if (btn) { btn.disabled = true; btn.textContent = "双模型整理中…"; }
+  if (box) {
+    box.style.display = "block";
+    box.innerHTML = `<span class="spin-dot" style="display:inline-block;vertical-align:middle;margin-right:6px"></span>正在调用在线双模型（gpt-6.2-sol 主解析 + 冲突时 gpt-6.3-astra 二次复核）整理病历与用药…`;
+  }
+  try {
+    const res = await fetch("/api/workstation/llm_extract", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ note: note.slice(0,1500) })
+    });
+    const data = await res.json();
+    if (data && data.available && data.primary) {
+      state.llmExtracted = data;
+      const p1 = data.primary;
+      const conflicts = (p1.parsed && Array.isArray(p1.parsed.conflicts)) ? p1.parsed.conflicts : [];
+      let conflictHtml = conflicts.length ? `<div style="margin-top:4px;color:#b91c1c"><b>发现模糊/矛盾线索：</b>${conflicts.join("；")}</div>` : "";
+      let revHtml = "";
+      if (data.second_opinion && data.second_opinion.parsed) {
+        const p2 = data.second_opinion;
+        revHtml = `<div style="margin-top:4px;color:#92400e"><b>第二路复核（${p2.model} · ${p2.elapsed_ms}ms）：</b>${p2.parsed.agreement||"已复核"} — ${p2.parsed.note||""}</div>`;
+      }
+      box.innerHTML = `<div><b>✓ 第 1 步 AI 病历整理完成（${p1.model} · ${p1.elapsed_ms}ms）</b>：已同步填充右侧「患者概况」与「合并与自备药」卡片，请医师核对。</div>${conflictHtml}${revHtml}`;
+      logAudit("第1步 AI 整理", `${p1.model} (${p1.elapsed_ms}ms) 实时填充右侧患者与合并用药卡片`);
+      renderSidePanels();
+      toast("✓ 已整理病历并同步更新右侧卡片");
+    } else {
+      box.innerHTML = `<span>在线 LLM 未启用（${data?.reason||"静态模式"}），您可直接手核左侧病历并进入第 2 步。</span>`;
+    }
+  } catch {
+    if (box) box.innerHTML = `<span>在线 LLM 暂不可用，不影响后续确定性规则核查。</span>`;
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "AI 整理病历与用药"; }
+  }
+}
+
+// Step 3: 100% Pure Deterministic Rule Engine (ZERO LLM in interception!)
 let _checkSeq = 0;
 async function runProgressiveCheck(){
   const seq = ++_checkSeq;
@@ -1226,16 +1302,11 @@ async function runProgressiveCheck(){
   if (btn) { btn.disabled = true; btn.textContent = "核查中…"; }
 
   const stages = [
-    "① 正在调用在线 LLM 理解非结构化病历（gpt-6.2-sol + 冲突时启动 gpt-6.3-astra 复核）…",
-    "② 正在执行确定性规则引擎（493 中成药展开 + 71 对 FDA DailyMed + 十八反/十九畏 + 肝毒池）…",
-    "③ 正在匹配 FDA DailyMed / NIH LiverTox / 药典公开原文出处…",
+    "① 确定性扫描与 493 个注册中成药成分穿透展开（0 LLM）…",
+    "② 正在逐条执行确定性规则引擎（71 对 FDA DailyMed + 十八反/十九畏 + 替吉奥 + 肝毒池）…",
+    "③ 正在绑定 FDA DailyMed / NIH LiverTox / 药典公开原文出处…",
   ];
   const checkPromise = fetchBackendCheck();
-  const llmPromise = fetch("/api/workstation/llm_extract", {
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body: JSON.stringify({ note: ($("caseNote").value || "").slice(0,1500) })
-  }).then(r => r.ok ? r.json() : null).catch(() => null);
   const intakePromise = fetch("/api/intake", {
     method:"POST",
     headers:{"Content-Type":"application/json","X-Guard":"synthetic"},
@@ -1244,42 +1315,21 @@ async function runProgressiveCheck(){
 
   cardsEl.innerHTML = "";
   const llmBox = $("llmTraceBox");
-  if (llmBox) { llmBox.style.display = "block"; llmBox.innerHTML = `<span class="spin-dot" style="display:inline-block;vertical-align:middle;margin-right:6px"></span>正在实时请求在线 LLM 解析非结构化病历…`; }
-
-  // Stage 1 waits for the REAL LLM API response!
-  strip.innerHTML = `<div class="check-progress"><span class="spin-dot"></span><span>${stages[0]}</span></div>`;
-  const llmData = await llmPromise;
-  if (seq !== _checkSeq) return;
   if (llmBox) {
-    if (llmData && llmData.available && llmData.primary) {
-      const p1 = llmData.primary;
-      const meds = (p1.parsed && Array.isArray(p1.parsed.meds)) ? p1.parsed.meds : [];
-      const syms = (p1.parsed && Array.isArray(p1.parsed.symptoms)) ? p1.parsed.symptoms : [];
-      const miss = (p1.parsed && Array.isArray(p1.parsed.missing_labs)) ? p1.parsed.missing_labs : [];
-      const medStr = meds.map(m => `${m.name||""}(${m.status||""})`).filter(Boolean).join("、") || "无";
-      let revHtml = "";
-      if (llmData.second_opinion && llmData.second_opinion.parsed) {
-        const p2 = llmData.second_opinion;
-        revHtml = `<div style="margin-top:4px;color:#92400e"><b>第二路复核（${p2.model} · ${p2.elapsed_ms}ms）：</b>${p2.parsed.agreement||"已复核"} — ${p2.parsed.note||""}</div>`;
-      }
-      llmBox.innerHTML = `<div><b>在线 LLM 病历解析（${p1.model} · ${p1.elapsed_ms}ms）：</b>用药：${medStr}${syms.length?` ｜ 症状：${syms.join("、")}`:""}${miss.length?` ｜ 缺失检验：${miss.join("、")}`:""}</div>${revHtml}<div style="font-size:11.5px;color:#5a6b82;margin-top:3px">※ LLM 仅负责理解非结构化病历，最终 L1/L2/L3 拦截完全由确定性规则引擎执行。</div>`;
-      logAudit("在线 LLM 解析", `${p1.model} (${p1.elapsed_ms}ms) 提取 ${meds.length} 项用药 / ${syms.length} 项症状`);
-    } else {
-      llmBox.innerHTML = `<span>在线 LLM 未启用或暂不可用（${llmData?.reason||"离线"}），已纯确定性规则引擎执行。</span>`;
-    }
+    llmBox.style.display = "block";
+    llmBox.innerHTML = `<b>确定性规则裁判模式（0 LLM 幻觉）：</b>第 3 步完全由确定性规则引擎执行；AI 仅在第 1 步辅助病历整理与矛盾提示。`;
   }
 
-  // Stages 2 & 3
-  const stageDelays = [550, 500];
-  for (let i = 1; i < stages.length; i++) {
+  const stageDelays = [550, 650, 500];
+  for (let i = 0; i < stages.length; i++) {
     if (seq !== _checkSeq) return;
     strip.innerHTML = `<div class="check-progress"><span class="spin-dot"></span><span>${stages[i]}</span></div>`;
-    await new Promise(r => setTimeout(r, stageDelays[i - 1]));
+    await new Promise(r => setTimeout(r, stageDelays[i]));
   }
   const [checkData, intakeData] = await Promise.all([checkPromise, intakePromise]);
   if (seq !== _checkSeq) return;
   const risks = getActiveRisks();
-  logAudit("全库实时核查", `展开中成药 ${(state.expandedPatents||[]).length} 项，/api/intake 扫描 ${(intakeData?.facts||[]).length} 项，全库命中 ${risks.length} 项提示`);
+  logAudit("第3步确定性核查", `展开中成药 ${(state.expandedPatents||[]).length} 项，全库命中 ${risks.length} 项提示`);
 
   // Reveal cards progressively one by one at a judge-readable pace
   if (risks.length === 0) {
@@ -1477,7 +1527,8 @@ Object.entries(CASES).forEach(([k,v]) => {
 $("caseSelect").addEventListener("change", e => loadCase(e.target.value));
 $("btnReset").addEventListener("click", () => { loadCase(state.caseKey); toast("已重置当前病例"); });
 $("caseNote").addEventListener("input", () => { $("charCount").textContent = `${$("caseNote").value.length} 字符`; invalidateSignoff(); fetchBackendCheck().then(() => renderRiskAndConfirm()); });
-$("btnClearNote").addEventListener("click", () => { $("caseNote").value = ""; $("intakeTags").innerHTML = ""; invalidateSignoff("清空病历"); fetchBackendCheck().then(() => renderAll()); });
+$("btnClearNote").addEventListener("click", () => { $("caseNote").value = ""; $("intakeTags").innerHTML = ""; state.llmExtracted = null; const lb1 = $("llmTraceStep1"); if (lb1) lb1.style.display = "none"; invalidateSignoff("清空病历"); fetchBackendCheck().then(() => renderAll()); });
+$("btnAiParseStep1").addEventListener("click", runStep1LlmParse);
 $("btnToStep2").addEventListener("click", () => { if (!$("caseNote").value.trim()) return toast("请先录入病例内容"); goTo(1); });
 $("btnToStep3").addEventListener("click", () => goTo(2));
 $("btnBackStep1From2").addEventListener("click", () => goTo(0));
