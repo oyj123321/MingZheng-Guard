@@ -256,7 +256,7 @@ a.source-link:hover{border-color:#1b5faf;background:#f0f6fe}
         <div class="top-divider"></div>
         <div class="doctor-chip">
           <div class="avatar">林</div>
-          <div><b id="docChipTitle">肿瘤中医门诊</b><small id="docChipSub">开单前副驾</small></div>
+          <div><b id="docChipTitle">林医生</b><small id="docChipSub">中医肿瘤科</small></div>
         </div>
       </div>
     </header>
@@ -636,9 +636,16 @@ window.__STATIC_PAGES_BUNDLE__ = {"rulesCatalog": [{"mechanism": "NHS · 支架�
       add({id:"RX-TEG",level:"L1",title:"替吉奥 × 卡培他滨/氟尿嘧啶（7 天洗脱禁忌）",pair:"替吉奥（替加氟） + 卡培他滨/氟尿嘧啶",ruleExpr:"IF 在用或停药<7天[替吉奥] AND 拟开/在用[卡培他滨/氟尿嘧啶] → L1",text:"替吉奥与卡培他滨/氟尿嘧啶合用或洗脱未满 7 天可致严重骨髓抑制与黏膜毒性。",caveat:"请核对末次停药日期，确保间隔 ≥7 天。",src:"替吉奥胶囊说明书【禁忌】 / Guard KB28",url:"https://ypk.39.net/2012282/manual/"});
     }
     const hswRoots = (herbs||[]).filter(h => { const n = foldZh(h.name); return !/(首乌藤|夜交藤|白首乌)/.test(n) && /(何首乌|首乌黑发)/.test(n); });
-    const rawHsw = hswRoots.filter(h => h.proc === "未标生制" || h.proc === "生品" || /(散剂|冲服)/.test(h.form||""));
+    const isProcHsw = (h) => { const n = foldZh(h.name); return (h.proc === "制" || h.proc === "炙" || /^制(何)?首乌/.test(n)) && !/(散剂|冲服)/.test(h.form||""); };
+    const rawHsw = hswRoots.filter(h => !isProcHsw(h));
+    const procHsw = hswRoots.filter(h => isProcHsw(h));
     if (rawHsw.length) {
-      add({id:"TCM-HSW-RAW",level:"L1",title:"生/未标生制何首乌强肝毒风险",pair:rawHsw.map(x=>`${x.name}（${x.proc} ${x.dose}g）`).join("、"),ruleExpr:"IF 实体=何首乌块根(排除首乌藤/夜交藤) AND 炮制 ∈ {生品, 未标生制} → L1",text:"无需等待肝功异常即触发 L1：请明确炮制规格、排除生品及高危冲服剂型。",caveat:"已自动排除首乌藤/夜交藤。",src:"NIH LiverTox · Polygonum multiflorum (NBK548795)",url:"https://www.ncbi.nlm.nih.gov/books/NBK548795/"});
+      add({id:"TCM-HSW-RAW",level:"L1",title:"生/未标生制何首乌强肝毒风险",pair:rawHsw.map(x=>`${x.name}（${x.proc||"未标生制"} ${x.dose}g）`).join("、"),ruleExpr:"IF 实体=何首乌块根(排除首乌藤/夜交藤) AND 炮制 ∈ {生品, 未标生制/常规未知} → L1 直接拦停",text:"「常规」未明确标注制何首乌即按未知/生品处理，无需等待肝功异常直接触发 L1：请明确炮制规格、排除生品及高危冲服剂型。",caveat:"已自动排除首乌藤/夜交藤。",src:"NIH LiverTox · Polygonum multiflorum (NBK548795)",url:"https://www.ncbi.nlm.nih.gov/books/NBK548795/"});
+    }
+    if (procHsw.length) {
+      const overDose = procHsw.some(x => parseFloat(x.dose) > 12);
+      const longCourse = /(连服|连续).{0,4}(1[4-9]|[2-9]\d)\s*(天|日|剂)/.test(combined) || procHsw.some(x => /(1[4-9]|[2-9]\d)\s*(天|日|剂)/.test(x.form||""));
+      add({id:"TCM-HSW-PROC",level:(overDose||longCourse)?"L1":"L2",title:(overDose||longCourse)?"制何首乌超剂量（>12g）或长疗程（≥14天）肝毒升级":"制何首乌常规核对 · 建议核查肝功基线与疗程",pair:procHsw.map(x=>`${x.name}（制 ${x.dose}g · ${x.form}）`).join("、"),ruleExpr:(overDose||longCourse)?"IF 实体=制何首乌 AND (日剂量 > 12g OR 连服 ≥ 14天) → L1":"IF 实体=制何首乌 AND 日剂量 ≤ 12g AND 短疗程 → L2",text:(overDose||longCourse)?"制何首乌日剂量超过 12g 或连续服用 ≥14 天显著增加肝损伤风险，需当场减量/缩程或复核肝功。":"低剂量短疗程制何首乌仍建议核对近期肝功基线。",caveat:"已区分炮制规格并校核日剂量与疗程阈值。",src:"NIH LiverTox · Polygonum multiflorum (NBK548795)",url:"https://www.ncbi.nlm.nih.gov/books/NBK548795/"});
     }
     const hyz = (herbs||[]).find(h => /(黄药子|黄独)/.test(foldZh(h.name)));
     if (hyz && (/(散剂|冲服)/.test(hyz.form||"") || hyz.proc === "未标生制")) {
@@ -752,10 +759,10 @@ const CASES = {
     ]
   },
   zoe_case04: {
-    label: "Zoe CASE-04：未标生制何首乌 + 院外首乌黑发粉",
-    name: "合成病例 04", age: "60 岁", sex: "女", stage: "胰腺癌术后复诊", symptom: "脱发焦虑 · 乏力", allergy: "肝功正常",
+    label: "演示病例 04：未标生制何首乌 + 院外首乌黑发粉",
+    name: "张女士", age: "60 岁", sex: "女", stage: "胰腺癌术后复诊", symptom: "脱发焦虑 · 乏力", allergy: "肝功正常",
     meds: [{ icon:"H", cls:"warfarin", title:"首乌黑发粉（自服）", sub:"院外每日 1 勺 · 未标生制", state:"高危核对", muted:false }],
-    note: `患者：合成病例 04，胰腺癌术后复诊，肝功正常。
+    note: `患者女，60 岁，胰腺癌术后复诊，近期肝功正常。
 主诉：脱发焦虑、轻度乏力。
 患者自备：院外自服首乌黑发粉每日 1 勺。
 今日拟方：何首乌 10g（未标生制）补益。`,
@@ -765,10 +772,10 @@ const CASES = {
     ]
   },
   zoe_case05: {
-    label: "Zoe CASE-05（反例）：首乌藤/夜交藤（异部位不误报）",
-    name: "合成病例 05", age: "59 岁", sex: "女", stage: "胰腺癌稳定期", symptom: "夜间失眠", allergy: "肝功正常",
+    label: "演示病例 05（反例）：首乌藤/夜交藤（异部位不误报）",
+    name: "李女士", age: "59 岁", sex: "女", stage: "胰腺癌稳定期", symptom: "夜间失眠", allergy: "肝功正常",
     meds: [{ icon:"✓", cls:"chemo", title:"无高危合并西药", sub:"近期肝功 TBIL/ALT 正常", state:"已核对", muted:true }],
-    note: `患者：合成病例 05，胰腺癌稳定期，近期肝功 TBIL/ALT 正常。
+    note: `患者女，59 岁，胰腺癌稳定期，近期肝功 TBIL/ALT 正常。
 主诉：夜间入睡困难，无皮肤瘙痒、无黄疸、无发热。
 今日拟方：酸枣仁汤加首乌藤（夜交藤）15g 养心安神。`,
     herbs: [
@@ -778,13 +785,13 @@ const CASES = {
     ]
   },
   zoe_case11: {
-    label: "Zoe CASE-11：FOLFIRINOX × 舒肝解鬱膠囊（圣约翰草）",
-    name: "合成病例 11", age: "57 岁", sex: "女", stage: "拟行新一周期化疗", symptom: "情绪低落 · 焦虑", allergy: "未记录",
+    label: "演示病例 11：FOLFIRINOX × 舒肝解鬱膠囊（圣约翰草）",
+    name: "陈女士", age: "57 岁", sex: "女", stage: "拟行新一周期化疗", symptom: "情绪低落 · 焦虑", allergy: "未记录",
     meds: [
       { icon:"I", cls:"chemo", title:"FOLFIRINOX (伊立替康)", sub:"拟启用化疗方案", state:"计划", muted:false },
       { icon:"S", cls:"warfarin", title:"舒肝解鬱膠囊（自服）", sub:"含贯叶金丝桃 · 化疗前5天服", state:"高危核对", muted:false },
     ],
-    note: `患者：合成病例 11，女，57 岁，胰腺癌，拟行新一周期 FOLFIRINOX（含伊立替康）。
+    note: `患者女，57 岁，胰腺癌，拟行新一周期 FOLFIRINOX（含伊立替康）。
 患者自备：化疗前 5 天开始自服院外「舒肝解鬱膠囊」（含贯叶金丝桃提取物）。
 主诉：情绪低落、焦虑。`,
     herbs: [
@@ -793,13 +800,13 @@ const CASES = {
     ]
   },
   zoe_case13: {
-    label: "Zoe CASE-13（反例）：FOLFIRINOX × 外用酮康唑洗发水",
-    name: "合成病例 13", age: "54 岁", sex: "男", stage: "FOLFIRINOX 化疗中", symptom: "头皮屑多", allergy: "化验正常",
+    label: "演示病例 13（反例）：FOLFIRINOX × 外用酮康唑洗发水",
+    name: "王先生", age: "54 岁", sex: "男", stage: "FOLFIRINOX 化疗中", symptom: "头皮屑多", allergy: "化验正常",
     meds: [
       { icon:"I", cls:"chemo", title:"FOLFIRINOX", sub:"正在化疗", state:"在用", muted:false },
       { icon:"K", cls:"chemo", title:"酮康唑洗发水（外用）", sub:"非系统给药 · 途径排除", state:"外用", muted:true },
     ],
-    note: `患者：合成病例 13，男，54 岁，胰腺癌，正行 FOLFIRINOX。
+    note: `患者男，54 岁，胰腺癌，正行 FOLFIRINOX。
 主诉：头皮屑多、轻度头皮瘙痒。
 合并用药：外用酮康唑洗发水（非口服/非系统给药）。`,
     herbs: [
@@ -959,14 +966,34 @@ function evalRisks(){
     if (/(首乌藤|夜交藤|白首乌)/.test(n)) return false;
     return /(何首乌|首乌黑发)/.test(n);
   });
-  const rawHsw = hswRoots.filter(h => h.proc === "未标生制" || h.proc === "生品" || /散剂|冲服/.test(h.form));
+  const isProcHsw = (h) => {
+    const n = normZh(h.name);
+    return (h.proc === "制" || h.proc === "炙" || /^制(何)?首乌/.test(n)) && !/散剂|冲服/.test(h.form || "");
+  };
+  const rawHsw = hswRoots.filter(h => !isProcHsw(h));
+  const procHsw = hswRoots.filter(h => isProcHsw(h));
   if (rawHsw.length > 0) {
     risks.push({
       id:"TCM-HSW-RAW", level:"L1", title:"生/未标生制何首乌强肝毒风险",
-      pair: rawHsw.map(x => `${x.name}（${x.proc} ${x.dose}g）`).join("、"),
-      ruleExpr:"IF 实体=何首乌块根(排除首乌藤/夜交藤) AND 炮制 ∈ {生品, 未标生制} → L1 直接拦停",
-      text:"无需等待肝功异常即触发 L1：请明确炮制规格、排除生品及高危冲服剂型；已自动排除首乌藤/夜交藤。",
+      pair: rawHsw.map(x => `${x.name}（${x.proc || "未标生制"} ${x.dose}g）`).join("、"),
+      ruleExpr:"IF 实体=何首乌块根(排除首乌藤/夜交藤) AND 炮制 ∈ {生品, 未标生制/常规未知} → L1 直接拦停",
+      text:"「常规」未明确标注制何首乌即按未知/生品处理，无需等待肝功异常直接触发 L1：请明确炮制规格、排除生品及高危冲服剂型；已自动排除首乌藤/夜交藤。",
       caveat:"炮制规格与疗程决定风险，禁止将何首乌块根与首乌藤合并。",
+      src:"NIH LiverTox · Polygonum multiflorum (NBK548795) / 《中国药典》",
+      url:"https://www.ncbi.nlm.nih.gov/books/NBK548795/"
+    });
+  }
+  if (procHsw.length > 0) {
+    const overDose = procHsw.some(x => parseFloat(x.dose) > 12);
+    const longCourse = /(连服|连续).{0,4}(1[4-9]|[2-9]\d)\s*(天|日|剂)/.test(txt) || procHsw.some(x => /(1[4-9]|[2-9]\d)\s*(天|日|剂)/.test(x.form || ""));
+    risks.push({
+      id:"TCM-HSW-PROC",
+      level: (overDose || longCourse) ? "L1" : "L2",
+      title: (overDose || longCourse) ? "制何首乌超剂量（>12g）或长疗程（≥14天）肝毒升级" : "制何首乌常规核对 · 建议核查肝功基线与疗程",
+      pair: procHsw.map(x => `${x.name}（制 ${x.dose}g · ${x.form}）`).join("、"),
+      ruleExpr: (overDose || longCourse) ? "IF 实体=制何首乌 AND (日剂量 > 12g OR 连服 ≥ 14天) → L1 肝损高危拦停" : "IF 实体=制何首乌 AND 日剂量 ≤ 12g AND 短疗程 → L2 常规肝功复核",
+      text: (overDose || longCourse) ? "制何首乌日剂量超过 12g 或连续服用 ≥14 天显著增加药物性肝损伤风险，需当场减量/缩程或复核肝功基线。" : "虽为低剂量短疗程制何首乌，肿瘤患者仍建议核对近期肝功基线并控制连续疗程。",
+      caveat:"已区分炮制规格并校核日剂量与疗程阈值。",
       src:"NIH LiverTox · Polygonum multiflorum (NBK548795) / 《中国药典》",
       url:"https://www.ncbi.nlm.nih.gov/books/NBK548795/"
     });
@@ -1840,8 +1867,8 @@ function applyLang(){
   setTxt(".privacy-card p", "开单前安全副驾：不代开方，确认后丢弃原始音频，不替代 HIS。", "Pre-Rx safety copilot: never drafts formulas, discards audio after confirm, never replaces HIS.");
   setHtml(".privacy-card > span", '<span class="status-dot"></span>确定性规则引擎', '<span class="status-dot"></span>Deterministic Rule Engine');
   setTxt("#btnReset", "重置病例", "Reset Case");
-  setTxt("#docChipTitle", "肿瘤中医门诊", "TCM Oncology Clinic");
-  setTxt("#docChipSub", "开单前副驾", "Pre-Rx Copilot");
+  setTxt("#docChipTitle", "林医生", "Dr. Lin");
+  setTxt("#docChipSub", "中医肿瘤科", "TCM Oncology");
 
   const wbEyebrow = document.querySelector("#view-workbench .eyebrow");
   if (wbEyebrow) {

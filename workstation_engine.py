@@ -165,6 +165,15 @@ def evaluate_workstation(note: str, herbs: List[dict], llm_extracted: dict | Non
         })
 
     # 5. TCM Hepatotoxicity (He Shou Wu root excluding 首乌藤, Huang Yao Zi, Dual Liver)
+    def _dose_num(val) -> float:
+        m = re.search(r"(\d+(?:\.\d+)?)", str(val or ""))
+        return float(m.group(1)) if m else 0.0
+
+    def _is_processed_hsw(h: dict) -> bool:
+        proc = str(h.get("proc", "")).strip()
+        nm = _norm(h.get("name", ""))
+        return (proc in ("制", "制首乌", "炙") or nm.startswith("制何首乌") or nm.startswith("制首乌")) and not re.search(r"(散剂|冲服)", str(h.get("form", "")))
+
     hsw_roots = [
         h for h in herbs
         if not re.search(r"(首乌藤|夜交藤|白首乌)", _norm(h.get("name", "")))
@@ -174,21 +183,46 @@ def evaluate_workstation(note: str, herbs: List[dict], llm_extracted: dict | Non
         "何首乌" in it and not re.search(r"(首乌藤|夜交藤|白首乌)", it)
         for it in expanded_ingredients
     )
-    raw_hsw = [
-        h for h in hsw_roots
-        if h.get("proc") in ("未标生制", "生品") or re.search(r"(散剂|冲服)", str(h.get("form", "")))
-    ]
+    raw_hsw = [h for h in hsw_roots if not _is_processed_hsw(h)]
+    proc_hsw = [h for h in hsw_roots if _is_processed_hsw(h)]
     if raw_hsw:
         add_risk({
             "id": "TCM-HSW-RAW", "level": "L1",
             "title": "生/未标生制何首乌强肝毒风险",
-            "pair": "、".join(f"{x.get('name')}（{x.get('proc')} {x.get('dose')}g）" for x in raw_hsw),
-            "ruleExpr": "IF 实体=何首乌块根(排除首乌藤/夜交藤) AND 炮制 ∈ {生品, 未标生制} → L1 直接拦停",
-            "text": "无需等待肝功异常即触发 L1：请明确炮制规格、排除生品及高危冲服剂型；已自动排除首乌藤/夜交藤。",
+            "pair": "、".join(f"{x.get('name')}（{x.get('proc') or '未标生制'} {x.get('dose')}g）" for x in raw_hsw),
+            "ruleExpr": "IF 实体=何首乌块根(排除首乌藤/夜交藤) AND 炮制 ∈ {生品, 未标生制/常规未知} → L1 直接拦停",
+            "text": "「常规」未明确标注制何首乌即按未知/生品处理，无需等待肝功异常直接触发 L1：请明确炮制规格、排除生品及高危冲服剂型；已自动排除首乌藤/夜交藤。",
             "caveat": "炮制规格与疗程决定风险，禁止将何首乌块根与首乌藤合并。",
             "src": "NIH LiverTox · Polygonum multiflorum (NBK548795) / 《中国药典》",
             "url": "https://www.ncbi.nlm.nih.gov/books/NBK548795/",
         })
+    if proc_hsw:
+        has_long_course = bool(re.search(r"(连服|连续).{0,4}(1[4-9]|[2-9]\d)\s*(天|日|剂)", combined_text)) or any(
+            re.search(r"(1[4-9]|[2-9]\d)\s*(天|日|剂)", str(x.get("form", ""))) for x in proc_hsw
+        )
+        over_dose = [x for x in proc_hsw if _dose_num(x.get("dose")) > 12.0]
+        if over_dose or has_long_course:
+            add_risk({
+                "id": "TCM-HSW-PROC", "level": "L1",
+                "title": "制何首乌超剂量（>12g）或长疗程（≥14天）肝毒升级",
+                "pair": "、".join(f"{x.get('name')}（制 {x.get('dose')}g · {x.get('form')}）" for x in proc_hsw),
+                "ruleExpr": "IF 实体=制何首乌 AND (日剂量 > 12g OR 连服 ≥ 14天) → L1 肝损高危拦停",
+                "text": "制何首乌日剂量超过 12g 或连续服用 ≥14 天显著增加药物性肝损伤风险，需当场减量/缩程或复核肝功基线。",
+                "caveat": "已区分炮制规格并校核日剂量与疗程阈值。",
+                "src": "NIH LiverTox · Polygonum multiflorum (NBK548795) / 《中国药典》",
+                "url": "https://www.ncbi.nlm.nih.gov/books/NBK548795/",
+            })
+        else:
+            add_risk({
+                "id": "TCM-HSW-PROC", "level": "L2",
+                "title": "制何首乌常规核对 · 建议核查肝功基线与疗程",
+                "pair": "、".join(f"{x.get('name')}（制 {x.get('dose')}g）" for x in proc_hsw),
+                "ruleExpr": "IF 实体=制何首乌 AND 日剂量 ≤ 12g AND 短疗程 → L2 常规肝功复核",
+                "text": "虽为低剂量短疗程制何首乌，肿瘤患者仍建议核对近期肝功基线并控制连续疗程。",
+                "caveat": "如叠加其他肝毒药材将自动升级为 L1。",
+                "src": "NIH LiverTox · Polygonum multiflorum (NBK548795) / 《中国药典》",
+                "url": "https://www.ncbi.nlm.nih.gov/books/NBK548795/",
+            })
 
     hyz = next((h for h in herbs if re.search(r"(黄药子|黄独)", _norm(h.get("name", "")))), None)
     if hyz and (re.search(r"(散剂|冲服)", str(hyz.get("form", ""))) or hyz.get("proc") == "未标生制"):

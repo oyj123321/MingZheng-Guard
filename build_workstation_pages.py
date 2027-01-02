@@ -122,9 +122,16 @@ window.__STATIC_PAGES_BUNDLE__ = __BUNDLE_JSON__;
       add({id:"RX-TEG",level:"L1",title:"替吉奥 × 卡培他滨/氟尿嘧啶（7 天洗脱禁忌）",pair:"替吉奥（替加氟） + 卡培他滨/氟尿嘧啶",ruleExpr:"IF 在用或停药<7天[替吉奥] AND 拟开/在用[卡培他滨/氟尿嘧啶] → L1",text:"替吉奥与卡培他滨/氟尿嘧啶合用或洗脱未满 7 天可致严重骨髓抑制与黏膜毒性。",caveat:"请核对末次停药日期，确保间隔 ≥7 天。",src:"替吉奥胶囊说明书【禁忌】 / Guard KB28",url:"https://ypk.39.net/2012282/manual/"});
     }
     const hswRoots = (herbs||[]).filter(h => { const n = foldZh(h.name); return !/(首乌藤|夜交藤|白首乌)/.test(n) && /(何首乌|首乌黑发)/.test(n); });
-    const rawHsw = hswRoots.filter(h => h.proc === "未标生制" || h.proc === "生品" || /(散剂|冲服)/.test(h.form||""));
+    const isProcHsw = (h) => { const n = foldZh(h.name); return (h.proc === "制" || h.proc === "炙" || /^制(何)?首乌/.test(n)) && !/(散剂|冲服)/.test(h.form||""); };
+    const rawHsw = hswRoots.filter(h => !isProcHsw(h));
+    const procHsw = hswRoots.filter(h => isProcHsw(h));
     if (rawHsw.length) {
-      add({id:"TCM-HSW-RAW",level:"L1",title:"生/未标生制何首乌强肝毒风险",pair:rawHsw.map(x=>`${x.name}（${x.proc} ${x.dose}g）`).join("、"),ruleExpr:"IF 实体=何首乌块根(排除首乌藤/夜交藤) AND 炮制 ∈ {生品, 未标生制} → L1",text:"无需等待肝功异常即触发 L1：请明确炮制规格、排除生品及高危冲服剂型。",caveat:"已自动排除首乌藤/夜交藤。",src:"NIH LiverTox · Polygonum multiflorum (NBK548795)",url:"https://www.ncbi.nlm.nih.gov/books/NBK548795/"});
+      add({id:"TCM-HSW-RAW",level:"L1",title:"生/未标生制何首乌强肝毒风险",pair:rawHsw.map(x=>`${x.name}（${x.proc||"未标生制"} ${x.dose}g）`).join("、"),ruleExpr:"IF 实体=何首乌块根(排除首乌藤/夜交藤) AND 炮制 ∈ {生品, 未标生制/常规未知} → L1 直接拦停",text:"「常规」未明确标注制何首乌即按未知/生品处理，无需等待肝功异常直接触发 L1：请明确炮制规格、排除生品及高危冲服剂型。",caveat:"已自动排除首乌藤/夜交藤。",src:"NIH LiverTox · Polygonum multiflorum (NBK548795)",url:"https://www.ncbi.nlm.nih.gov/books/NBK548795/"});
+    }
+    if (procHsw.length) {
+      const overDose = procHsw.some(x => parseFloat(x.dose) > 12);
+      const longCourse = /(连服|连续).{0,4}(1[4-9]|[2-9]\d)\s*(天|日|剂)/.test(combined) || procHsw.some(x => /(1[4-9]|[2-9]\d)\s*(天|日|剂)/.test(x.form||""));
+      add({id:"TCM-HSW-PROC",level:(overDose||longCourse)?"L1":"L2",title:(overDose||longCourse)?"制何首乌超剂量（>12g）或长疗程（≥14天）肝毒升级":"制何首乌常规核对 · 建议核查肝功基线与疗程",pair:procHsw.map(x=>`${x.name}（制 ${x.dose}g · ${x.form}）`).join("、"),ruleExpr:(overDose||longCourse)?"IF 实体=制何首乌 AND (日剂量 > 12g OR 连服 ≥ 14天) → L1":"IF 实体=制何首乌 AND 日剂量 ≤ 12g AND 短疗程 → L2",text:(overDose||longCourse)?"制何首乌日剂量超过 12g 或连续服用 ≥14 天显著增加肝损伤风险，需当场减量/缩程或复核肝功。":"低剂量短疗程制何首乌仍建议核对近期肝功基线。",caveat:"已区分炮制规格并校核日剂量与疗程阈值。",src:"NIH LiverTox · Polygonum multiflorum (NBK548795)",url:"https://www.ncbi.nlm.nih.gov/books/NBK548795/"});
     }
     const hyz = (herbs||[]).find(h => /(黄药子|黄独)/.test(foldZh(h.name)));
     if (hyz && (/(散剂|冲服)/.test(hyz.form||"") || hyz.proc === "未标生制")) {
