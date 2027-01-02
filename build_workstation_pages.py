@@ -203,7 +203,7 @@ def main() -> int:
     # Update legacy link for static pages & inject offline shim before main script
     static_html = src_html.replace('href="/legacy"', 'href="./legacy.html"')
     static_html = static_html.replace("v0.29 · 全站统一版", "v0.29 · 公开演示")
-    static_html = static_html.replace("<script>\nconst STEPS =", shim + "\n<script>\nconst STEPS =", 1)
+    static_html = static_html.replace("<script>\nconst STEPS_ZH =", shim + "\n<script>\nconst STEPS_ZH =", 1)
     assert "__STATIC_PAGES_BUNDLE__" in static_html
 
     old_index.write_text(static_html, encoding="utf-8")

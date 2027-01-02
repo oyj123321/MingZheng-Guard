@@ -251,11 +251,12 @@ a.source-link:hover{border-color:#1b5faf;background:#f0f6fe}
         <select id="caseSelect" class="case-select-pill" aria-label="切换演示病例"></select>
       </div>
       <div class="topbar-right">
+        <button class="quiet-button" id="btnLangToggle" title="Switch Chinese / English">EN</button>
         <button class="quiet-button" id="btnReset">重置病例</button>
         <div class="top-divider"></div>
         <div class="doctor-chip">
           <div class="avatar">林</div>
-          <div><b>肿瘤中医门诊</b><small>开单前副驾</small></div>
+          <div><b id="docChipTitle">肿瘤中医门诊</b><small id="docChipSub">开单前副驾</small></div>
         </div>
       </div>
     </header>
@@ -568,12 +569,19 @@ a.source-link:hover{border-color:#1b5faf;background:#f0f6fe}
 <div class="toast-pop" id="toast"></div>
 
 <script>
-const STEPS = [
+const STEPS_ZH = [
   { label:"录入病例", sub:"整理诊疗信息", desc:"整理诊疗信息，让每个临床决定都有据可循。" },
   { label:"开药拟方", sub:"拟定中药处方", desc:"医生自主辨证拟方，系统不代开整方。" },
   { label:"风险核查", sub:"核对用药风险", desc:"保存前确定性秒查，支持就地修方与避坑引导。" },
   { label:"医师确认", sub:"审核并签名", desc:"生成白底 Rp. 安全核对附单，并一键复制回贴 HIS。" },
 ];
+const STEPS_EN = [
+  { label:"Case Intake", sub:"Structure clinical note", desc:"Structure clinical notes so every decision is evidence-backed." },
+  { label:"Draft Rx", sub:"Author TCM formula", desc:"Doctor authors the formula from scratch; AI never auto-prescribes." },
+  { label:"Safety Check", sub:"Deterministic rules", desc:"0-LLM deterministic interception with live editing and clickable evidence." },
+  { label:"Sign-off", sub:"Confirm & Rp. sheet", desc:"Generate white-background Rp. checklist and copy revised text back to HIS." },
+];
+let STEPS = STEPS_ZH;
 
 const CASES = {
   blank: {
@@ -670,6 +678,7 @@ const CASES = {
 
 let state = {
   view: "workbench",
+  lang: (typeof localStorage !== "undefined" && localStorage.getItem("mz_lang")) || "zh",
   step: 0,
   intakeTab: "text",
   caseKey: "pdac_main",
@@ -724,16 +733,18 @@ function switchView(v){
   document.querySelectorAll(".side-link[data-view]").forEach(btn => {
     btn.classList.toggle("selected", btn.dataset.view === v);
   });
-  const names = {workbench:"处方工作台", patients:"患者档案", rules:"循证知识库", audit:"质控 / 审计"};
-  $("crumbSpace").textContent = names[v] || "处方工作台";
+  const names = state.lang === "en"
+    ? {workbench:"Rx Workstation", patients:"Patient Archive", rules:"Evidence Library", audit:"QC / Audit"}
+    : {workbench:"处方工作台", patients:"患者档案", rules:"循证知识库", audit:"质控 / 审计"};
+  $("crumbSpace").textContent = names[v] || names.workbench;
   if (v === "patients") {
-    $("crumbStep").textContent = "合成与回归病例库";
+    $("crumbStep").textContent = state.lang === "en" ? "Synthetic & Regression Cases" : "合成与回归病例库";
     renderPatientArchive();
   } else if (v === "rules") {
-    $("crumbStep").textContent = "全部规则";
+    $("crumbStep").textContent = state.lang === "en" ? "All Rules" : "全部规则";
     if (!state.rulesCatalog.length) loadRulesCatalog();
   } else if (v === "audit") {
-    $("crumbStep").textContent = "操作与核查轨迹";
+    $("crumbStep").textContent = state.lang === "en" ? "Session & Audit Trail" : "操作与核查轨迹";
     renderAudit();
   } else {
     $("crumbStep").textContent = STEPS[state.step].label;
@@ -1672,8 +1683,128 @@ $("btnExportAudit").addEventListener("click", () => {
   toast("已导出审计轨迹 JSON");
 });
 
+function applyLang(){
+  const en = state.lang === "en";
+  STEPS = en ? STEPS_EN : STEPS_ZH;
+  document.documentElement.lang = en ? "en" : "zh-CN";
+  document.title = en
+    ? "MingZheng Guard · TCM Oncology Rx Safety Workstation"
+    : "明证 Guard · 中医肿瘤处方前安全核查工作台";
+  const setTxt = (sel, zh, enText) => { const el = document.querySelector(sel); if (el) el.textContent = en ? enText : zh; };
+  const setPh = (sel, zh, enText) => { const el = document.querySelector(sel); if (el) el.placeholder = en ? enText : zh; };
+  const setHtml = (sel, zh, enHtml) => { const el = document.querySelector(sel); if (el) el.innerHTML = en ? enHtml : zh; };
+
+  $("btnLangToggle").textContent = en ? "中文" : "EN";
+  setTxt(".brand div strong", "明证 Guard", "MingZheng Guard");
+  setTxt(".brand div span", "中医处方安全工作台", "TCM Rx Safety Workstation");
+  const navLabels = document.querySelectorAll(".nav-section-label");
+  if (navLabels[0]) navLabels[0].textContent = en ? "Workspace" : "工作空间";
+  if (navLabels[1]) navLabels[1].textContent = en ? "Workflow" : "当前流程";
+  setTxt('.side-link[data-view="workbench"] span', "处方工作台", "Rx Workstation");
+  setTxt('.side-link[data-view="patients"] span', "患者档案", "Patient Archive");
+  setTxt('.side-link[data-view="rules"] span', "循证知识库", "Evidence Library");
+  setTxt('.side-link[data-view="audit"] span', "质控 / 审计", "QC / Audit");
+  setTxt(".privacy-card strong", "安全边界", "Safety Boundary");
+  setTxt(".privacy-card p", "开单前安全副驾：不代开方，确认后丢弃原始音频，不替代 HIS。", "Pre-Rx safety copilot: never drafts formulas, discards audio after confirm, never replaces HIS.");
+  setHtml(".privacy-card > span", '<span class="status-dot"></span>确定性规则引擎', '<span class="status-dot"></span>Deterministic Rule Engine');
+  setTxt("#btnReset", "重置病例", "Reset Case");
+  setTxt("#docChipTitle", "肿瘤中医门诊", "TCM Oncology Clinic");
+  setTxt("#docChipSub", "开单前副驾", "Pre-Rx Copilot");
+
+  const wbEyebrow = document.querySelector("#view-workbench .eyebrow");
+  if (wbEyebrow) {
+    wbEyebrow.innerHTML = en
+      ? `Rx Safety Flow <span>·</span> Step <span id="stepNumText">${state.step+1}</span> of 4`
+      : `处方安全流程 <span>·</span> 第 <span id="stepNumText">${state.step+1}</span> 步，共 4 步`;
+  }
+
+  // Step 1
+  setTxt("#pane-0 .case-input-panel h2", "病例信息", "Clinical Case Note");
+  setHtml("#pane-0 .saved-status", '<span class="status-dot"></span>本地即时同步', '<span class="status-dot"></span>Synced locally');
+  setTxt('#intakeTabs button[data-tab="text"]', "病历文本", "Note Text");
+  setTxt('#intakeTabs button[data-tab="ocr"]', "影像识别", "Image OCR");
+  setTxt('#intakeTabs button[data-tab="voice"]', "语音转录", "Voice Draft");
+  setTxt("#btnOcrSample", "加载合成外院处方识别示例", "Load Synthetic Rx OCR Sample");
+  setTxt("#btnApplyOcr", "确认核对并写入病历", "Confirm & Append to Note");
+  setTxt("#voiceTitle", "语音转草稿（选配）", "Voice-to-Draft (Optional)");
+  setTxt("#btnVoiceToggle", state.recording ? "停止听写" : "开始实时听写", state.recording ? "Stop Dictation" : "Start Dictation");
+  setTxt("#btnVoiceSample", "插入模拟口述草稿", "Insert Sample Dictation");
+  setTxt("#btnDiscardVoice", "清空草稿", "Clear Draft");
+  setTxt("#btnApplyVoice", "确认写入病历并丢弃音频", "Append & Discard Audio");
+  setTxt("#btnQuickOcr", "OCR 拍照识别", "OCR Scan");
+  setTxt("#btnQuickVoice", "语音转录", "Voice Draft");
+  setPh("#caseNote",
+    "在此输入或粘贴复诊病历，也可使用上方「影像识别 (OCR)」或「语音转录」录入；如需快速演示，可从顶部下拉框或左侧「患者档案」载入合成病例…",
+    "Enter or paste a follow-up clinical note, or use Image OCR / Voice Draft above. For a quick demo, select a synthetic case from the top dropdown or Patient Archive…"
+  );
+  setTxt("#intakeHint", "医生核对修正后进入拟方 · 确认后不留存原始音频", "Clinician verifies before drafting · Raw audio discarded on confirm");
+  setTxt("#btnClearNote", "清空内容", "Clear Note");
+  setTxt("#btnAiParseStep1", "AI 整理病历与用药", "AI Parse Note & Meds");
+  setTxt("#btnToStep2", "确认病例信息 →", "Confirm Case →");
+
+  // Step 2
+  setTxt("#pane-1 .rx-panel h2", "拟定处方", "Draft Prescription");
+  setTxt("#btnRestoreRx", "填入本例演示拟方（快捷演示）", "Fill Demo Formula (Shortcut)");
+  const ths = document.querySelectorAll("#pane-1 .rx-table thead th");
+  if (ths.length >= 5) {
+    const labels = en ? ["Herb / Product", "Processing", "Dose", "Form / Route", "Source"] : ["药材名称", "炮制规格", "剂量", "剂型 / 用法", "来源"];
+    labels.forEach((l, i) => { ths[i].textContent = l; });
+  }
+  setPh("#addName",
+    "输入药材或中成药首字（如：白、何、黄、平消）自动联想…",
+    "Type herb or patent medicine (e.g. 白, 何, 黄, 平消) for autocomplete…"
+  );
+  setTxt("#btnAddHerb", "+ 添加药材", "+ Add Herb");
+  setTxt("#btnToStep3", "提交处方并核查 →", "Submit & Check Risks →");
+  setTxt("#btnBackStep1From2", "← 返回修改病例", "← Back to Case Intake");
+
+  // Step 3
+  setTxt("#pane-2 .editable-rx-panel h2", "当前处方", "Current Prescription");
+  setHtml("#pane-2 .live-edit-tag", '<span class="status-dot"></span>可实时编辑', '<span class="status-dot"></span>Live Editable');
+  setTxt("#pane-2 .net-head b", "避坑规则网络（点击节点查看说明）", "Safety Rule Network (Click node for details)");
+  setTxt("#pane-2 .risk-list-heading .eyebrow", "确定性规则引擎结果", "Deterministic Rule Engine");
+  setTxt("#btnRecheck", "重新核查", "Re-run Check");
+  setTxt("#btnRecordOverride", "记录高危例外理由", "Save Exception Rationale");
+  setTxt("#btnBackStep1From3", "← 改病例", "← Edit Case");
+  setTxt("#btnBackStep2", "← 返回拟方", "← Edit Rx");
+  setTxt("#btnToStep4", "继续医师确认 →", "Proceed to Sign-off →");
+
+  // Step 4
+  setTxt("#pane-3 .signature-card h2", "医师确认与回传 HIS", "Clinician Sign-off & HIS Handoff");
+  setPh("#docName", "请输入医师姓名", "Enter attending clinician name");
+  setTxt("#btnCopyHIS", "一键复制修订后纯文本回贴 HIS", "Copy Revised Plain Text for HIS");
+  setTxt("#btnBackStep3From4", "← 返回风险核查", "← Back to Risk Check");
+  setTxt("#btnEditFromConfirm", "← 修改处方（将重置签核）", "← Edit Rx (Resets Sign-off)");
+
+  // Other views & footer
+  setTxt("#view-patients h1", "患者档案。", "Patient Archive.");
+  setTxt("#view-rules h1", "循证知识库。", "Evidence Library.");
+  setPh("#ruleSearch",
+    "搜索规则编号、药材名、西药名或机制（如：何首乌、irinotecan、warfarin）…",
+    "Search rule ID, herb, drug, or mechanism (e.g. irinotecan, warfarin, 何首乌)…"
+  );
+  setTxt("#view-audit h1", "质控 / 审计。", "QC / Audit.");
+  setTxt("#btnExportAudit", "导出审计轨迹 JSON", "Export Audit JSON");
+  const footers = document.querySelectorAll(".workspace-footer span");
+  if (footers[0]) footers[0].textContent = en ? "MingZheng Guard · TCM Rx Safety Copilot" : "明证 Guard · 中医处方安全副驾";
+  if (footers[1]) footers[1].textContent = en
+    ? "AI only structures messy notes; final interception runs on a deterministic rule engine · Synthetic demo cases only"
+    : "AI 仅辅助理解非结构化病历，最终拦截由确定性规则引擎执行 · 仅使用合成演示病例";
+
+  switchView(state.view);
+  renderAll();
+}
+
+$("btnLangToggle").addEventListener("click", () => {
+  state.lang = state.lang === "en" ? "zh" : "en";
+  try { localStorage.setItem("mz_lang", state.lang); } catch {}
+  applyLang();
+  toast(state.lang === "en" ? "Switched to English UI" : "已切换为中文界面");
+});
+
 loadVocab();
 loadCase("blank");
+applyLang();
 </script>
 </body>
 </html>
